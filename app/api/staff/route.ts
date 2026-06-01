@@ -1,0 +1,159 @@
+import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { prisma } from "@/lib/prisma";
+import bcrypt from "bcryptjs";
+import { logAction } from "@/lib/audit";
+
+// GET: List all staff (Owners and Managers only)
+export async function GET() {
+  const session = await getServerSession(authOptions);
+
+  if (!session || !session.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const role = session.user.role;
+  if (role !== "Owner" && role !== "Manager") {
+    return NextResponse.json({ error: "Access denied" }, { status: 403 });
+  }
+
+  try {
+    const staffList = await prisma.staff.findMany({
+      select: {
+        staff_id: true,
+        username: true,
+        role: true,
+        first_name: true,
+        last_name: true,
+        hire_date: true,
+        department: true,
+        contact_number: true,
+        email: true,
+        salary: true,
+        is_active: true,
+      },
+      orderBy: { hire_date: "desc" },
+    });
+
+    return NextResponse.json(staffList);
+  } catch (error) {
+    console.error("Failed to fetch staff directory:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
+
+// POST: Add new staff member
+export async function POST(req: Request) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || !session.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const currentUserRole = session.user.role;
+  if (currentUserRole !== "Owner" && currentUserRole !== "Manager") {
+    return NextResponse.json({ error: "Access denied" }, { status: 403 });
+  }
+
+  try {
+    const body = await req.json();
+    const {
+      username,
+      password,
+      role,
+      first_name,
+      last_name,
+      department,
+      contact_number,
+      email,
+      salary,
+    } = body;
+
+    // Validate inputs
+    if (
+      !username ||
+      !password ||
+      !role ||
+      !first_name ||
+      !last_name ||
+      !department ||
+      !contact_number ||
+      !email ||
+      salary === undefined
+    ) {
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    // Role restriction rule validation:
+    // - Owner can add any role.
+    // - Manager can ONLY add Receptionist, Cooker, Cleaner.
+    if (currentUserRole === "Manager") {
+      if (role === "Owner" || role === "Manager") {
+        return NextResponse.json(
+          { error: "Managers cannot create Owner or Manager accounts." },
+          { status: 403 }
+        );
+      }
+    }
+
+    // Check unique constraints
+    const existingUsername = await prisma.staff.findUnique({ where: { username } });
+    if (existingUsername) {
+      return NextResponse.json({ error: "Username is already taken" }, { status: 400 });
+    }
+
+    const existingEmail = await prisma.staff.findUnique({ where: { email } });
+    if (existingEmail) {
+      return NextResponse.json({ error: "Email is already registered" }, { status: 400 });
+    }
+
+    // Generate unique staff ID
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const staffId = `STF${randomSuffix}`;
+
+    // Hash password
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    // Create staff member
+    const newStaff = await prisma.staff.create({
+      data: {
+        staff_id: staffId,
+        username,
+        password_hash: passwordHash,
+        role,
+        first_name,
+        last_name,
+        department,
+        contact_number,
+        email,
+        salary: parseFloat(salary),
+        is_active: true,
+      },
+    });
+
+    // Log audit trail
+    await logAction({
+      staffId: session.user.staff_id,
+      action: "CREATE_STAFF",
+      targetType: "Staff",
+      targetId: staffId,
+      newValue: {
+        username,
+        role,
+        first_name,
+        last_name,
+        department,
+        email,
+      },
+    });
+
+    return NextResponse.json({
+      message: "Staff member created successfully",
+      staff_id: newStaff.staff_id,
+    });
+  } catch (error) {
+    console.error("Failed to create staff member:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}

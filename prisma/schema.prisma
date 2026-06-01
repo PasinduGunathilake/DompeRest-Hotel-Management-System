@@ -1,0 +1,298 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  Owner
+  Manager
+  Receptionist
+  Cooker
+  Cleaner
+}
+
+enum RoomStatus {
+  Available
+  Occupied
+  Dirty
+  Cleaning_In_Progress
+  Cleaned
+}
+
+enum BookingStatus {
+  Reserved
+  Checked_In
+  Checked_Out
+  Cancelled
+}
+
+enum PaymentMethod {
+  cash
+  card
+  qr
+  transfer
+}
+
+enum PaymentStatus {
+  paid
+  partial
+  refunded
+  pending
+}
+
+enum TaskStatus {
+  pending
+  assigned
+  in_progress
+  done
+}
+
+enum FoodStatus {
+  placed
+  preparing
+  served
+  cancelled
+}
+
+model Staff {
+  staff_id       String       @id
+  username       String       @unique
+  password_hash  String
+  role           Role
+  first_name     String
+  last_name      String
+  hire_date      DateTime     @default(now())
+  department     String
+  contact_number String
+  email          String       @unique
+  salary         Float
+  is_active      Boolean      @default(true)
+  
+  attendance         Attendance[]
+  processed_payments Payment[]
+  verified_guests    Guest[]              @relation("VerifiedBy")
+  assigned_tasks     CleaningTask[]       @relation("AssignedTo")
+  created_rates      RoomRate[]
+  created_notices    Notice[]
+  audit_logs         AuditLog[]
+  notifications      Notification[]
+  reset_tokens       PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  token_id   String   @id @default(uuid())
+  staff_id   String
+  token_hash String
+  expires_at DateTime
+  used       Boolean  @default(false)
+  staff      Staff    @relation(fields: [staff_id], references: [staff_id], onDelete: Cascade)
+}
+
+model Attendance {
+  att_id     String   @id @default(uuid())
+  staff_id   String
+  date       DateTime @db.Date
+  status     String   // "present", "absent", "late"
+  clock_in   DateTime @default(now())
+  clock_out  DateTime?
+  
+  staff      Staff    @relation(fields: [staff_id], references: [staff_id], onDelete: Cascade)
+}
+
+model Room {
+  room_id       String     @id @default(uuid())
+  room_number   String     @unique
+  room_type     String
+  floor         Int
+  status        RoomStatus @default(Available)
+  amenities     String[]
+  
+  bookings       Booking[]
+  cleaning_tasks CleaningTask[]
+}
+
+model RoomRate {
+  rate_id    String    @id @default(uuid())
+  room_type  String
+  rate_name  String
+  price      Float
+  start_date DateTime? @db.Date
+  end_date   DateTime? @db.Date
+  is_active  Boolean   @default(true)
+  created_by String
+  created_at DateTime  @default(now())
+  
+  staff      Staff     @relation(fields: [created_by], references: [staff_id])
+}
+
+model Guest {
+  guest_id    String   @id @default(uuid())
+  name        String
+  phone       String
+  email       String?
+  address     String?
+  id_type     String?  // 'NIC', 'Passport', 'License'
+  id_number   String?
+  id_doc_url  String?  // Private cloud storage URL
+  id_verified Boolean  @default(false)
+  verified_by String?
+  
+  verifier    Staff?   @relation("VerifiedBy", fields: [verified_by], references: [staff_id])
+  bookings    Booking[]
+}
+
+model Booking {
+  booking_id   String        @id @default(uuid())
+  guest_id     String
+  room_id      String
+  check_in     DateTime
+  check_out    DateTime
+  status       BookingStatus @default(Reserved)
+  created_at   DateTime      @default(now())
+  
+  guest        Guest         @relation(fields: [guest_id], references: [guest_id])
+  room         Room          @relation(fields: [room_id], references: [room_id])
+  food_orders  FoodOrder[]
+  payments     Payment[]
+  bills        Bill[]
+}
+
+model Bill {
+  bill_id       String   @id @default(uuid())
+  booking_id    String
+  room_charges  Float    @default(0)
+  food_charges  Float    @default(0)
+  other_charges Float    @default(0)
+  discount      Float    @default(0)
+  tax           Float    @default(0)
+  total_amount  Float
+  status        String   @default("open") // 'open', 'finalized', 'paid'
+  generated_at  DateTime @default(now())
+  finalized_at  DateTime?
+  
+  booking       Booking  @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+}
+
+model Payment {
+  payment_id    String        @id @default(uuid())
+  booking_id    String
+  amount        Float
+  method        PaymentMethod
+  reference_no  String?
+  status        PaymentStatus @default(paid)
+  refund_amount Float         @default(0)
+  refund_reason String?
+  processed_by  String
+  paid_at       DateTime      @default(now())
+  updated_at    DateTime      @default(now())
+  
+  booking       Booking       @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+  cashier       Staff         @relation(fields: [processed_by], references: [staff_id])
+}
+
+model FoodOrder {
+  order_id   String     @id @default(uuid())
+  booking_id String
+  total      Float
+  status     FoodStatus @default(placed)
+  placed_at  DateTime   @default(now())
+  
+  booking    Booking    @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+  items      OrderItem[]
+}
+
+model MenuItem {
+  item_id   String      @id @default(uuid())
+  name      String
+  category  String
+  price     Float
+  available Boolean     @default(true)
+  
+  order_items OrderItem[]
+}
+
+model OrderItem {
+  order_item_id String   @id @default(uuid())
+  order_id      String
+  item_id       String
+  quantity      Int
+  price         Float    // Captured at time of order
+  
+  order         FoodOrder @relation(fields: [order_id], references: [order_id], onDelete: Cascade)
+  menu_item     MenuItem  @relation(fields: [item_id], references: [item_id])
+}
+
+model CleaningTask {
+  task_id      String     @id @default(uuid())
+  room_id      String
+  assigned_to  String?
+  status       TaskStatus @default(pending)
+  priority     Int        @default(1)
+  notes        String?
+  assigned_at  DateTime?
+  started_at   DateTime?
+  completed_at DateTime?
+  created_at   DateTime   @default(now())
+  
+  room         Room       @relation(fields: [room_id], references: [room_id])
+  cleaner      Staff?     @relation("AssignedTo", fields: [assigned_to], references: [staff_id])
+}
+
+model Inventory {
+  item_id       String   @id @default(uuid())
+  name          String
+  stock_qty     Int
+  reorder_level Int
+  supplier_id   String
+  
+  supplier      Supplier @relation(fields: [supplier_id], references: [supplier_id])
+}
+
+model Supplier {
+  supplier_id String     @id @default(uuid())
+  name        String
+  contact     String
+  inventory   Inventory[]
+}
+
+model Notice {
+  notice_id  String   @id @default(uuid())
+  title      String
+  body       String
+  created_by String
+  created_at DateTime @default(now())
+  
+  creator    Staff    @relation(fields: [created_by], references: [staff_id])
+}
+
+model Notification {
+  notif_id    String   @id @default(uuid())
+  recipient   String?  // Null means broadcast to all staff
+  role_target String?  // Target specific roles e.g. "Cleaner"
+  type        String
+  title       String
+  message     String
+  is_read     Boolean  @default(false)
+  link        String?
+  created_at  DateTime @default(now())
+  
+  staff       Staff?   @relation(fields: [recipient], references: [staff_id])
+}
+
+model AuditLog {
+  log_id      String   @id @default(uuid())
+  staff_id    String
+  action      String
+  target_type String?
+  target_id   String?
+  old_value   Json?
+  new_value   Json?
+  ip_address  String?
+  created_at  DateTime @default(now())
+  
+  staff       Staff    @relation(fields: [staff_id], references: [staff_id])
+}
