@@ -17,7 +17,8 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
-  UserCheck
+  UserCheck,
+  Contact
 } from "lucide-react";
 
 interface SidebarProps {
@@ -44,6 +45,12 @@ export default function Sidebar({ user }: SidebarProps) {
         href: "/receptionist",
         label: "Receptionist Desk",
         icon: BedDouble,
+        roles: ["Owner", "Manager", "Receptionist"]
+      },
+      {
+        href: "/guests",
+        label: "Guest Directory",
+        icon: Contact,
         roles: ["Owner", "Manager", "Receptionist"]
       },
       {

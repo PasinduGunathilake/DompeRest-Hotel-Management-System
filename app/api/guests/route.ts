@@ -12,19 +12,55 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("query") || "";
+  const page = parseInt(searchParams.get("page") || "1");
+  const limit = parseInt(searchParams.get("limit") || "20");
+  const skip = (page - 1) * limit;
 
   try {
-    const guests = await prisma.guest.findMany({
-      where: {
-        OR: [
-          { name: { contains: query, mode: "insensitive" } },
-          { phone: { contains: query } }
-        ]
-      },
-      orderBy: { name: "asc" }
-    });
+    const where = query
+      ? {
+          OR: [
+            { name: { contains: query, mode: "insensitive" as const } },
+            { phone: { contains: query } },
+            { email: { contains: query, mode: "insensitive" as const } },
+            { id_number: { contains: query, mode: "insensitive" as const } }
+          ]
+        }
+      : {};
 
-    return NextResponse.json(guests);
+    const [guests, total] = await Promise.all([
+      prisma.guest.findMany({
+        where,
+        include: {
+          bookings: {
+            include: {
+              room: {
+                select: { room_number: true, room_type: true }
+              },
+              payments: {
+                select: { amount: true, status: true }
+              }
+            },
+            orderBy: { check_in: "desc" },
+            take: 5
+          },
+          _count: {
+            select: { bookings: true }
+          }
+        },
+        orderBy: { name: "asc" },
+        skip,
+        take: limit
+      }),
+      prisma.guest.count({ where })
+    ]);
+
+    return NextResponse.json({
+      guests,
+      total,
+      page,
+      totalPages: Math.ceil(total / limit)
+    });
   } catch (error) {
     console.error("Failed to query guests:", error);
     return NextResponse.json({ error: "Database error" }, { status: 500 });

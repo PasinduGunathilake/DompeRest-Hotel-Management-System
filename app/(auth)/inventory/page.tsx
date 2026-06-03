@@ -16,7 +16,12 @@ import {
   Package,
   Layers,
   FileText,
-  Search
+  Search,
+  Truck,
+  UserPlus,
+  Trash2,
+  ArrowRightLeft,
+  ShieldAlert
 } from "lucide-react";
 import Link from "next/link";
 
@@ -49,6 +54,7 @@ export default function InventoryDashboard() {
   // Quick Action Modal states
   const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
   
   // Quick row adjustment states
   const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
@@ -64,6 +70,23 @@ export default function InventoryDashboard() {
     reorder_level: "",
     supplier_id: ""
   });
+
+  // Add Supplier form state
+  const [newSupplierData, setNewSupplierData] = useState({
+    name: "",
+    contact: ""
+  });
+  const [supplierSubmitting, setSupplierSubmitting] = useState(false);
+
+  // Delete supplier conflict resolution state
+  const [deleteConflict, setDeleteConflict] = useState<{
+    supplierId: string;
+    supplierName: string;
+    linkedCount: number;
+    linkedItems: string[];
+  } | null>(null);
+  const [reassignTargetId, setReassignTargetId] = useState("");
+  const [deleteResolving, setDeleteResolving] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -206,6 +229,155 @@ export default function InventoryDashboard() {
     const qty = parseInt(restockQty);
     await handleQuickAdjust(selectedItem.item_id, "restock", qty);
     setIsRestockModalOpen(false);
+  };
+
+  // Create new supplier
+  const handleCreateSupplierSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!newSupplierData.name.trim() || !newSupplierData.contact.trim()) {
+      setError("Please fill in both supplier name and contact number.");
+      return;
+    }
+
+    setSupplierSubmitting(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const res = await fetch("/api/inventory/suppliers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newSupplierData.name,
+          contact: newSupplierData.contact
+        })
+      });
+
+      if (res.ok) {
+        const created = await res.json();
+        setSuccess(`Supplier "${created.name}" added successfully!`);
+        setIsSupplierModalOpen(false);
+        setNewSupplierData({ name: "", contact: "" });
+        // Refresh suppliers and auto-select the new one
+        const suppRes = await fetch("/api/inventory/suppliers");
+        if (suppRes.ok) {
+          const suppData = await suppRes.json();
+          setSuppliers(suppData);
+          setNewItemData(prev => ({ ...prev, supplier_id: created.supplier_id }));
+        }
+      } else {
+        const errData = await res.json();
+        setError(errData.error || "Failed to create supplier.");
+      }
+    } catch (err) {
+      setError("Network error creating supplier.");
+    } finally {
+      setSupplierSubmitting(false);
+    }
+  };
+
+  // Delete supplier — attempts delete, shows conflict modal if items are linked
+  const handleDeleteSupplier = async (supplierId: string, supplierName: string) => {
+    setError("");
+    setSuccess("");
+
+    try {
+      const res = await fetch(`/api/inventory/suppliers?id=${supplierId}`, {
+        method: "DELETE"
+      });
+
+      if (res.ok) {
+        setSuccess(`Supplier "${supplierName}" has been removed.`);
+        await refreshAfterSupplierChange(supplierId);
+      } else {
+        const errData = await res.json();
+        // If conflict, show resolution modal instead of a plain error
+        if (errData.conflict) {
+          setDeleteConflict({
+            supplierId: errData.supplierId,
+            supplierName: errData.supplierName,
+            linkedCount: errData.linkedCount,
+            linkedItems: errData.linkedItems
+          });
+          // Pre-select first available supplier for reassignment
+          const otherSuppliers = suppliers.filter(s => s.supplier_id !== supplierId);
+          setReassignTargetId(otherSuppliers[0]?.supplier_id || "");
+        } else {
+          setError(errData.error || "Failed to remove supplier.");
+        }
+      }
+    } catch (err) {
+      setError("Network error removing supplier.");
+    }
+  };
+
+  // Reassign linked items to another supplier, then delete
+  const handleReassignAndDelete = async () => {
+    if (!deleteConflict || !reassignTargetId) return;
+    setDeleteResolving(true);
+    setError("");
+
+    try {
+      const res = await fetch(
+        `/api/inventory/suppliers?id=${deleteConflict.supplierId}&reassignTo=${reassignTargetId}`,
+        { method: "DELETE" }
+      );
+
+      if (res.ok) {
+        const targetName = suppliers.find(s => s.supplier_id === reassignTargetId)?.name;
+        setSuccess(`"${deleteConflict.supplierName}" removed. ${deleteConflict.linkedCount} item(s) reassigned to "${targetName}".`);
+        setDeleteConflict(null);
+        await refreshAfterSupplierChange(deleteConflict.supplierId);
+      } else {
+        const errData = await res.json();
+        setError(errData.error || "Reassignment failed.");
+      }
+    } catch (err) {
+      setError("Network error during reassignment.");
+    } finally {
+      setDeleteResolving(false);
+    }
+  };
+
+  // Force delete supplier and all its linked inventory items
+  const handleForceDelete = async () => {
+    if (!deleteConflict) return;
+    setDeleteResolving(true);
+    setError("");
+
+    try {
+      const res = await fetch(
+        `/api/inventory/suppliers?id=${deleteConflict.supplierId}&forceDelete=true`,
+        { method: "DELETE" }
+      );
+
+      if (res.ok) {
+        setSuccess(`"${deleteConflict.supplierName}" and ${deleteConflict.linkedCount} linked item(s) have been permanently deleted.`);
+        setDeleteConflict(null);
+        await refreshAfterSupplierChange(deleteConflict.supplierId);
+      } else {
+        const errData = await res.json();
+        setError(errData.error || "Force delete failed.");
+      }
+    } catch (err) {
+      setError("Network error during deletion.");
+    } finally {
+      setDeleteResolving(false);
+    }
+  };
+
+  // Shared refresh after any supplier delete/reassign
+  const refreshAfterSupplierChange = async (deletedId: string) => {
+    const suppRes = await fetch("/api/inventory/suppliers");
+    if (suppRes.ok) {
+      const suppData = await suppRes.json();
+      setSuppliers(suppData);
+      if (newItemData.supplier_id === deletedId) {
+        setNewItemData(prev => ({ ...prev, supplier_id: suppData[0]?.supplier_id || "" }));
+      }
+    }
+    fetchInventoryData();
   };
 
   // Filter list
@@ -621,17 +793,37 @@ export default function InventoryDashboard() {
                   Linked Supplier <span className="text-rose-500">*</span>
                 </label>
                 {suppliers.length === 0 ? (
-                  <p className="text-xs text-rose-500 italic">No suppliers found in database.</p>
+                  <div className="space-y-2">
+                    <p className="text-xs text-rose-500 italic">No suppliers found in database.</p>
+                    <button
+                      type="button"
+                      onClick={() => setIsSupplierModalOpen(true)}
+                      className="w-full px-3 py-2 border-2 border-dashed border-indigo-300 dark:border-indigo-800 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <UserPlus className="h-3.5 w-3.5" />
+                      Add Your First Supplier
+                    </button>
+                  </div>
                 ) : (
-                  <select
-                    value={newItemData.supplier_id}
-                    onChange={(e) => setNewItemData({ ...newItemData, supplier_id: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-white dark:bg-slate-950 focus:ring-2 focus:ring-blue-500 outline-none"
-                  >
-                    {suppliers.map((s) => (
-                      <option key={s.supplier_id} value={s.supplier_id}>{s.name} ({s.contact})</option>
-                    ))}
-                  </select>
+                  <div className="flex gap-2">
+                    <select
+                      value={newItemData.supplier_id}
+                      onChange={(e) => setNewItemData({ ...newItemData, supplier_id: e.target.value })}
+                      className="flex-1 px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-white dark:bg-slate-950 focus:ring-2 focus:ring-blue-500 outline-none"
+                    >
+                      {suppliers.map((s) => (
+                        <option key={s.supplier_id} value={s.supplier_id}>{s.name} ({s.contact})</option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setIsSupplierModalOpen(true)}
+                      className="px-2.5 py-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-lg text-indigo-600 dark:text-indigo-400 transition-colors cursor-pointer"
+                      title="Add new supplier"
+                    >
+                      <UserPlus className="h-4 w-4" />
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -652,6 +844,254 @@ export default function InventoryDashboard() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add New Supplier Modal */}
+      {isSupplierModalOpen && (
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 max-w-md w-full rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-indigo-50 dark:bg-indigo-950/30 rounded-lg border border-indigo-100 dark:border-indigo-900">
+                  <Truck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                </div>
+                <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
+                  Add New Supplier
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setIsSupplierModalOpen(false);
+                  setNewSupplierData({ name: "", contact: "" });
+                }}
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleCreateSupplierSubmit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                  Supplier / Company Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Fresh Food Distributors"
+                  value={newSupplierData.name}
+                  onChange={(e) => setNewSupplierData({ ...newSupplierData, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
+                  autoFocus
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                  Contact Number <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <input
+                    type="tel"
+                    placeholder="e.g. +1 234 567 8901"
+                    value={newSupplierData.contact}
+                    onChange={(e) => setNewSupplierData({ ...newSupplierData, contact: e.target.value })}
+                    className="w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Existing suppliers list with delete */}
+              {suppliers.length > 0 && (
+                <div className="p-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 rounded-xl">
+                  <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                    Existing Suppliers ({suppliers.length})
+                  </span>
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                    {suppliers.map((s) => (
+                      <div
+                        key={s.supplier_id}
+                        className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg group"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Truck className="h-3 w-3 text-slate-400 shrink-0" />
+                          <div className="min-w-0">
+                            <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">{s.name}</span>
+                            <span className="block text-[10px] text-slate-400 truncate">{s.contact}</span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSupplier(s.supplier_id, s.name)}
+                          className="p-1 rounded-md text-slate-300 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 opacity-0 group-hover:opacity-100 transition-all shrink-0 cursor-pointer"
+                          title={`Remove ${s.name}`}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSupplierModalOpen(false);
+                    setNewSupplierData({ name: "", contact: "" });
+                  }}
+                  className="px-4 py-2 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 rounded-xl text-xs font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={supplierSubmitting}
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition-colors disabled:opacity-50 inline-flex items-center gap-1.5"
+                >
+                  {supplierSubmitting ? (
+                    <>
+                      <RefreshCw className="h-3 w-3 animate-spin" />
+                      Adding...
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="h-3 w-3" />
+                      Add Supplier
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Supplier Delete Conflict Resolution Modal */}
+      {deleteConflict && (
+        <div className="fixed inset-0 bg-slate-900/70 dark:bg-slate-950/85 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 max-w-md w-full rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-rose-100 dark:border-rose-900/30 bg-rose-50/50 dark:bg-rose-950/10">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-rose-100 dark:bg-rose-950/30 rounded-lg border border-rose-200 dark:border-rose-900">
+                  <ShieldAlert className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                    Supplier Has Linked Items
+                  </h3>
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    Choose how to handle them before removing
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setDeleteConflict(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {/* Conflict info */}
+              <div className="p-3 bg-amber-50/50 dark:bg-amber-950/10 border border-amber-100 dark:border-amber-900/30 rounded-xl">
+                <p className="text-xs text-slate-700 dark:text-slate-300">
+                  <span className="font-bold">&quot;{deleteConflict.supplierName}&quot;</span> has{" "}
+                  <span className="font-bold text-amber-700 dark:text-amber-400">{deleteConflict.linkedCount} inventory item(s)</span> linked:
+                </p>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {deleteConflict.linkedItems.map((name, i) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full text-[10px] font-medium text-slate-600 dark:text-slate-400"
+                    >
+                      <Package className="h-2.5 w-2.5" />
+                      {name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Option 1: Reassign */}
+              {suppliers.filter(s => s.supplier_id !== deleteConflict.supplierId).length > 0 && (
+                <div className="p-4 border border-slate-200 dark:border-slate-800 rounded-xl space-y-3">
+                  <div className="flex items-center gap-2">
+                    <ArrowRightLeft className="h-4 w-4 text-blue-500" />
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Option 1: Reassign Items</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Move all linked items to another supplier, then remove this supplier.
+                  </p>
+                  <select
+                    value={reassignTargetId}
+                    onChange={(e) => setReassignTargetId(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-950 focus:ring-2 focus:ring-blue-500 outline-none"
+                  >
+                    {suppliers
+                      .filter(s => s.supplier_id !== deleteConflict.supplierId)
+                      .map(s => (
+                        <option key={s.supplier_id} value={s.supplier_id}>
+                          {s.name} ({s.contact})
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    onClick={handleReassignAndDelete}
+                    disabled={deleteResolving || !reassignTargetId}
+                    className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    {deleteResolving ? (
+                      <><RefreshCw className="h-3 w-3 animate-spin" /> Processing...</>
+                    ) : (
+                      <><ArrowRightLeft className="h-3 w-3" /> Reassign & Remove Supplier</>
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {/* Option 2: Force Delete */}
+              <div className="p-4 border border-rose-200 dark:border-rose-900/30 bg-rose-50/30 dark:bg-rose-950/5 rounded-xl space-y-3">
+                <div className="flex items-center gap-2">
+                  <Trash2 className="h-4 w-4 text-rose-500" />
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    {suppliers.filter(s => s.supplier_id !== deleteConflict.supplierId).length > 0
+                      ? "Option 2: Delete Everything"
+                      : "Delete Supplier & All Items"}
+                  </span>
+                </div>
+                <p className="text-[11px] text-rose-600 dark:text-rose-400">
+                  Permanently delete this supplier <strong>and all {deleteConflict.linkedCount} linked inventory item(s)</strong>. This cannot be undone.
+                </p>
+                <button
+                  onClick={handleForceDelete}
+                  disabled={deleteResolving}
+                  className="w-full px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {deleteResolving ? (
+                    <><RefreshCw className="h-3 w-3 animate-spin" /> Deleting...</>
+                  ) : (
+                    <><Trash2 className="h-3 w-3" /> Delete Supplier & Items</>
+                  )}
+                </button>
+              </div>
+
+              {/* Cancel */}
+              <button
+                onClick={() => setDeleteConflict(null)}
+                className="w-full px-4 py-2 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-xl text-xs font-semibold transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}
