@@ -224,7 +224,7 @@ export default function GuestDirectory() {
     };
   };
 
-  const selectedAddress = parseAddress(selectedGuest?.address);
+  const selectedAddress = parseAddress(selectedGuest?.address || null);
 
   // Format guest ID e.g. #GST-1042
   const formatGuestId = (uuid: string) => {
