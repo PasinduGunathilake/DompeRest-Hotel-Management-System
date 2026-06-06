@@ -18,7 +18,8 @@ import {
   ChevronLeft,
   ChevronRight,
   UserCheck,
-  Contact
+  Contact,
+  X
 } from "lucide-react";
 
 interface SidebarProps {
@@ -27,9 +28,11 @@ interface SidebarProps {
     role: string;
     department: string;
   };
+  isMobileOpen: boolean;
+  setIsMobileOpen: (open: boolean) => void;
 }
 
-export default function Sidebar({ user }: SidebarProps) {
+export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const pathname = usePathname();
 
@@ -110,20 +113,32 @@ export default function Sidebar({ user }: SidebarProps) {
 
   return (
     <aside
-      className={`relative flex flex-col border-r border-slate-200 dark:border-slate-800 bg-slate-900 text-slate-100 transition-all duration-300 ${
-        isCollapsed ? "w-20" : "w-64"
-      } shrink-0 h-screen`}
+      className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-200 dark:border-slate-800 bg-slate-900 text-slate-100 transition-all duration-300 
+        lg:static lg:translate-x-0 ${
+          isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        } ${isCollapsed ? "lg:w-20" : "lg:w-64"} w-64 h-screen shrink-0`}
     >
       {/* Sidebar Header */}
-      <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800">
+      <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800 shrink-0">
         {!isCollapsed ? (
           <span className="text-lg font-bold tracking-wider text-blue-400">GRAND HMS</span>
         ) : (
-          <span className="text-lg font-bold text-blue-400 mx-auto">G</span>
+          <span className="text-lg font-bold text-blue-400 mx-auto lg:block hidden">G</span>
         )}
+
+        {/* Mobile Close Button */}
+        <button
+          onClick={() => setIsMobileOpen(false)}
+          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none"
+          aria-label="Close Sidebar"
+        >
+          <X className="h-5 w-5" />
+        </button>
+
+        {/* Desktop Collapse Button */}
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="absolute -right-3 top-20 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 shadow-md hover:bg-slate-50 focus:outline-none z-10"
+          className="absolute -right-3 top-20 hidden lg:flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 shadow-md hover:bg-slate-50 focus:outline-none z-10"
         >
           {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
@@ -139,37 +154,36 @@ export default function Sidebar({ user }: SidebarProps) {
             <Link
               key={link.href}
               href={link.href}
+              onClick={() => setIsMobileOpen(false)} // Close sidebar on click for mobile
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isActive
                   ? "bg-blue-600 text-white"
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
-              } ${isCollapsed ? "justify-center" : ""}`}
+              } ${isCollapsed ? "lg:justify-center" : ""}`}
               title={isCollapsed ? link.label : undefined}
             >
               <Icon className="h-5 w-5 shrink-0" />
-              {!isCollapsed && <span>{link.label}</span>}
+              <span className={isCollapsed ? "lg:hidden" : ""}>{link.label}</span>
             </Link>
           );
         })}
       </nav>
 
       {/* User Footer Panel */}
-      <div className="border-t border-slate-800 p-4">
-        {!isCollapsed && (
-          <div className="mb-4">
-            <p className="text-sm font-semibold truncate">{user.name}</p>
-            <p className="text-xs text-slate-400 truncate">{user.role} • {user.department}</p>
-          </div>
-        )}
+      <div className="border-t border-slate-800 p-4 shrink-0">
+        <div className={`mb-4 ${isCollapsed ? "lg:hidden" : ""}`}>
+          <p className="text-sm font-semibold truncate">{user.name}</p>
+          <p className="text-xs text-slate-400 truncate">{user.role} • {user.department}</p>
+        </div>
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}
           className={`flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm font-medium text-rose-400 hover:bg-rose-950/20 hover:text-rose-300 transition-colors ${
-            isCollapsed ? "justify-center" : ""
+            isCollapsed ? "lg:justify-center" : ""
           }`}
           title={isCollapsed ? "Sign Out" : undefined}
         >
           <LogOut className="h-5 w-5 shrink-0" />
-          {!isCollapsed && <span>Sign Out</span>}
+          <span className={isCollapsed ? "lg:hidden" : ""}>Sign Out</span>
         </button>
       </div>
     </aside>

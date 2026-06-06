@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   }
 
   const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager") {
+  if (role !== "Owner" && role !== "Manager" && role !== "Receptionist") {
     return NextResponse.json({ error: "Access denied" }, { status: 403 });
   }
 
@@ -68,11 +68,6 @@ export async function POST(req: Request) {
     const { staff_id, date, status, clock_in, clock_out } = body;
 
     let targetStaffId = staff_id || session.user.staff_id;
-
-    // Security check: Receptionists can only log their own attendance
-    if (role === "Receptionist") {
-      targetStaffId = session.user.staff_id;
-    }
 
     // Verify target staff member exists
     const staffMember = await prisma.staff.findUnique({

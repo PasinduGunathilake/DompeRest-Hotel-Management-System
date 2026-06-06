@@ -126,24 +126,24 @@ export default function ReceptionistDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">Reception Dashboard</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-850 dark:text-slate-100">Reception Dashboard</h2>
           <p className="text-slate-500 dark:text-slate-400">Real-time room status grid, check-ins, and guest management portal.</p>
         </div>
 
         {/* Quick status summary */}
-        <div className="flex flex-wrap gap-2">
-          <span className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-medium">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
+          <span className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-medium text-center">
             Total: {counts.total}
           </span>
-          <span className="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-950 bg-emerald-50/50 dark:bg-emerald-950/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
+          <span className="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-950 bg-emerald-50/50 dark:bg-emerald-950/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold text-center">
             Available: {counts.available}
           </span>
-          <span className="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-950 bg-blue-50/50 dark:bg-blue-950/10 text-blue-700 dark:text-blue-400 text-xs font-semibold">
+          <span className="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-950 bg-blue-50/50 dark:bg-blue-950/10 text-blue-700 dark:text-blue-400 text-xs font-semibold text-center">
             Occupied: {counts.occupied}
           </span>
-          <span className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/10 text-rose-700 dark:text-rose-400 text-xs font-semibold">
+          <span className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/10 text-rose-700 dark:text-rose-400 text-xs font-semibold text-center">
             Dirty: {counts.dirty}
           </span>
         </div>
@@ -163,8 +163,8 @@ export default function ReceptionistDashboard() {
       )}
 
       {/* Filter and search bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-xl shadow-sm">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-xl shadow-sm">
+        <div className="relative w-full lg:max-w-xs xl:max-w-sm">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
             type="text"
@@ -175,12 +175,12 @@ export default function ReceptionistDashboard() {
           />
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full lg:w-auto">
           {/* Floor filter */}
           <select
             value={selectedFloor}
             onChange={(e) => setSelectedFloor(e.target.value)}
-            className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-950 text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full lg:w-auto px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-950 text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none"
           >
             <option value="all">All Floors</option>
             <option value="1">1st Floor</option>
@@ -191,7 +191,7 @@ export default function ReceptionistDashboard() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-950 text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full lg:w-auto px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-950 text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none"
           >
             <option value="all">All Statuses</option>
             <option value="Available">Available</option>
@@ -205,7 +205,7 @@ export default function ReceptionistDashboard() {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-950 text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full lg:w-auto px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-950 text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none"
           >
             <option value="all">All Types</option>
             <option value="Standard">Standard</option>

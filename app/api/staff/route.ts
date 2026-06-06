@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { logAction } from "@/lib/audit";
 
-// GET: List all staff (Owners and Managers only)
+// GET: List all staff (Owners, Managers, and Receptionists)
 export async function GET() {
   const session = await getServerSession(authOptions);
 
@@ -14,9 +14,11 @@ export async function GET() {
   }
 
   const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager") {
+  if (role !== "Owner" && role !== "Manager" && role !== "Receptionist") {
     return NextResponse.json({ error: "Access denied" }, { status: 403 });
   }
+
+  const showSensitiveData = role === "Owner" || role === "Manager";
 
   try {
     const staffList = await prisma.staff.findMany({
@@ -30,7 +32,7 @@ export async function GET() {
         department: true,
         contact_number: true,
         email: true,
-        salary: true,
+        salary: showSensitiveData,
         is_active: true,
       },
       orderBy: { hire_date: "desc" },
