@@ -61,22 +61,24 @@ export default function DashboardLayoutClient({
 
           <div className="flex items-center gap-2 sm:gap-4">
             {/* Clock-In / Attendance Widget */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-100 dark:border-emerald-950/50 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 text-[10px] sm:text-xs font-semibold max-w-[150px] sm:max-w-none truncate">
-              <Clock className="h-3.5 w-3.5 shrink-0" />
-              <span>
-                {clockInTime ? (
-                  <>
-                    <span className="hidden sm:inline">Clocked in at </span>
-                    {clockInTime}
-                  </>
-                ) : (
-                  <>
-                    <span className="hidden sm:inline">No Attendance </span>
-                    Clocked
-                  </>
-                )}
-              </span>
-            </div>
+            {user.role !== "Owner" && (
+              <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-100 dark:border-emerald-950/50 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 text-[10px] sm:text-xs font-semibold max-w-[150px] sm:max-w-none truncate">
+                <Clock className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {clockInTime ? (
+                    <>
+                      <span className="hidden sm:inline">Clocked in at </span>
+                      {clockInTime}
+                    </>
+                  ) : (
+                    <>
+                      <span className="hidden sm:inline">No Attendance </span>
+                      Clocked
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
 
             {/* Notification Bell */}
             <NotificationBell />

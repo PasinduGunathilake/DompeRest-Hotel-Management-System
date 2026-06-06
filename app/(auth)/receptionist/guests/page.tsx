@@ -45,7 +45,7 @@ export default function GuestDirectoryPage() {
       const res = await fetch(`/api/guests?query=${encodeURIComponent(searchQuery)}`);
       if (res.ok) {
         const data = await res.json();
-        setGuests(data);
+        setGuests(data.guests || []);
       } else {
         setError("Failed to fetch guest directory.");
       }

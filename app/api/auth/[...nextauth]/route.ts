@@ -33,40 +33,42 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Invalid password");
         }
 
-        // Auto-attendance logic
-        try {
-          const today = new Date();
-          today.setHours(0, 0, 0, 0);
+        // Auto-attendance logic (skip for Owner)
+        if (staff.role !== "Owner") {
+          try {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
 
-          const existingAttendance = await prisma.attendance.findFirst({
-            where: {
-              staff_id: staff.staff_id,
-              date: today
-            }
-          });
-
-          if (!existingAttendance) {
-            await prisma.attendance.create({
-              data: {
+            const existingAttendance = await prisma.attendance.findFirst({
+              where: {
                 staff_id: staff.staff_id,
-                date: today,
-                status: "present",
-                clock_in: new Date()
+                date: today
               }
             });
 
-            // Send notification to Managers / Owners
-            await prisma.notification.create({
-              data: {
-                role_target: "Manager",
-                type: "ATTENDANCE_CLOCK_IN",
-                title: "Staff Attendance Checked In",
-                message: `${staff.first_name} ${staff.last_name} (${staff.role}) has clocked in on login.`,
-              }
-            });
+            if (!existingAttendance) {
+              await prisma.attendance.create({
+                data: {
+                  staff_id: staff.staff_id,
+                  date: today,
+                  status: "present",
+                  clock_in: new Date()
+                }
+              });
+
+              // Send notification to Managers / Owners
+              await prisma.notification.create({
+                data: {
+                  role_target: "Manager",
+                  type: "ATTENDANCE_CLOCK_IN",
+                  title: "Staff Attendance Checked In",
+                  message: `${staff.first_name} ${staff.last_name} (${staff.role}) has clocked in on login.`,
+                }
+              });
+            }
+          } catch (error) {
+            console.error("Auto-attendance logging failed:", error);
           }
-        } catch (error) {
-          console.error("Auto-attendance logging failed:", error);
         }
 
         return {

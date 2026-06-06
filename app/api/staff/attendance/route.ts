@@ -78,6 +78,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Target staff member not found" }, { status: 404 });
     }
 
+    if (staffMember.role === "Owner") {
+      return NextResponse.json({ error: "Owner attendance is not tracked" }, { status: 400 });
+    }
+
     // Set dates
     const logDate = date ? new Date(date) : new Date();
     logDate.setHours(0, 0, 0, 0);

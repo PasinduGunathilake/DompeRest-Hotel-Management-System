@@ -94,9 +94,14 @@ export default function AttendanceLogs() {
       const res = await fetch("/api/staff");
       if (res.ok) {
         const data = await res.json();
-        setStaffList(data);
-        if (data.length > 0) {
-          setFormStaffId(data[0].staff_id);
+        const filtered = data.filter((stf: any) => stf.role !== "Owner");
+        setStaffList(filtered);
+        if (filtered.length > 0) {
+          if (session?.user?.role === "Owner") {
+            setFormStaffId(filtered[0].staff_id);
+          } else {
+            setFormStaffId(session?.user?.staff_id || filtered[0].staff_id);
+          }
         }
       }
     } catch (err) {
@@ -110,7 +115,7 @@ export default function AttendanceLogs() {
 
     const todayStr = new Date().toISOString().split("T")[0];
     setFormDate(todayStr);
-    setFormStaffId(session?.user?.staff_id || "");
+    setFormStaffId(session?.user?.role === "Owner" ? "" : (session?.user?.staff_id || ""));
 
     const now = new Date();
     const pad = (n: number) => (n < 10 ? "0" + n : n);

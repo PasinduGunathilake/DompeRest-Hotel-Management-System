@@ -99,7 +99,7 @@ function NewBookingContent() {
       const res = await fetch(`/api/guests?query=${encodeURIComponent(guestSearch)}`);
       if (res.ok) {
         const data = await res.json();
-        setGuests(data);
+        setGuests(data.guests || []);
       }
     } catch (err) {
       console.error("Error querying guests", err);
