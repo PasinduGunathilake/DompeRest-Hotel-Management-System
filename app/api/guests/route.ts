@@ -109,3 +109,46 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }
+
+export async function PUT(request: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await request.json();
+    const { guest_id, name, phone, email, address, id_type, id_number, id_verified } = body;
+
+    if (!guest_id || !name || !phone) {
+      return NextResponse.json({ error: "Guest ID, Name and Phone fields are required" }, { status: 400 });
+    }
+
+    const updatedGuest = await prisma.guest.update({
+      where: { guest_id },
+      data: {
+        name,
+        phone,
+        email: email || null,
+        address: address || null,
+        id_type: id_type || null,
+        id_number: id_number || null,
+        id_verified: !!id_verified,
+        verified_by: id_verified ? session.user.staff_id : null
+      }
+    });
+
+    await logAction({
+      staffId: session.user.staff_id,
+      action: "UPDATE_GUEST",
+      targetType: "Guest",
+      targetId: guest_id,
+      newValue: updatedGuest
+    });
+
+    return NextResponse.json(updatedGuest);
+  } catch (error) {
+    console.error("Failed to update guest:", error);
+    return NextResponse.json({ error: "Database error" }, { status: 500 });
+  }
+}

@@ -70,6 +70,7 @@ export default function GuestDirectory() {
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingGuest, setEditingGuest] = useState<Guest | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   // Form states
@@ -130,6 +131,49 @@ export default function GuestDirectory() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleCloseModal = () => {
+    setIsAddModalOpen(false);
+    setEditingGuest(null);
+    setFormData({
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      nationality: "United States",
+      idNumber: "",
+      idType: "Passport",
+      streetAddress: "",
+      city: "",
+      state: "",
+      postalCode: "",
+      country: "United States"
+    });
+  };
+
+  const handleEditClick = (guest: Guest) => {
+    setEditingGuest(guest);
+    const nameParts = guest.name.trim().split(" ");
+    const firstName = nameParts[0] || "";
+    const lastName = nameParts.slice(1).join(" ") || "";
+    const addr = parseAddress(guest.address);
+
+    setFormData({
+      firstName,
+      lastName,
+      email: guest.email || "",
+      phone: guest.phone,
+      nationality: addr.country || "United States",
+      idNumber: guest.id_number || "",
+      idType: guest.id_type || "Passport",
+      streetAddress: addr.street,
+      city: addr.city,
+      state: addr.state,
+      postalCode: addr.postal,
+      country: addr.country || "United States"
+    });
+    setIsAddModalOpen(true);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.phone.trim()) {
@@ -153,49 +197,39 @@ export default function GuestDirectory() {
     const fullName = `${formData.firstName.trim()} ${formData.lastName.trim()}`;
 
     try {
-      const res = await fetch("/api/guests", {
-        method: "POST",
+      const url = "/api/guests";
+      const method = editingGuest ? "PUT" : "POST";
+      const body = {
+        name: fullName,
+        phone: formData.phone.trim(),
+        email: formData.email.trim() || null,
+        address: fullAddress || null,
+        id_type: formData.idType,
+        id_number: formData.idNumber.trim() || null,
+        id_verified: true, // Default verified when manually input by staff
+        ...(editingGuest && { guest_id: editingGuest.guest_id })
+      };
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: fullName,
-          phone: formData.phone.trim(),
-          email: formData.email.trim() || null,
-          address: fullAddress || null,
-          id_type: formData.idType,
-          id_number: formData.idNumber.trim() || null,
-          id_verified: true // Default verified when manually input by staff
-        })
+        body: JSON.stringify(body)
       });
 
       if (res.ok) {
-        const newGuest = await res.json();
-        setSuccess(`Guest "${fullName}" created successfully!`);
-        setIsAddModalOpen(false);
-        // Reset form
-        setFormData({
-          firstName: "",
-          lastName: "",
-          email: "",
-          phone: "",
-          nationality: "United States",
-          idNumber: "",
-          idType: "Passport",
-          streetAddress: "",
-          city: "",
-          state: "",
-          postalCode: "",
-          country: "United States"
-        });
-        // Select the newly created guest
-        setSelectedGuest(newGuest);
+        const savedGuest = await res.json();
+        setSuccess(`Guest "${fullName}" ${editingGuest ? "updated" : "created"} successfully!`);
+        handleCloseModal();
+        // Select the saved guest
+        setSelectedGuest(savedGuest);
         // Refresh directory
         fetchGuests();
       } else {
         const errData = await res.json();
-        setError(errData.error || "Failed to create guest record.");
+        setError(errData.error || `Failed to ${editingGuest ? "update" : "create"} guest record.`);
       }
     } catch (err) {
-      setError("Network error when creating guest.");
+      setError(`Network error when ${editingGuest ? "updating" : "creating"} guest.`);
     } finally {
       setSubmitting(false);
     }
@@ -388,7 +422,10 @@ export default function GuestDirectory() {
             {/* Header info */}
             <div className="text-center pb-6 border-b border-slate-200 dark:border-slate-800 relative">
               <div className="absolute right-0 top-0 flex gap-2">
-                <button className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-900">
+                <button
+                  onClick={() => handleEditClick(selectedGuest)}
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-900"
+                >
                   <Edit className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -556,9 +593,11 @@ export default function GuestDirectory() {
           <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 max-w-lg w-full rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-850 dark:text-slate-100">Add New Guest</h3>
+              <h3 className="text-base font-bold text-slate-850 dark:text-slate-100">
+                {editingGuest ? "Edit Guest Details" : "Add New Guest"}
+              </h3>
               <button
-                onClick={() => setIsAddModalOpen(false)}
+                onClick={handleCloseModal}
                 className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
               >
                 <X className="h-4 w-4" />
@@ -754,7 +793,7 @@ export default function GuestDirectory() {
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
-                  onClick={() => setIsAddModalOpen(false)}
+                  onClick={handleCloseModal}
                   className="px-4 py-2 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-xl text-xs font-semibold"
                 >
                   Cancel
@@ -764,7 +803,7 @@ export default function GuestDirectory() {
                   disabled={submitting}
                   className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
                 >
-                  {submitting ? "Saving..." : "Save Guest"}
+                  {submitting ? (editingGuest ? "Updating..." : "Saving...") : (editingGuest ? "Update Guest" : "Save Guest")}
                 </button>
               </div>
             </form>
