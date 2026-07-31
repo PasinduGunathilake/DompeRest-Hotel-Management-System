@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
+  if (error) return error;
 
   try {
     const body = await request.json();
@@ -23,7 +20,7 @@ export async function POST(request: Request) {
     });
 
     if (!room) {
-      return NextResponse.json({ error: "Room not found" }, { status: 444 });
+      return NextResponse.json({ error: "Room not found" }, { status: 404 });
     }
 
     if (room.status !== "Available") {

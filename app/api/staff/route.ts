@@ -1,23 +1,15 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { logAction } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
 
 // GET: List all staff (Owners, Managers, and Receptionists)
 export async function GET() {
-  const session = await getServerSession(authOptions);
-
-  if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
+  if (error) return error;
 
   const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager" && role !== "Receptionist") {
-    return NextResponse.json({ error: "Access denied" }, { status: 403 });
-  }
-
   const showSensitiveData = role === "Owner" || role === "Manager";
 
   try {
@@ -39,24 +31,18 @@ export async function GET() {
     });
 
     return NextResponse.json(staffList);
-  } catch (error) {
-    console.error("Failed to fetch staff directory:", error);
+  } catch (err) {
+    console.error("Failed to fetch staff directory:", err);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
 
 // POST: Add new staff member
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-
-  if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   const currentUserRole = session.user.role;
-  if (currentUserRole !== "Owner" && currentUserRole !== "Manager") {
-    return NextResponse.json({ error: "Access denied" }, { status: 403 });
-  }
 
   try {
     const body = await req.json();

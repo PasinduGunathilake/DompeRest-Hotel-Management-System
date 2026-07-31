@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
 
 export async function GET(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
+  if (error) return error;
 
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("query") || "";
@@ -61,17 +58,15 @@ export async function GET(request: Request) {
       page,
       totalPages: Math.ceil(total / limit)
     });
-  } catch (error) {
-    console.error("Failed to query guests:", error);
+  } catch (err) {
+    console.error("Failed to query guests:", err);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
+  if (error) return error;
 
   try {
     const body = await request.json();
@@ -104,17 +99,15 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(newGuest, { status: 201 });
-  } catch (error) {
-    console.error("Failed to create guest:", error);
+  } catch (err) {
+    console.error("Failed to create guest:", err);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }
 
 export async function PUT(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
+  if (error) return error;
 
   try {
     const body = await request.json();

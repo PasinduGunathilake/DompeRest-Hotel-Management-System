@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   try {
     const suppliers = await prisma.supplier.findMany({
@@ -22,18 +19,16 @@ export async function GET() {
       }
     });
     return NextResponse.json(suppliers);
-  } catch (error) {
-    console.error("Failed to fetch suppliers:", error);
+  } catch (err) {
+    console.error("Failed to fetch suppliers:", err);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }
 
 // POST /api/inventory/suppliers - Create a new supplier
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   try {
     const body = await request.json();
@@ -81,8 +76,8 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(newSupplier, { status: 201 });
-  } catch (error) {
-    console.error("Failed to create supplier:", error);
+  } catch (err) {
+    console.error("Failed to create supplier:", err);
     return NextResponse.json({ error: "Failed to create supplier" }, { status: 500 });
   }
 }
@@ -90,10 +85,8 @@ export async function POST(request: Request) {
 // DELETE /api/inventory/suppliers - Remove a supplier
 // Query params: id (required), reassignTo (optional supplier_id), forceDelete (optional "true")
 export async function DELETE(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   try {
     const { searchParams } = new URL(request.url);

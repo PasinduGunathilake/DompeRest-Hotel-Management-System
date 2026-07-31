@@ -1,23 +1,16 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
 
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
-
-  if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   const currentUserRole = session.user.role;
-  if (currentUserRole !== "Owner" && currentUserRole !== "Manager") {
-    return NextResponse.json({ error: "Access denied" }, { status: 403 });
-  }
 
   try {
     const { id } = await params;
