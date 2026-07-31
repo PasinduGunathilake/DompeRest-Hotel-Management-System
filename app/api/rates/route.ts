@@ -1,38 +1,28 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
 
 // GET /api/rates - Get all room rates
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
+  if (error) return error;
 
   try {
     const rates = await prisma.roomRate.findMany({
       orderBy: { created_at: "desc" }
     });
     return NextResponse.json(rates);
-  } catch (error) {
-    console.error("Failed to fetch rates:", error);
+  } catch (err) {
+    console.error("Failed to fetch rates:", err);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }
 
 // POST /api/rates - Create a new room rate (restricted to Owner/Manager)
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   try {
     const body = await request.json();

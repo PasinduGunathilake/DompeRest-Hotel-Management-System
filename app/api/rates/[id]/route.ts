@@ -1,22 +1,14 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
 
 export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   try {
     const resolvedParams = await params;
@@ -55,8 +47,8 @@ export async function PUT(
     });
 
     return NextResponse.json(updatedRate);
-  } catch (error) {
-    console.error("Failed to update rate:", error);
+  } catch (err) {
+    console.error("Failed to update rate:", err);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }
@@ -65,15 +57,8 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   try {
     const resolvedParams = await params;

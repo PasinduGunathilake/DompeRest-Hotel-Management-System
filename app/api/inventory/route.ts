@@ -1,16 +1,13 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
 import { createNotification } from "@/lib/notifications";
+import { requireRole } from "@/lib/auth";
 
 // GET /api/inventory - Fetch all stock items with supplier details
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   try {
     const items = await prisma.inventory.findMany({
@@ -23,18 +20,16 @@ export async function GET() {
     });
 
     return NextResponse.json(items);
-  } catch (error) {
-    console.error("Failed to fetch inventory:", error);
+  } catch (err) {
+    console.error("Failed to fetch inventory:", err);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }
 
 // POST /api/inventory - Handle restocking, consumption, or creation of stock items
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager"]);
+  if (error) return error;
 
   try {
     const body = await request.json();
