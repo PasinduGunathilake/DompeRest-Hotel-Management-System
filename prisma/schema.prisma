@@ -69,7 +69,7 @@ model Staff {
   department     String
   contact_number String
   email          String       @unique
-  salary         Float
+  salary         Decimal      @db.Decimal(10, 2)
   is_active      Boolean      @default(true)
   
   attendance         Attendance[]
@@ -90,6 +90,8 @@ model PasswordResetToken {
   expires_at DateTime
   used       Boolean  @default(false)
   staff      Staff    @relation(fields: [staff_id], references: [staff_id], onDelete: Cascade)
+
+  @@index([staff_id])
 }
 
 model Attendance {
@@ -101,6 +103,9 @@ model Attendance {
   clock_out  DateTime?
   
   staff      Staff    @relation(fields: [staff_id], references: [staff_id], onDelete: Cascade)
+
+  @@index([staff_id])
+  @@index([date])
 }
 
 model Room {
@@ -113,13 +118,16 @@ model Room {
   
   bookings       Booking[]
   cleaning_tasks CleaningTask[]
+
+  @@index([status])
+  @@index([room_type])
 }
 
 model RoomRate {
   rate_id    String    @id @default(uuid())
   room_type  String
   rate_name  String
-  price      Float
+  price      Decimal   @db.Decimal(10, 2)
   start_date DateTime? @db.Date
   end_date   DateTime? @db.Date
   is_active  Boolean   @default(true)
@@ -127,6 +135,10 @@ model RoomRate {
   created_at DateTime  @default(now())
   
   staff      Staff     @relation(fields: [created_by], references: [staff_id])
+
+  @@index([room_type])
+  @@index([is_active])
+  @@index([created_by])
 }
 
 model Guest {
@@ -143,6 +155,10 @@ model Guest {
   
   verifier    Staff?   @relation("VerifiedBy", fields: [verified_by], references: [staff_id])
   bookings    Booking[]
+
+  @@index([phone])
+  @@index([email])
+  @@index([verified_by])
 }
 
 model Booking {
@@ -159,32 +175,43 @@ model Booking {
   food_orders  FoodOrder[]
   payments     Payment[]
   bills        Bill[]
+
+  @@index([guest_id])
+  @@index([room_id])
+  @@index([status])
+  @@index([check_in])
+  @@index([check_out])
+  @@index([created_at])
 }
 
 model Bill {
   bill_id       String   @id @default(uuid())
   booking_id    String
-  room_charges  Float    @default(0)
-  food_charges  Float    @default(0)
-  other_charges Float    @default(0)
-  discount      Float    @default(0)
-  tax           Float    @default(0)
-  total_amount  Float
+  room_charges  Decimal  @default(0) @db.Decimal(10, 2)
+  food_charges  Decimal  @default(0) @db.Decimal(10, 2)
+  other_charges Decimal  @default(0) @db.Decimal(10, 2)
+  discount      Decimal  @default(0) @db.Decimal(10, 2)
+  tax           Decimal  @default(0) @db.Decimal(10, 2)
+  total_amount  Decimal  @db.Decimal(10, 2)
   status        String   @default("open") // 'open', 'finalized', 'paid'
   generated_at  DateTime @default(now())
   finalized_at  DateTime?
   
   booking       Booking  @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+
+  @@index([booking_id])
+  @@index([status])
+  @@index([generated_at])
 }
 
 model Payment {
   payment_id    String        @id @default(uuid())
   booking_id    String
-  amount        Float
+  amount        Decimal       @db.Decimal(10, 2)
   method        PaymentMethod
   reference_no  String?
   status        PaymentStatus @default(paid)
-  refund_amount Float         @default(0)
+  refund_amount Decimal       @default(0) @db.Decimal(10, 2)
   refund_reason String?
   processed_by  String
   paid_at       DateTime      @default(now())
@@ -192,27 +219,39 @@ model Payment {
   
   booking       Booking       @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
   cashier       Staff         @relation(fields: [processed_by], references: [staff_id])
+
+  @@index([booking_id])
+  @@index([processed_by])
+  @@index([status])
+  @@index([paid_at])
 }
 
 model FoodOrder {
   order_id   String     @id @default(uuid())
   booking_id String
-  total      Float
+  total      Decimal    @db.Decimal(10, 2)
   status     FoodStatus @default(placed)
   placed_at  DateTime   @default(now())
   
   booking    Booking    @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
   items      OrderItem[]
+
+  @@index([booking_id])
+  @@index([status])
+  @@index([placed_at])
 }
 
 model MenuItem {
   item_id   String      @id @default(uuid())
   name      String
   category  String
-  price     Float
+  price     Decimal     @db.Decimal(10, 2)
   available Boolean     @default(true)
   
   order_items OrderItem[]
+
+  @@index([category])
+  @@index([available])
 }
 
 model OrderItem {
@@ -220,10 +259,13 @@ model OrderItem {
   order_id      String
   item_id       String
   quantity      Int
-  price         Float    // Captured at time of order
+  price         Decimal  @db.Decimal(10, 2) // Captured at time of order
   
   order         FoodOrder @relation(fields: [order_id], references: [order_id], onDelete: Cascade)
   menu_item     MenuItem  @relation(fields: [item_id], references: [item_id])
+
+  @@index([order_id])
+  @@index([item_id])
 }
 
 model CleaningTask {
@@ -240,6 +282,11 @@ model CleaningTask {
   
   room         Room       @relation(fields: [room_id], references: [room_id])
   cleaner      Staff?     @relation("AssignedTo", fields: [assigned_to], references: [staff_id])
+
+  @@index([room_id])
+  @@index([assigned_to])
+  @@index([status])
+  @@index([created_at])
 }
 
 model Inventory {
@@ -250,6 +297,8 @@ model Inventory {
   supplier_id   String
   
   supplier      Supplier @relation(fields: [supplier_id], references: [supplier_id])
+
+  @@index([supplier_id])
 }
 
 model Supplier {
@@ -267,6 +316,9 @@ model Notice {
   created_at DateTime @default(now())
   
   creator    Staff    @relation(fields: [created_by], references: [staff_id])
+
+  @@index([created_by])
+  @@index([created_at])
 }
 
 model Notification {
@@ -281,6 +333,10 @@ model Notification {
   created_at  DateTime @default(now())
   
   staff       Staff?   @relation(fields: [recipient], references: [staff_id])
+
+  @@index([recipient])
+  @@index([role_target])
+  @@index([created_at])
 }
 
 model AuditLog {
@@ -295,4 +351,8 @@ model AuditLog {
   created_at  DateTime @default(now())
   
   staff       Staff    @relation(fields: [staff_id], references: [staff_id])
+
+  @@index([staff_id])
+  @@index([action])
+  @@index([created_at])
 }

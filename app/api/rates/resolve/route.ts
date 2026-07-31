@@ -55,11 +55,11 @@ export async function POST(request: Request) {
       });
 
       const resolvedRate = seasonalRate || baseRate;
-      totalCost += resolvedRate.price;
+      totalCost += Number(resolvedRate.price);
       itemized.push({
         date: currentDateStr,
         rate_name: resolvedRate.rate_name,
-        price: resolvedRate.price
+        price: Number(resolvedRate.price)
       });
 
       tempDate.setDate(tempDate.getDate() + 1);
