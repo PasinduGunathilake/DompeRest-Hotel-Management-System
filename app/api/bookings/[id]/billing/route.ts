@@ -64,11 +64,11 @@ export async function GET(
 
       const resolvedRate = seasonalRate || baseRate;
       if (resolvedRate) {
-        totalRoomCost += resolvedRate.price;
+        totalRoomCost += Number(resolvedRate.price);
         itemizedStay.push({
           date: currentDateStr,
           rate_name: resolvedRate.rate_name,
-          price: resolvedRate.price
+          price: Number(resolvedRate.price)
         });
       }
 
