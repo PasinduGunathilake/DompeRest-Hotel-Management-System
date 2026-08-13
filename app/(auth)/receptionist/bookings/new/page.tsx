@@ -42,6 +42,11 @@ function NewBookingContent() {
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   
+  // Advance deposit state
+  const [advanceDeposit, setAdvanceDeposit] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [referenceNumber, setReferenceNumber] = useState("");
+
   // Room states
   const [selectedRoomId, setSelectedRoomId] = useState("");
   const [pricePreview, setPricePreview] = useState<PricePreview | null>(null);
@@ -192,6 +197,9 @@ function NewBookingContent() {
           room_id: selectedRoomId,
           check_in: checkIn,
           check_out: checkOut,
+          advance_deposit: advanceDeposit ? parseFloat(advanceDeposit) : 0,
+          payment_method: paymentMethod,
+          reference_number: referenceNumber.trim() || null,
         }),
       });
 
@@ -397,6 +405,50 @@ function NewBookingContent() {
                     </div>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Advance Deposit Optional Input */}
+            <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
+              <span className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                3. Advance Deposit Collection (Optional)
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[10px] font-semibold text-slate-400 mb-1">Advance Amount ($)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    value={advanceDeposit}
+                    onChange={(e) => setAdvanceDeposit(e.target.value)}
+                    className="w-full px-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-semibold text-slate-400 mb-1">Payment Method</label>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="w-full px-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-950 outline-none"
+                  >
+                    <option value="cash">Cash</option>
+                    <option value="card">Card</option>
+                    <option value="qr">QR Code</option>
+                    <option value="transfer">Bank Transfer</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-semibold text-slate-400 mb-1">Ref / Receipt No.</label>
+                  <input
+                    type="text"
+                    placeholder="Optional reference"
+                    value={referenceNumber}
+                    onChange={(e) => setReferenceNumber(e.target.value)}
+                    className="w-full px-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none"
+                  />
+                </div>
               </div>
             </div>
           </div>

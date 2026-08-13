@@ -1,0 +1,99 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { logAction } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> | { id: string } }
+) {
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
+  if (error) return error;
+
+  try {
+    const resolvedParams = await params;
+    const { id } = resolvedParams;
+
+    const body = await request.json();
+    const { amount, method, type, reference_no, reason } = body;
+
+    const parsedAmount = parseFloat(amount);
+    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+      return NextResponse.json(
+        { error: "Deposit amount must be a positive number" },
+        { status: 400 }
+      );
+    }
+
+    const validMethods = ["cash", "card", "qr", "transfer"];
+    if (!method || !validMethods.includes(method)) {
+      return NextResponse.json(
+        { error: "Invalid payment method. Allowed: cash, card, qr, transfer" },
+        { status: 400 }
+      );
+    }
+
+    // Fetch booking
+    const booking = await prisma.booking.findUnique({
+      where: { booking_id: id },
+      include: { guest: true, room: true },
+    });
+
+    if (!booking) {
+      return NextResponse.json({ error: "Booking record not found" }, { status: 404 });
+    }
+
+    const isRefund = type === "refund";
+
+    const payment = await prisma.payment.create({
+      data: {
+        booking_id: id,
+        amount: parsedAmount,
+        method,
+        reference_no: reference_no || null,
+        status: isRefund ? "refunded" : "paid",
+        refund_amount: isRefund ? parsedAmount : 0,
+        refund_reason: isRefund ? reason || "Advance/Security Deposit Refund" : null,
+        processed_by: session.user.staff_id,
+      },
+    });
+
+    // Calculate total net advance deposit collected for this booking
+    const allPayments = await prisma.payment.findMany({
+      where: { booking_id: id },
+    });
+
+    const netAdvancePaid = allPayments.reduce(
+      (sum, p) => sum + (Number(p.amount) - Number(p.refund_amount)),
+      0
+    );
+
+    await logAction({
+      staffId: session.user.staff_id,
+      action: isRefund ? "RECORD_SECURITY_REFUND" : "RECORD_ADVANCE_DEPOSIT",
+      targetType: "Payment",
+      targetId: payment.payment_id,
+      newValue: {
+        booking_id: id,
+        amount: parsedAmount,
+        type: isRefund ? "refund" : "advance",
+        method,
+        netAdvancePaid,
+      },
+    });
+
+    return NextResponse.json({
+      message: isRefund
+        ? `Successfully recorded refund of $${parsedAmount.toFixed(2)}`
+        : `Successfully recorded advance deposit of $${parsedAmount.toFixed(2)}`,
+      payment,
+      netAdvancePaid,
+    });
+  } catch (err) {
+    console.error("Failed to log deposit transaction:", err);
+    return NextResponse.json(
+      { error: "Failed to record deposit payment" },
+      { status: 500 }
+    );
+  }
+}
