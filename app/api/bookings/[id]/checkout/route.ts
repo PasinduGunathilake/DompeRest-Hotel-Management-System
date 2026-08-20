@@ -55,6 +55,19 @@ export async function POST(
       return NextResponse.json({ error: "Booking is not active" }, { status: 400 });
     }
 
+    // Fetch existing advance deposit payments for this booking
+    const existingPayments = await prisma.payment.findMany({
+      where: { booking_id: id }
+    });
+
+    const advancePaid = existingPayments.reduce(
+      (sum, p) => sum + (Number(p.amount) - Number(p.refund_amount)),
+      0
+    );
+
+    const parsedGrandTotal = parseFloat(grand_total);
+    const balanceDue = Math.max(0, parsedGrandTotal - advancePaid);
+
     // Execute checkout updates in a single database transaction
     const checkoutResult = await prisma.$transaction(async (tx) => {
       // 1. Create Consolidated Bill
@@ -65,16 +78,16 @@ export async function POST(
           food_charges: parseFloat(food_charges),
           other_charges: parseFloat(other_charges || 0),
           discount: parseFloat(discount || 0),
-          total_amount: parseFloat(grand_total),
+          total_amount: parsedGrandTotal,
           status: "paid"
         }
       });
 
-      // 2. Create Payment Transaction
+      // 2. Create Payment Transaction for remaining balance due (if any)
       const payment = await tx.payment.create({
         data: {
           booking_id: id,
-          amount: parseFloat(grand_total),
+          amount: balanceDue,
           method: payment_method,
           status: "paid",
           reference_no: reference_number || null,
@@ -127,11 +140,11 @@ export async function POST(
           assigned_to: assignedCleanerId,
           status: assignedCleanerId ? "assigned" : "pending",
           priority: 1, // Normal
-          notes: `Automated task created on checkout checkout. ${noteMsg}`
+          notes: `Automated task created on checkout. ${noteMsg}`
         }
       });
 
-      return { bill, payment, cleaningTask, assignedCleanerId };
+      return { bill, payment, cleaningTask, assignedCleanerId, advancePaid, balanceDue };
     });
 
     // Notify cleaner if auto-assigned
@@ -173,10 +186,16 @@ export async function POST(
     doc.text(`Discount Applied: -$${parseFloat(discount || 0).toFixed(2)}`, 14, 106);
 
     doc.setFont("helvetica", "bold");
-    doc.text(`Grand Total: $${parseFloat(grand_total).toFixed(2)}`, 14, 116);
-    doc.text(`Payment Method: ${payment_method.toUpperCase()}`, 14, 122);
+    doc.text(`Grand Total: $${parsedGrandTotal.toFixed(2)}`, 14, 116);
+    if (advancePaid > 0) {
+      doc.text(`Advance Deposit Paid: -$${advancePaid.toFixed(2)}`, 14, 122);
+      doc.text(`Balance Settled at Checkout: $${balanceDue.toFixed(2)}`, 14, 128);
+    } else {
+      doc.text(`Balance Settled at Checkout: $${balanceDue.toFixed(2)}`, 14, 122);
+    }
+    doc.text(`Payment Method: ${payment_method.toUpperCase()}`, 14, 134);
     if (reference_number) {
-      doc.text(`Receipt Reference: ${reference_number}`, 14, 128);
+      doc.text(`Receipt Reference: ${reference_number}`, 14, 140);
     }
 
     doc.setFont("helvetica", "italic");
