@@ -1,10 +1,16 @@
-import { getServerSession } from "next-auth/next";
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { auth } from "@/lib/auth-server";
 import { Role } from "@prisma/client";
 
+export async function getSession() {
+  const result = await auth.api.getSession({ headers: await headers() });
+  if (!result) return null;
+  return { ...result.session, user: result.user };
+}
+
 export async function requireRole(allowedRoles: (Role | string)[]) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
   if (!session || !session.user) {
     return {
@@ -13,7 +19,7 @@ export async function requireRole(allowedRoles: (Role | string)[]) {
     };
   }
 
-  const userRole = session.user.role;
+  const userRole = (session.user as { role?: string }).role;
 
   if (!userRole || !allowedRoles.includes(userRole as Role)) {
     return {

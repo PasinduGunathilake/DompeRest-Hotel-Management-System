@@ -1,16 +1,16 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { signIn } from "next-auth/react";
+import { authClient } from "@/lib/auth-client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Hotel, Lock, User, AlertCircle, LogIn, Eye, EyeOff } from "lucide-react";
+import { Hotel, Lock, Mail, AlertCircle, LogIn, Eye, EyeOff } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
 
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -22,19 +22,12 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const result = await signIn("credentials", {
-        username,
-        password,
-        redirect: false,
-      });
+      const { data, error: signInError } = await authClient.signIn.email({ email, password });
 
-      if (result?.error) {
-        setError(result.error === "CredentialsSignin" ? "Invalid username or password." : result.error);
-      } else if (result?.ok) {
-        // Fetch session to determine role-based redirect
-        const sessionRes = await fetch("/api/auth/session");
-        const session = await sessionRes.json();
-        const role = session?.user?.role;
+      if (signInError) {
+        setError(signInError.message ?? "Invalid email or password.");
+      } else if (data) {
+        const role = (data.user as { role?: string }).role;
 
         let redirectUrl = callbackUrl;
         if (callbackUrl === "/" || callbackUrl === "/login") {
@@ -106,20 +99,20 @@ function LoginForm() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1.5">
-              <label htmlFor="login-username" className="text-xs font-semibold text-indigo-200 uppercase tracking-wider">
-                Username
+              <label htmlFor="login-email" className="text-xs font-semibold text-indigo-200 uppercase tracking-wider">
+                Email
               </label>
               <div className="relative">
-                <User className="absolute left-3.5 top-3 h-5 w-5 text-indigo-400" />
+                <Mail className="absolute left-3.5 top-3 h-5 w-5 text-indigo-400" />
                 <input
-                  id="login-username"
-                  type="text"
+                  id="login-email"
+                  type="email"
                   required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Enter your username"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email"
                   className="w-full pl-11 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-indigo-400/50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all text-sm"
-                  autoComplete="username"
+                  autoComplete="email"
                 />
               </div>
             </div>

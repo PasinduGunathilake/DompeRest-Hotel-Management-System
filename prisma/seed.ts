@@ -8,6 +8,8 @@ async function main() {
 
   // 1. Clean existing records (optional but useful for fresh seed)
   // Delete in reverse order of relationships to prevent foreign key errors
+  await prisma.session.deleteMany({});
+  await prisma.account.deleteMany({});
   await prisma.auditLog.deleteMany({});
   await prisma.notification.deleteMany({});
   await prisma.notice.deleteMany({});
@@ -44,9 +46,11 @@ async function main() {
       role: Role.Owner,
       first_name: 'John',
       last_name: 'Doe',
+      name: 'John Doe',
       department: 'Management',
       contact_number: '1234567890',
       email: 'owner@hotel.com',
+      email_verified: true,
       salary: 5000.0,
     },
   });
@@ -59,9 +63,11 @@ async function main() {
       role: Role.Manager,
       first_name: 'Jane',
       last_name: 'Smith',
+      name: 'Jane Smith',
       department: 'Management',
       contact_number: '0987654321',
       email: 'manager@hotel.com',
+      email_verified: true,
       salary: 3500.0,
     },
   });
@@ -74,9 +80,11 @@ async function main() {
       role: Role.Receptionist,
       first_name: 'Alice',
       last_name: 'Brown',
+      name: 'Alice Brown',
       department: 'Reception',
       contact_number: '5551234567',
       email: 'reception@hotel.com',
+      email_verified: true,
       salary: 2000.0,
     },
   });
@@ -89,9 +97,11 @@ async function main() {
       role: Role.Cooker,
       first_name: 'Chef',
       last_name: 'Gordon',
+      name: 'Chef Gordon',
       department: 'Kitchen',
       contact_number: '5559876543',
       email: 'cook@hotel.com',
+      email_verified: true,
       salary: 2200.0,
     },
   });
@@ -104,14 +114,39 @@ async function main() {
       role: Role.Cleaner,
       first_name: 'Sarah',
       last_name: 'Connor',
+      name: 'Sarah Connor',
       department: 'Cleaning',
       contact_number: '5550001111',
       email: 'cleaner@hotel.com',
+      email_verified: true,
       salary: 1800.0,
     },
   });
 
   console.log('Staff records created successfully.');
+
+  // Create matching Better Auth credential (Account) rows so each seeded
+  // staff member can sign in with email/password. "local:credential" mirrors
+  // Better Auth's own synthetic issuer for the built-in credential provider.
+  const seededStaff = [
+    { staff: admin, passwordHash: adminPasswordHash },
+    { staff: manager, passwordHash: managerPasswordHash },
+    { staff: receptionist, passwordHash: receptionPasswordHash },
+    { staff: cooker, passwordHash: cookPasswordHash },
+    { staff: cleaner, passwordHash: cleanerPasswordHash },
+  ];
+
+  await prisma.account.createMany({
+    data: seededStaff.map(({ staff, passwordHash }) => ({
+      account_id: staff.id,
+      provider_id: 'credential',
+      issuer: 'local:credential',
+      user_id: staff.id,
+      password: passwordHash,
+    })),
+  });
+
+  console.log('Better Auth credential accounts created successfully.');
 
   // 3. Create Suppliers & Inventory
   const supplierA = await prisma.supplier.create({

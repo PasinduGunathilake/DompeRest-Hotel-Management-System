@@ -112,11 +112,26 @@ export async function POST(req: Request) {
         role,
         first_name,
         last_name,
+        name: `${first_name} ${last_name}`,
         department,
         contact_number,
         email,
+        email_verified: true, // admin-provisioned account, not self-registered
         salary: parseFloat(salary),
         is_active: true,
+      },
+    });
+
+    // Create the matching Better Auth credential row so the new staff member
+    // can sign in with email/password. "local:credential" mirrors Better
+    // Auth's own synthetic issuer for the built-in credential provider.
+    await prisma.account.create({
+      data: {
+        account_id: newStaff.id,
+        provider_id: "credential",
+        issuer: "local:credential",
+        user_id: newStaff.id,
+        password: passwordHash,
       },
     });
 

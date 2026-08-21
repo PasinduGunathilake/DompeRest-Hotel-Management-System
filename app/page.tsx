@@ -1,16 +1,15 @@
 import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getSession } from "@/lib/auth";
 
 export default async function Home() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
   if (!session || !session.user) {
     redirect("/login");
   }
 
   // Role-based redirect
-  const role = session.user.role;
+  const role = (session.user as { role?: string }).role;
   switch (role) {
     case "Owner":
     case "Manager":
