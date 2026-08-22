@@ -1,7 +1,10 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { authClient } from "@/lib/auth-client";
+import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Hotel, Lock, Mail, AlertCircle, LogIn, Eye, EyeOff } from "lucide-react";
 
@@ -10,19 +13,20 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) });
+
+  const onSubmit = async (formData: LoginFormValues) => {
     setError("");
-    setLoading(true);
 
     try {
-      const { data, error: signInError } = await authClient.signIn.email({ email, password });
+      const { data, error: signInError } = await authClient.signIn.email(formData);
 
       if (signInError) {
         setError(signInError.message ?? "Invalid email or password.");
@@ -54,8 +58,6 @@ function LoginForm() {
       }
     } catch (err) {
       setError("An unexpected error occurred. Please try again.");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -97,7 +99,7 @@ function LoginForm() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
             <div className="space-y-1.5">
               <label htmlFor="login-email" className="text-xs font-semibold text-indigo-200 uppercase tracking-wider">
                 Email
@@ -107,14 +109,19 @@ function LoginForm() {
                 <input
                   id="login-email"
                   type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full pl-11 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-indigo-400/50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all text-sm"
+                  className={`login-input w-full pl-11 pr-4 py-2.5 bg-white/5 border rounded-xl text-white placeholder-indigo-400/50 focus:outline-none focus:ring-2 transition-all text-sm ${
+                    errors.email
+                      ? "border-rose-500/60 focus:ring-rose-500/40 focus:border-rose-500/60"
+                      : "border-white/10 focus:ring-blue-500/40 focus:border-blue-500/40"
+                  }`}
                   autoComplete="email"
+                  {...register("email")}
                 />
               </div>
+              {errors.email && (
+                <p className="text-xs text-rose-300 mt-1">{errors.email.message}</p>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -126,12 +133,14 @@ function LoginForm() {
                 <input
                   id="login-password"
                   type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full pl-11 pr-12 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-indigo-400/50 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500/40 transition-all text-sm"
+                  className={`login-input w-full pl-11 pr-12 py-2.5 bg-white/5 border rounded-xl text-white placeholder-indigo-400/50 focus:outline-none focus:ring-2 transition-all text-sm ${
+                    errors.password
+                      ? "border-rose-500/60 focus:ring-rose-500/40 focus:border-rose-500/60"
+                      : "border-white/10 focus:ring-blue-500/40 focus:border-blue-500/40"
+                  }`}
                   autoComplete="current-password"
+                  {...register("password")}
                 />
                 <button
                   type="button"
@@ -142,14 +151,17 @@ function LoginForm() {
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
+              {errors.password && (
+                <p className="text-xs text-rose-300 mt-1">{errors.password.message}</p>
+              )}
             </div>
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={isSubmitting}
               className="w-full flex items-center justify-center gap-2 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold shadow-lg shadow-blue-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             >
-              {loading ? (
+              {isSubmitting ? (
                 <>
                   <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
