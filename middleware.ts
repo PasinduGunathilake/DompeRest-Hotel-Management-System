@@ -43,6 +43,15 @@ export default withAuth(
       }
     }
 
+    if (path.startsWith("/inventory")) {
+      if (role !== "Receptionist" && role !== "Owner" && role !== "Manager") {
+        return NextResponse.redirect(new URL("/unassigned", req.url));
+      }
+    }
+
+    // Note: /notices/** is accessible to all authenticated staff, which is handled by the `authorized` callback.
+    // However, if they are inactive or lack a role, they might be redirected to /unassigned anyway if they hit their default portal first.
+
     return NextResponse.next();
   },
   {
