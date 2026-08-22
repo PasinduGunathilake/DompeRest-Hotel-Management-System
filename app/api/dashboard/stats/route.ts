@@ -22,7 +22,7 @@ export async function GET() {
     });
     
     const roomStats = rooms.reduce(
-      (acc, room) => {
+      (acc: any, room: any) => {
         acc.total++;
         if (room.status === "Available") acc.available++;
         else if (room.status === "Occupied") acc.occupied++;
@@ -39,7 +39,7 @@ export async function GET() {
       select: { stock_qty: true, reorder_level: true },
     });
     const lowStockCount = allInventory.filter(
-      (item) => item.stock_qty <= item.reorder_level
+      (item: any) => item.stock_qty <= item.reorder_level
     ).length;
 
     // 3. Kitchen Orders Status Counts (placed, preparing, served)
@@ -48,7 +48,7 @@ export async function GET() {
     });
 
     const kitchenStats = foodOrders.reduce(
-      (acc, order) => {
+      (acc: any, order: any) => {
         if (order.status === "placed") acc.placed++;
         else if (order.status === "preparing") acc.preparing++;
         else if (order.status === "served") acc.served++;

@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth/next";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+// @ts-ignore
 import { Role } from "@prisma/client";
 
 export async function requireRole(allowedRoles: (Role | string)[]) {

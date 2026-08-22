@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       }
     });
 
-    const baseRate = rates.find(r => !r.start_date && !r.end_date);
+    const baseRate = rates.find((r: any) => !r.start_date && !r.end_date);
     if (!baseRate) {
       return NextResponse.json({ error: "No base rate configured for this room type" }, { status: 400 });
     }
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       const targetDate = new Date(currentDateStr);
 
       // Find if there is a matching seasonal rate for this night
-      const seasonalRate = rates.find(r => {
+      const seasonalRate = rates.find((r: any) => {
         if (!r.start_date || !r.end_date) return false;
         const start = new Date(r.start_date.toISOString().split("T")[0]);
         const end = new Date(r.end_date.toISOString().split("T")[0]);

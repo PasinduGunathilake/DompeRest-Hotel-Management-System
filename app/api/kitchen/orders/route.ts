@@ -84,9 +84,9 @@ export async function POST(request: Request) {
     }
 
     // Calculate total
-    const total = items.reduce((sum, item) => sum + item.quantity * item.price, 0);
+    const total = items.reduce((sum: number, item: any) => sum + item.quantity * item.price, 0);
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx: any) => {
       // 1. Create the food order
       const newOrder = await tx.foodOrder.create({
         data: {

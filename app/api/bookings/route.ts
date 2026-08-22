@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     const parsedDeposit = advance_deposit ? parseFloat(advance_deposit) : 0;
 
     // Create the booking in a transaction to guarantee data integrity
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx: any) => {
       // 1. Create booking
       const booking = await tx.booking.create({
         data: {

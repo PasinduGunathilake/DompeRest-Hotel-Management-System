@@ -46,7 +46,7 @@ export async function GET(
       where: { room_type: roomType, is_active: true }
     });
 
-    const baseRate = rates.find(r => !r.start_date && !r.end_date);
+    const baseRate = rates.find((r: any) => !r.start_date && !r.end_date);
     let totalRoomCost = 0;
     const itemizedStay = [];
     const tempDate = new Date(checkInDate);
@@ -55,7 +55,7 @@ export async function GET(
       const currentDateStr = tempDate.toISOString().split("T")[0];
       const targetDate = new Date(currentDateStr);
 
-      const seasonalRate = rates.find(r => {
+      const seasonalRate = rates.find((r: any) => {
         if (!r.start_date || !r.end_date) return false;
         const start = new Date(r.start_date.toISOString().split("T")[0]);
         const end = new Date(r.end_date.toISOString().split("T")[0]);

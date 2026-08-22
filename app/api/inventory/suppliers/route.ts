@@ -123,7 +123,7 @@ export async function DELETE(request: Request) {
           error: `Cannot remove "${supplier.name}" — ${linkedCount} inventory item(s) are linked.`,
           conflict: true,
           linkedCount,
-          linkedItems: supplier.inventory.map(i => i.name),
+          linkedItems: supplier.inventory.map((i: any) => i.name),
           supplierId: supplier.supplier_id,
           supplierName: supplier.name
         },
@@ -166,7 +166,7 @@ export async function DELETE(request: Request) {
         action: "FORCE_DELETE_SUPPLIER_INVENTORY",
         targetType: "Supplier",
         targetId: supplierId,
-        oldValue: { supplier: supplier.name, deletedItems: supplier.inventory.map(i => i.name) }
+        oldValue: { supplier: supplier.name, deletedItems: supplier.inventory.map((i: any) => i.name) }
       });
     }
 
