@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDatabaseRetry } from "@/lib/prisma";
 import { requireOwnerAuth } from "@/lib/compliance/auth";
 import { logComplianceAccess } from "@/lib/compliance/logger";
 
@@ -10,16 +10,18 @@ export async function GET(req: Request) {
   }
 
   try {
-    const holds = await prisma.complianceHold.findMany({
-      orderBy: { created_at: "desc" },
-      include: {
-        _count: {
-          select: { logs: true },
+    const holds = await withDatabaseRetry(() =>
+      prisma.complianceHold.findMany({
+        orderBy: { created_at: "desc" },
+        include: {
+          _count: {
+            select: { logs: true },
+          },
         },
-      },
-    });
+      })
+    );
 
-    return NextResponse.json({ holds });
+    return NextResponse.json({ holds }, { headers: { "Cache-Control": "no-store" } });
   } catch (error: any) {
     console.error("Error fetching compliance holds:", error);
     return NextResponse.json({ error: "Failed to fetch holds" }, { status: 500 });

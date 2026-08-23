@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDatabaseRetry } from "@/lib/prisma";
 import { requireOwnerAuth } from "@/lib/compliance/auth";
 import { runIntegrityAudit, consolidateDailyArchive } from "@/lib/compliance/archiver";
 import { logComplianceAccess } from "@/lib/compliance/logger";
@@ -11,23 +11,28 @@ export async function GET(req: Request) {
   }
 
   try {
-    const archives = await prisma.complianceDailyArchive.findMany({
-      orderBy: { partition_date: "desc" },
-    });
+    const archives = await withDatabaseRetry(() =>
+      prisma.complianceDailyArchive.findMany({
+        orderBy: { partition_date: "desc" },
+      })
+    );
 
     const lastVerified = archives.find((a) => a.verified_at)?.verified_at || null;
     const totalEvents = archives.reduce((sum, a) => sum + a.event_count, 0);
     const tamperedCount = archives.filter((a) => a.status === "TAMPERED").length;
 
-    return NextResponse.json({
-      archives,
-      summary: {
-        totalArchives: archives.length,
-        totalEventsArchived: totalEvents,
-        tamperedCount,
-        lastVerified,
+    return NextResponse.json(
+      {
+        archives,
+        summary: {
+          totalArchives: archives.length,
+          totalEventsArchived: totalEvents,
+          tamperedCount,
+          lastVerified,
+        },
       },
-    });
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error: any) {
     console.error("Error fetching archive integrity status:", error);
     return NextResponse.json({ error: "Failed to fetch archive status" }, { status: 500 });

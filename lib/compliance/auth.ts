@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth/next";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDatabaseRetry } from "@/lib/prisma";
 
 export interface OwnerSessionAuthResult {
   isOwner: boolean;
@@ -63,24 +63,41 @@ export async function requireOwnerAuth(
     };
   }
 
-  // Verify against database directly for real-time validity
-  const staff = await prisma.staff.findFirst({
-    where: {
-      OR: [
-        ...(staffIdentifier ? [{ staff_id: staffIdentifier }] : []),
-        ...(staffEmail ? [{ email: staffEmail }] : []),
-      ],
-    },
-    select: {
-      staff_id: true,
-      role: true,
-      is_active: true,
-      first_name: true,
-      last_name: true,
-      email: true,
-      department: true,
-    },
-  });
+  // Verify against the database directly for real-time validity. A warm
+  // serverless instance can briefly hold a stale/closed connection, so retry
+  // this idempotent lookup before failing the request.
+  let staff;
+  try {
+    staff = await withDatabaseRetry(() =>
+      prisma.staff.findFirst({
+        where: {
+          OR: [
+            ...(staffIdentifier ? [{ staff_id: staffIdentifier }] : []),
+            ...(staffEmail ? [{ email: staffEmail }] : []),
+          ],
+        },
+        select: {
+          staff_id: true,
+          role: true,
+          is_active: true,
+          first_name: true,
+          last_name: true,
+          email: true,
+          department: true,
+        },
+      })
+    );
+  } catch (error) {
+    console.error("Failed to verify owner session against staff directory:", error);
+    return {
+      isOwner: false,
+      user: null,
+      errorResponse: NextResponse.json(
+        { error: "Temporary database connectivity issue. Please retry the request." },
+        { status: 503, headers: { "Retry-After": "1", "Cache-Control": "no-store" } }
+      ),
+    };
+  }
 
   if (!staff || !staff.is_active || staff.role !== "Owner") {
     // Record unauthorized staff attempt

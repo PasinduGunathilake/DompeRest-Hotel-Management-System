@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDatabaseRetry } from "@/lib/prisma";
 import { requireOwnerAuth } from "@/lib/compliance/auth";
 
 export async function GET(req: Request) {
@@ -19,25 +19,30 @@ export async function GET(req: Request) {
   if (status) where.status = status;
 
   try {
-    const [total, records] = await Promise.all([
-      prisma.complianceAccessAudit.count({ where }),
-      prisma.complianceAccessAudit.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { timestamp_utc: "desc" },
-      }),
-    ]);
+    const [total, records] = await withDatabaseRetry(() =>
+      Promise.all([
+        prisma.complianceAccessAudit.count({ where }),
+        prisma.complianceAccessAudit.findMany({
+          where,
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+          orderBy: { timestamp_utc: "desc" },
+        }),
+      ])
+    );
 
-    return NextResponse.json({
-      records,
-      pagination: {
-        page,
-        pageSize,
-        total,
-        totalPages: Math.ceil(total / pageSize),
+    return NextResponse.json(
+      {
+        records,
+        pagination: {
+          page,
+          pageSize,
+          total,
+          totalPages: Math.ceil(total / pageSize),
+        },
       },
-    });
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error: any) {
     console.error("Error retrieving compliance access audit trail:", error);
     return NextResponse.json({ error: "Failed to retrieve access audit records" }, { status: 500 });

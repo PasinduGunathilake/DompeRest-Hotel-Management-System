@@ -101,6 +101,36 @@ interface AccessAuditRecord {
   details?: any;
 }
 
+const TRANSIENT_COMPLIANCE_STATUS_CODES = new Set([408, 425, 429, 500, 502, 503, 504]);
+
+async function fetchComplianceJson(input: RequestInfo | URL, init: RequestInit = {}) {
+  const maxAttempts = 3;
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
+      const response = await fetch(input, {
+        ...init,
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+
+      if (!TRANSIENT_COMPLIANCE_STATUS_CODES.has(response.status) || attempt === maxAttempts - 1) {
+        return response;
+      }
+    } catch (error) {
+      lastError = error;
+      if (attempt === maxAttempts - 1) {
+        throw error;
+      }
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+  }
+
+  throw lastError ?? new Error("Compliance request failed after multiple attempts");
+}
+
 export default function ComplianceConsolePage() {
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<"logs" | "integrity" | "holds" | "retention" | "access">("logs");
@@ -219,7 +249,7 @@ export default function ComplianceConsolePage() {
       if (outcomeFilter) params.append("outcome", outcomeFilter);
       if (searchTerm) params.append("searchTerm", searchTerm);
 
-      const res = await fetch(`/api/compliance/logs?${params.toString()}`);
+      const res = await fetchComplianceJson(`/api/compliance/logs?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
         setLogs(data.logs || []);
@@ -242,7 +272,7 @@ export default function ComplianceConsolePage() {
     setLoadingIntegrity(true);
     setIntegrityError("");
     try {
-      const res = await fetch("/api/compliance/integrity");
+      const res = await fetchComplianceJson("/api/compliance/integrity");
       if (res.ok) {
         const data = await res.json();
         setArchives(data.archives || []);
@@ -264,7 +294,7 @@ export default function ComplianceConsolePage() {
     setLoadingHolds(true);
     setHoldsError("");
     try {
-      const res = await fetch("/api/compliance/holds");
+      const res = await fetchComplianceJson("/api/compliance/holds");
       if (res.ok) {
         const data = await res.json();
         setHolds(data.holds || []);
@@ -285,7 +315,7 @@ export default function ComplianceConsolePage() {
     setLoadingRetention(true);
     setRetentionError("");
     try {
-      const res = await fetch("/api/compliance/retention");
+      const res = await fetchComplianceJson("/api/compliance/retention");
       if (res.ok) {
         const data = await res.json();
         setRetentionStatus(data);
@@ -306,7 +336,7 @@ export default function ComplianceConsolePage() {
     setLoadingAccessHistory(true);
     setAccessHistoryError("");
     try {
-      const res = await fetch("/api/compliance/access-history");
+      const res = await fetchComplianceJson("/api/compliance/access-history");
       if (res.ok) {
         const data = await res.json();
         setAccessHistory(data.records || []);

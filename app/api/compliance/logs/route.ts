@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDatabaseRetry } from "@/lib/prisma";
 import { requireOwnerAuth } from "@/lib/compliance/auth";
 import { logComplianceAccess } from "@/lib/compliance/logger";
 
@@ -88,28 +88,30 @@ export async function GET(req: Request) {
   }
 
   try {
-    const [total, logs] = await Promise.all([
-      prisma.complianceLog.count({ where }),
-      prisma.complianceLog.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { [sortBy]: sortOrder },
-        include: {
-          holds: {
-            include: {
-              hold: {
-                select: {
-                  hold_id: true,
-                  name: true,
-                  status: true,
+    const [total, logs] = await withDatabaseRetry(() =>
+      Promise.all([
+        prisma.complianceLog.count({ where }),
+        prisma.complianceLog.findMany({
+          where,
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+          orderBy: { [sortBy]: sortOrder },
+          include: {
+            holds: {
+              include: {
+                hold: {
+                  select: {
+                    hold_id: true,
+                    name: true,
+                    status: true,
+                  },
                 },
               },
             },
           },
-        },
-      }),
-    ]);
+        }),
+      ])
+    );
 
     // Record owner search action in separate access audit trail
     await logComplianceAccess({
@@ -123,15 +125,18 @@ export async function GET(req: Request) {
       details: { resultCount: logs.length, totalMatched: total, page, pageSize },
     });
 
-    return NextResponse.json({
-      logs,
-      pagination: {
-        page,
-        pageSize,
-        total,
-        totalPages: Math.ceil(total / pageSize),
+    return NextResponse.json(
+      {
+        logs,
+        pagination: {
+          page,
+          pageSize,
+          total,
+          totalPages: Math.ceil(total / pageSize),
+        },
       },
-    });
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error: any) {
     console.error("Error querying compliance logs:", error);
     return NextResponse.json(

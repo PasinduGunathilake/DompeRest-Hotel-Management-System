@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDatabaseRetry } from "@/lib/prisma";
 import { requireOwnerAuth } from "@/lib/compliance/auth";
 import { evaluateComplianceRetention } from "@/lib/compliance/retention";
 import { DEFAULT_RETENTION_DAYS } from "@/lib/compliance/logger";
@@ -13,45 +13,52 @@ export async function GET(req: Request) {
   try {
     const cutoffUtc = new Date(Date.now() - DEFAULT_RETENTION_DAYS * 24 * 60 * 60 * 1000);
 
-    const [totalRecords, activeWindowRecords, expiredCandidates, activeHoldsCount] = await Promise.all([
-      prisma.complianceLog.count(),
-      prisma.complianceLog.count({
-        where: { event_time_utc: { gte: cutoffUtc } },
-      }),
-      prisma.complianceLog.count({
-        where: { event_time_utc: { lt: cutoffUtc } },
-      }),
-      prisma.complianceHold.count({
-        where: { status: "ACTIVE" },
-      }),
-    ]);
+    const [totalRecords, activeWindowRecords, expiredCandidates, activeHoldsCount] = await withDatabaseRetry(() =>
+      Promise.all([
+        prisma.complianceLog.count(),
+        prisma.complianceLog.count({
+          where: { event_time_utc: { gte: cutoffUtc } },
+        }),
+        prisma.complianceLog.count({
+          where: { event_time_utc: { lt: cutoffUtc } },
+        }),
+        prisma.complianceHold.count({
+          where: { status: "ACTIVE" },
+        }),
+      ])
+    );
 
-    const latestAuditJob = await prisma.complianceAccessAudit.findFirst({
-      where: {
-        action: { in: ["RETENTION_DRY_RUN", "RETENTION_PURGE_EXECUTE"] },
-      },
-      orderBy: { timestamp_utc: "desc" },
-    });
+    const latestAuditJob = await withDatabaseRetry(() =>
+      prisma.complianceAccessAudit.findFirst({
+        where: {
+          action: { in: ["RETENTION_DRY_RUN", "RETENTION_PURGE_EXECUTE"] },
+        },
+        orderBy: { timestamp_utc: "desc" },
+      })
+    );
 
-    return NextResponse.json({
-      policy: {
-        minimumRetentionDays: DEFAULT_RETENTION_DAYS,
-        timeZone: "UTC",
-        immutableStorageControls: "SHA-256 Digest Chain Chaining + Compensating Controls",
+    return NextResponse.json(
+      {
+        policy: {
+          minimumRetentionDays: DEFAULT_RETENTION_DAYS,
+          timeZone: "UTC",
+          immutableStorageControls: "SHA-256 Digest Chain Chaining + Compensating Controls",
+        },
+        counts: {
+          totalComplianceRecords: totalRecords,
+          recordsInRetentionWindow: activeWindowRecords,
+          recordsOlderThan90Days: expiredCandidates,
+          activeHoldsCount,
+        },
+        lastJobRun: latestAuditJob ? {
+          action: latestAuditJob.action,
+          timestamp: latestAuditJob.timestamp_utc,
+          status: latestAuditJob.status,
+          details: latestAuditJob.details,
+        } : null,
       },
-      counts: {
-        totalComplianceRecords: totalRecords,
-        recordsInRetentionWindow: activeWindowRecords,
-        recordsOlderThan90Days: expiredCandidates,
-        activeHoldsCount,
-      },
-      lastJobRun: latestAuditJob ? {
-        action: latestAuditJob.action,
-        timestamp: latestAuditJob.timestamp_utc,
-        status: latestAuditJob.status,
-        details: latestAuditJob.details,
-      } : null,
-    });
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error: any) {
     console.error("Error fetching retention status:", error);
     return NextResponse.json({ error: "Failed to fetch retention status" }, { status: 500 });
