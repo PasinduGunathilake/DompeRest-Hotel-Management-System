@@ -294,7 +294,7 @@ export default function CheckoutBillingPage({
                     {new Date(item.date).toLocaleDateString([], { month: "short", day: "numeric" })}
                   </span>
                   <span className="text-slate-400 text-[10px]">{item.rate_name}</span>
-                  <span className="font-semibold">${item.price.toFixed(2)}</span>
+                  <span className="font-semibold">${Number(item.price || 0).toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -324,13 +324,13 @@ export default function CheckoutBillingPage({
                           ))}
                         </div>
                       </div>
-                      <span className="font-semibold text-slate-800 dark:text-slate-200">${order.total.toFixed(2)}</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">${Number(order.total || 0).toFixed(2)}</span>
                     </div>
                   ))}
                 </div>
                 <div className="flex justify-between items-center text-sm font-semibold border-t border-slate-100 dark:border-slate-800 pt-2 text-slate-800 dark:text-slate-200">
                   <span>Food Total:</span>
-                  <span>${totalFoodCharges.toFixed(2)}</span>
+                  <span>${Number(totalFoodCharges || 0).toFixed(2)}</span>
                 </div>
               </div>
             )}

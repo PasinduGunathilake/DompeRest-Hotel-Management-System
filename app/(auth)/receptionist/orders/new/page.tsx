@@ -20,7 +20,7 @@ interface MenuItem {
   item_id: string;
   name: string;
   category: string;
-  price: number;
+  price: number | string;
   available: boolean;
 }
 
@@ -90,7 +90,7 @@ function NewOrderForm() {
       return {
         item_id: itemId,
         quantity: qty,
-        price: itemDetails?.price || 0,
+        price: parseFloat(String(itemDetails?.price || 0)),
       };
     });
 
@@ -137,7 +137,7 @@ function NewOrderForm() {
   
   const basketTotal = Object.entries(basket).reduce((sum, [itemId, qty]) => {
     const item = menuItems.find((i) => i.item_id === itemId);
-    return sum + (item?.price || 0) * qty;
+    return sum + (Number(item?.price || 0) * qty);
   }, 0);
 
   if (!bookingId) {
@@ -245,7 +245,7 @@ function NewOrderForm() {
                         {item.category}
                       </span>
                       <p className="font-mono font-bold text-sm text-slate-600 dark:text-slate-400 mt-2">
-                        ${item.price.toFixed(2)}
+                        ${Number(item.price || 0).toFixed(2)}
                       </p>
                     </div>
 
@@ -301,13 +301,13 @@ function NewOrderForm() {
                       <div>
                         <span className="font-semibold text-slate-700 dark:text-slate-350">{item.name}</span>
                         <p className="text-[10px] text-slate-400">
-                          ${item.price.toFixed(2)} each
+                          ${Number(item.price || 0).toFixed(2)} each
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-slate-400 font-mono">x{qty}</span>
                         <span className="font-bold text-slate-850 dark:text-slate-200 font-mono">
-                          ${(item.price * qty).toFixed(2)}
+                          ${(Number(item.price || 0) * qty).toFixed(2)}
                         </span>
                       </div>
                     </div>

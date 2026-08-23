@@ -23,7 +23,7 @@ interface MenuItem {
   item_id: string;
   name: string;
   category: string;
-  price: number;
+  price: number | string;
   available: boolean;
 }
 
@@ -98,7 +98,7 @@ export default function MenuManager() {
     setFormData({
       name: item.name,
       category: item.category,
-      price: item.price.toString(),
+      price: item.price !== undefined && item.price !== null ? item.price.toString() : "",
       available: item.available
     });
     setError("");
@@ -323,7 +323,7 @@ export default function MenuManager() {
                       </span>
                     </td>
                     <td className="px-6 py-4 font-mono font-bold text-slate-700 dark:text-slate-300">
-                      ${item.price.toFixed(2)}
+                      ${Number(item.price || 0).toFixed(2)}
                     </td>
                     <td className="px-6 py-4">
                       <button
