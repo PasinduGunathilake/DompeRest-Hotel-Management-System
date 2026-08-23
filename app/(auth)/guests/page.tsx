@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   Search,
   Plus,
@@ -20,8 +20,12 @@ import {
   Edit,
   Trash2,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  Loader2,
+  FileSpreadsheet,
+  FileText
 } from "lucide-react";
+import { jsPDF } from "jspdf";
 
 interface Booking {
   booking_id: string;
@@ -61,12 +65,19 @@ export default function GuestDirectory() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Pagination & search
+  // Pagination & search & filter
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "nobooking">("all");
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
   const limit = 10;
+
+  // Export & Print States
+  const [exporting, setExporting] = useState(false);
+  const [printingLedger, setPrintingLedger] = useState(false);
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -276,6 +287,301 @@ export default function GuestDirectory() {
     return hasActive ? "Active Stay" : "Inactive";
   };
 
+  // Close filter dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
+        setIsFilterOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // ─── Export Guest Directory (CSV) ───
+  const handleExportGuests = async () => {
+    setExporting(true);
+    setError("");
+    setSuccess("");
+    try {
+      // Fetch complete guest list for export
+      const queryParams = new URLSearchParams({
+        query: searchQuery,
+        page: "1",
+        limit: "1000"
+      });
+      const res = await fetch(`/api/guests?${queryParams.toString()}`);
+      let exportData: Guest[] = guests;
+      if (res.ok) {
+        const data = await res.json();
+        if (data.guests && data.guests.length > 0) {
+          exportData = data.guests;
+        }
+      }
+
+      if (exportData.length === 0) {
+        setError("No guest records available to export.");
+        setExporting(false);
+        return;
+      }
+
+      const headers = [
+        "Guest ID",
+        "Full Name",
+        "Email Address",
+        "Contact Phone",
+        "ID Type",
+        "ID Number",
+        "ID Verified",
+        "Address",
+        "Total Bookings",
+        "Status"
+      ];
+
+      const rows = exportData.map(g => [
+        formatGuestId(g.guest_id),
+        `"${(g.name || "").replace(/"/g, '""')}"`,
+        `"${(g.email || "").replace(/"/g, '""')}"`,
+        `"${(g.phone || "").replace(/"/g, '""')}"`,
+        `"${(g.id_type || "").replace(/"/g, '""')}"`,
+        `"${(g.id_number || "").replace(/"/g, '""')}"`,
+        g.id_verified ? "Verified" : "Unverified",
+        `"${(g.address || "").replace(/"/g, '""')}"`,
+        (g._count?.bookings ?? g.bookings?.length ?? 0).toString(),
+        `"${getGuestStatus(g)}"`
+      ]);
+
+      const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `guests_directory_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      setSuccess(`Successfully exported ${exportData.length} guest records to CSV.`);
+    } catch (err) {
+      console.error("Export error:", err);
+      setError("Failed to export guest directory.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  // ─── Print / Export Guest Ledger (PDF) ───
+  const handlePrintLedger = () => {
+    if (!selectedGuest) {
+      setError("Please select a guest first to print their ledger.");
+      return;
+    }
+    setPrintingLedger(true);
+    setError("");
+    setSuccess("");
+    try {
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      // ─── Header Band ───
+      doc.setFillColor(15, 23, 42); // slate-900
+      doc.rect(0, 0, pageWidth, 32, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.setTextColor(255, 255, 255);
+      doc.text("GRAND PLAZA HOTEL & RESORTS", 14, 15);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(148, 163, 184); // slate-400
+      doc.text("Luxury Hospitality & Management System | Official Guest Ledger & Folio Statement", 14, 23);
+
+      const printDate = new Date().toLocaleString();
+      doc.setFontSize(7);
+      doc.text(`Generated: ${printDate}`, pageWidth - 14, 23, { align: "right" });
+
+      // ─── Guest Summary Card ───
+      let y = 40;
+      doc.setFillColor(248, 250, 252); // slate-50
+      doc.setDrawColor(226, 232, 240); // slate-200
+      doc.roundedRect(14, y, pageWidth - 28, 42, 3, 3, "FD");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.setTextColor(15, 23, 42);
+      doc.text(selectedGuest.name, 20, y + 10);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(37, 99, 235); // blue-600
+      doc.text(formatGuestId(selectedGuest.guest_id), 20, y + 17);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105); // slate-600
+      doc.text(`Phone: ${selectedGuest.phone || "N/A"}`, 20, y + 25);
+      doc.text(`Email: ${selectedGuest.email || "N/A"}`, 20, y + 32);
+
+      // Right column of summary card
+      const midX = 110;
+      doc.text(`ID Document: ${selectedGuest.id_type || "Passport"} - ${selectedGuest.id_number || "N/A"}`, midX, y + 10);
+      doc.text(`Status: ${getGuestStatus(selectedGuest)}`, midX, y + 17);
+      doc.text(`Address: ${selectedGuest.address || "No address recorded"}`, midX, y + 25, { maxWidth: pageWidth - midX - 20 });
+
+      y += 50;
+
+      // ─── Section Title: Stay & Booking History ───
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text("GUEST FOLIO & STAY HISTORY", 14, y);
+
+      y += 5;
+
+      // Table Header
+      doc.setFillColor(30, 41, 59); // slate-800
+      doc.rect(14, y, pageWidth - 28, 8, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text("BOOKING REF", 18, y + 5.5);
+      doc.text("CHECK IN", 52, y + 5.5);
+      doc.text("CHECK OUT", 82, y + 5.5);
+      doc.text("ROOM DETAILS", 112, y + 5.5);
+      doc.text("STATUS", 148, y + 5.5);
+      doc.text("TOTAL CHARGES ($)", pageWidth - 18, y + 5.5, { align: "right" });
+
+      y += 8;
+
+      // Table Rows
+      const bookings = selectedGuest.bookings || [];
+      let lifetimeSpend = 0;
+
+      if (bookings.length === 0) {
+        doc.setFillColor(255, 255, 255);
+        doc.rect(14, y, pageWidth - 28, 12, "F");
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(8);
+        doc.setTextColor(148, 163, 184);
+        doc.text("No past or active bookings recorded on file for this guest.", pageWidth / 2, y + 7, { align: "center" });
+        y += 12;
+      } else {
+        bookings.forEach((b, idx) => {
+          if (y > pageHeight - 45) {
+            doc.addPage();
+            y = 20;
+            // Re-draw table header
+            doc.setFillColor(30, 41, 59);
+            doc.rect(14, y, pageWidth - 28, 8, "F");
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(7.5);
+            doc.setTextColor(255, 255, 255);
+            doc.text("BOOKING REF", 18, y + 5.5);
+            doc.text("CHECK IN", 52, y + 5.5);
+            doc.text("CHECK OUT", 82, y + 5.5);
+            doc.text("ROOM DETAILS", 112, y + 5.5);
+            doc.text("STATUS", 148, y + 5.5);
+            doc.text("TOTAL CHARGES ($)", pageWidth - 18, y + 5.5, { align: "right" });
+            y += 8;
+          }
+
+          const bg = idx % 2 === 0 ? 255 : 248;
+          doc.setFillColor(bg, bg, bg);
+          doc.rect(14, y, pageWidth - 28, 8, "F");
+
+          const bookingTotal = b.payments?.reduce((s, p) => s + p.amount, 0) || 0;
+          lifetimeSpend += bookingTotal;
+
+          const checkInFormatted = new Date(b.check_in).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+          const checkOutFormatted = new Date(b.check_out).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7.5);
+          doc.setTextColor(51, 65, 85);
+          doc.text(`#${b.booking_id.substring(0, 8).toUpperCase()}`, 18, y + 5.5);
+          doc.text(checkInFormatted, 52, y + 5.5);
+          doc.text(checkOutFormatted, 82, y + 5.5);
+          doc.text(`${b.room?.room_type || "Standard"} #${b.room?.room_number || "—"}`, 112, y + 5.5);
+          doc.text(b.status.replace("_", " "), 148, y + 5.5);
+          doc.setFont("helvetica", "bold");
+          doc.text(`$${bookingTotal.toFixed(2)}`, pageWidth - 18, y + 5.5, { align: "right" });
+
+          y += 8;
+        });
+      }
+
+      // ─── Financial Totals Block ───
+      y += 6;
+      if (y > pageHeight - 55) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setFillColor(241, 245, 249); // slate-100
+      doc.roundedRect(pageWidth - 90, y, 76, 24, 2, 2, "F");
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text("Total Stays Recorded:", pageWidth - 86, y + 8);
+      doc.text("Total Folio Payments:", pageWidth - 86, y + 16);
+
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(15, 23, 42);
+      doc.text(`${bookings.length}`, pageWidth - 18, y + 8, { align: "right" });
+      doc.setTextColor(22, 101, 52); // emerald-700
+      doc.text(`$${lifetimeSpend.toFixed(2)}`, pageWidth - 18, y + 16, { align: "right" });
+
+      // ─── Footer Signatures & System Notice ───
+      const footerY = Math.max(y + 36, pageHeight - 25);
+      doc.setDrawColor(203, 213, 225);
+      doc.setLineDashPattern([1, 1], 0);
+      doc.line(14, footerY, 70, footerY);
+      doc.line(pageWidth - 70, footerY, pageWidth - 14, footerY);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      doc.setTextColor(100, 116, 139);
+      doc.text("Front Desk Officer Signature", 14, footerY + 5);
+      doc.text("Guest Signature / Acceptance", pageWidth - 70, footerY + 5);
+
+      doc.setFontSize(6.5);
+      doc.text("Grand Plaza Hotel Management System — Confidential Official Guest Ledger", pageWidth / 2, pageHeight - 8, { align: "center" });
+
+      // Save and download PDF
+      const cleanGuestName = selectedGuest.name.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const filename = `Guest_Ledger_${cleanGuestName}_${formatGuestId(selectedGuest.guest_id).replace("#", "")}.pdf`;
+
+      const blob = doc.output("blob");
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+
+      setSuccess(`Guest ledger PDF for "${selectedGuest.name}" generated and downloaded!`);
+    } catch (err) {
+      console.error("Print ledger error:", err);
+      setError("Failed to generate Guest Ledger PDF.");
+    } finally {
+      setPrintingLedger(false);
+    }
+  };
+
+  // Filtered guests list based on status filter
+  const displayedGuests = guests.filter(g => {
+    if (statusFilter === "active") return getGuestStatus(g) === "Active Stay";
+    if (statusFilter === "nobooking") return getGuestStatus(g) === "No Bookings";
+    return true;
+  });
+
   return (
     <div className="flex flex-col lg:flex-row gap-6 min-h-[calc(100vh-100px)]">
       {/* Left side: Guest Directory Table */}
@@ -300,12 +606,80 @@ export default function GuestDirectory() {
                 className="w-full pl-9 pr-4 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
               />
             </div>
-            <button className="p-2 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900">
-              <Filter className="h-4 w-4" />
+
+            {/* Filter Button & Dropdown */}
+            <div className="relative" ref={filterRef}>
+              <button
+                onClick={() => setIsFilterOpen(!isFilterOpen)}
+                title="Filter Guests"
+                className={`p-2 border border-slate-200 dark:border-slate-800 rounded-xl transition-colors cursor-pointer ${
+                  statusFilter !== "all"
+                    ? "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
+                }`}
+              >
+                <Filter className="h-4 w-4" />
+              </button>
+
+              {isFilterOpen && (
+                <div className="absolute right-0 mt-2 w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-lg z-20 py-1.5 text-xs">
+                  <div className="px-3 py-1.5 font-bold text-[10px] text-slate-400 uppercase tracking-wider">
+                    Filter by Status
+                  </div>
+                  <button
+                    onClick={() => {
+                      setStatusFilter("all");
+                      setIsFilterOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-between ${
+                      statusFilter === "all" ? "font-bold text-blue-600 dark:text-blue-400" : "text-slate-700 dark:text-slate-300"
+                    }`}
+                  >
+                    <span>All Guests</span>
+                    {statusFilter === "all" && <CheckCircle className="h-3.5 w-3.5 text-blue-600" />}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setStatusFilter("active");
+                      setIsFilterOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-between ${
+                      statusFilter === "active" ? "font-bold text-emerald-600 dark:text-emerald-400" : "text-slate-700 dark:text-slate-300"
+                    }`}
+                  >
+                    <span>Active Stay</span>
+                    {statusFilter === "active" && <CheckCircle className="h-3.5 w-3.5 text-emerald-600" />}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setStatusFilter("nobooking");
+                      setIsFilterOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-between ${
+                      statusFilter === "nobooking" ? "font-bold text-slate-600 dark:text-slate-400" : "text-slate-700 dark:text-slate-300"
+                    }`}
+                  >
+                    <span>No Bookings</span>
+                    {statusFilter === "nobooking" && <CheckCircle className="h-3.5 w-3.5 text-slate-500" />}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Export / Download CSV Button */}
+            <button
+              onClick={handleExportGuests}
+              disabled={exporting}
+              title="Export Guest Directory (CSV)"
+              className="p-2 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {exporting ? (
+                <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
             </button>
-            <button className="p-2 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900">
-              <Download className="h-4 w-4" />
-            </button>
+
             <button
               onClick={() => setIsAddModalOpen(true)}
               className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -334,11 +708,13 @@ export default function GuestDirectory() {
         <div className="flex-1 overflow-x-auto">
           {loading ? (
             <div className="py-20 text-center text-slate-400 text-sm">Loading guest data...</div>
-          ) : guests.length === 0 ? (
+          ) : displayedGuests.length === 0 ? (
             <div className="py-20 text-center text-slate-400 text-sm flex flex-col items-center justify-center">
               <User className="h-10 w-10 text-slate-300 mb-2" />
               <p className="font-semibold text-slate-600 dark:text-slate-400">No guests found</p>
-              <p className="text-xs text-slate-500 mt-1">Try broadening your search criteria.</p>
+              <p className="text-xs text-slate-500 mt-1">
+                {statusFilter !== "all" ? "No guests match the selected filter." : "Try broadening your search criteria."}
+              </p>
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
@@ -351,7 +727,7 @@ export default function GuestDirectory() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-900 text-xs">
-                {guests.map(guest => {
+                {displayedGuests.map(guest => {
                   const isSelected = selectedGuest?.guest_id === guest.guest_id;
                   return (
                     <tr
@@ -573,9 +949,17 @@ export default function GuestDirectory() {
             </div>
 
             {/* Print button */}
-            <button className="w-full py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-              <Printer className="h-3.5 w-3.5" />
-              Print Guest Ledger
+            <button
+              onClick={handlePrintLedger}
+              disabled={printingLedger || !selectedGuest}
+              className="w-full py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              {printingLedger ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
+              ) : (
+                <Printer className="h-3.5 w-3.5" />
+              )}
+              {printingLedger ? "Generating Ledger..." : "Print Guest Ledger"}
             </button>
           </>
         ) : (
