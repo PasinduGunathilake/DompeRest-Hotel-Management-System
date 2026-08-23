@@ -17,6 +17,12 @@ export default withAuth(
     // Role-based route guard
     const role = token?.role as string;
 
+    if (path.startsWith("/compliance")) {
+      if (role !== "Owner") {
+        return NextResponse.redirect(new URL("/unassigned", req.url));
+      }
+    }
+
     if (path.startsWith("/staff") || path.startsWith("/rooms") || path.startsWith("/reports")) {
       if (path === "/staff/attendance" && role === "Receptionist") {
         // Allow receptionist access to submit logs
@@ -91,6 +97,7 @@ export const config = {
   matcher: [
     "/login",
     "/dashboard/:path*",
+    "/compliance/:path*",
     "/staff/:path*",
     "/rooms/:path*",
     "/receptionist/:path*",
@@ -101,3 +108,4 @@ export const config = {
     "/notices/:path*"
   ]
 };
+

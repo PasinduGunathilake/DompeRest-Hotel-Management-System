@@ -1,6 +1,7 @@
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 generator client {
@@ -356,3 +357,124 @@ model AuditLog {
   @@index([action])
   @@index([created_at])
 }
+
+enum ComplianceSeverity {
+  INFO
+  WARN
+  ERROR
+  CRITICAL
+}
+
+enum ComplianceHoldStatus {
+  ACTIVE
+  RELEASED
+}
+
+enum ArchiveStatus {
+  SEALED
+  VERIFIED
+  TAMPERED
+}
+
+model ComplianceLog {
+  id               String             @id @default(uuid())
+  event_time_utc   DateTime           @default(now())
+  ingested_time_utc DateTime          @default(now())
+  event_type       String
+  severity         ComplianceSeverity @default(INFO)
+  actor_user_id    String?
+  actor_role       String?
+  target_type      String?
+  target_id        String?
+  action           String
+  outcome          String             // "success", "failure", "denied"
+  source_ip        String?
+  user_agent       String?
+  request_id       String?
+  session_id_hash  String?
+  before_value     Json?
+  after_value      Json?
+  reason           String?
+  metadata         Json?
+  schema_version   Int                @default(1)
+  expires_at       DateTime
+  
+  holds            ComplianceHoldLog[]
+
+  @@index([event_time_utc])
+  @@index([event_type])
+  @@index([actor_user_id])
+  @@index([target_type, target_id])
+  @@index([expires_at])
+  @@index([severity])
+}
+
+model ComplianceHold {
+  hold_id        String               @id @default(uuid())
+  name           String
+  reason         String
+  scope_filter   Json?                // Specific event types, actor IDs, or date ranges
+  created_by     String               // Staff ID (Owner)
+  created_at     DateTime             @default(now())
+  status         ComplianceHoldStatus @default(ACTIVE)
+  released_at    DateTime?
+  released_by    String?              // Staff ID (Owner)
+  release_reason String?
+
+  logs           ComplianceHoldLog[]
+
+  @@index([status])
+  @@index([created_at])
+}
+
+model ComplianceHoldLog {
+  id        String         @id @default(uuid())
+  log_id    String
+  hold_id   String
+  linked_at DateTime       @default(now())
+
+  log       ComplianceLog  @relation(fields: [log_id], references: [id], onDelete: Cascade)
+  hold      ComplianceHold @relation(fields: [hold_id], references: [hold_id], onDelete: Cascade)
+
+  @@unique([log_id, hold_id])
+  @@index([log_id])
+  @@index([hold_id])
+}
+
+model ComplianceDailyArchive {
+  archive_id       String        @id @default(uuid())
+  partition_date   DateTime      @unique @db.Date
+  file_name        String
+  sha256_hash      String
+  prev_sha256_hash String?
+  event_count      Int
+  first_event_utc  DateTime
+  last_event_utc   DateTime
+  size_bytes       Int
+  status           ArchiveStatus @default(SEALED)
+  verified_at      DateTime?
+  created_at       DateTime      @default(now())
+
+  @@index([partition_date])
+  @@index([status])
+}
+
+model ComplianceAccessAudit {
+  id             String   @id @default(uuid())
+  timestamp_utc  DateTime @default(now())
+  actor_user_id  String?
+  actor_role     String?
+  action         String   // "VIEW_LOGS", "SEARCH", "EVENT_DETAIL", "EXPORT", "CREATE_HOLD", "RELEASE_HOLD", "RUN_INTEGRITY_CHECK", "UNAUTHORIZED_ATTEMPT"
+  query_params   Json?
+  resource_id    String?
+  reason         String?
+  source_ip      String?
+  user_agent     String?
+  status         String   // "SUCCESS", "DENIED", "ERROR"
+  details        Json?
+
+  @@index([timestamp_utc])
+  @@index([actor_user_id])
+  @@index([action])
+}
+

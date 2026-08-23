@@ -2,6 +2,7 @@ import NextAuth, { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { logComplianceEvent } from "@/lib/compliance/logger";
 
 if (!process.env.NEXTAUTH_SECRET) {
   throw new Error("NEXTAUTH_SECRET environment variable is missing. Please configure NEXTAUTH_SECRET in your environment.");
@@ -17,6 +18,13 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.username || !credentials?.password) {
+          await logComplianceEvent({
+            eventType: "AUTHENTICATION_EVENT",
+            severity: "WARN",
+            action: "LOGIN_FAILED",
+            outcome: "failure",
+            reason: "Missing username or password in credentials",
+          });
           throw new Error("Missing username or password");
         }
 
@@ -25,6 +33,15 @@ export const authOptions: NextAuthOptions = {
         });
 
         if (!staff || !staff.is_active) {
+          await logComplianceEvent({
+            eventType: "AUTHENTICATION_EVENT",
+            severity: "WARN",
+            targetType: "user",
+            targetId: staff?.staff_id || credentials.username,
+            action: "LOGIN_FAILED",
+            outcome: "failure",
+            reason: !staff ? "User not found" : "Account is inactive/deactivated",
+          });
           throw new Error("Invalid username or account is inactive");
         }
 
@@ -34,8 +51,33 @@ export const authOptions: NextAuthOptions = {
         );
 
         if (!isPasswordValid) {
+          await logComplianceEvent({
+            eventType: "AUTHENTICATION_EVENT",
+            severity: "WARN",
+            actorUserId: staff.staff_id,
+            actorRole: staff.role,
+            targetType: "user",
+            targetId: staff.staff_id,
+            action: "LOGIN_FAILED",
+            outcome: "failure",
+            reason: "Invalid password provided",
+          });
           throw new Error("Invalid password");
         }
+
+        // Log successful login
+        await logComplianceEvent({
+          eventType: "AUTHENTICATION_EVENT",
+          severity: "INFO",
+          actorUserId: staff.staff_id,
+          actorRole: staff.role,
+          targetType: "user",
+          targetId: staff.staff_id,
+          action: "LOGIN_SUCCESS",
+          outcome: "success",
+          reason: "Successful credentials authentication",
+        });
+
 
         // Auto-attendance logic (skip for Owner)
         if (staff.role !== "Owner") {
