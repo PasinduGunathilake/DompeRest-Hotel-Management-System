@@ -31,8 +31,8 @@ export async function requireOwnerAuth(
   const ip = req?.headers.get("x-forwarded-for") || req?.headers.get("x-real-ip") || "127.0.0.1";
   const userAgent = req?.headers.get("user-agent") || "unknown";
 
-  const staffIdentifier = (session.user as any).staff_id || (session.user as any).id;
-  const staffEmail = session.user.email;
+  const staffIdentifier = (session?.user as any)?.staff_id || (session?.user as any)?.id;
+  const staffEmail = session?.user?.email;
 
   if (!session || !session.user || (!staffIdentifier && !staffEmail)) {
     // Record unauthorized anonymous probe
