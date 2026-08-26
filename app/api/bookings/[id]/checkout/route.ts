@@ -54,7 +54,7 @@ export async function POST(
       throw err;
     }
 
-    const { booking, checkoutResult, advancePaid, balanceDue } = checkoutData;
+    const { booking, checkoutResult, advancePaid, balanceDue, refundDue } = checkoutData;
 
     // Notify cleaner if auto-assigned
     if (checkoutResult.assignedCleanerId) {
@@ -97,6 +97,9 @@ export async function POST(
     return NextResponse.json({
       success: true,
       bill: checkoutResult.bill,
+      advancePaid,
+      balanceDue,
+      refundDue,
       pdf: pdfBase64
     });
   } catch (error) {

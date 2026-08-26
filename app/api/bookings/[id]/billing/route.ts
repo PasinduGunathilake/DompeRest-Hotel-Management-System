@@ -77,11 +77,22 @@ export async function GET(
 
     const nights = itemizedStay.length;
 
+    // Fetch existing payments (deposits / refunds) for advance paid calculation
+    const payments = await prisma.payment.findMany({
+      where: { booking_id: id }
+    });
+
+    const advancePaid = payments.reduce(
+      (sum: number, p: any) => sum + (Number(p.amount) - Number(p.refund_amount)),
+      0
+    );
+
     return NextResponse.json({
       booking,
       nights,
       room_charges: totalRoomCost,
-      itemized_stay: itemizedStay
+      itemized_stay: itemizedStay,
+      advance_paid: advancePaid
     });
   } catch (error) {
     console.error("Failed to query billing data:", error);
