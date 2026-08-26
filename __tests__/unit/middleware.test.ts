@@ -1,62 +1,61 @@
-import type { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
-import { proxy } from "../../proxy";
+import { NextResponse } from "next/server";
+// We will test the inner function of withAuth
+// Since next-auth withAuth wraps our function, we need to extract our function or mock withAuth
+import { withAuth } from "next-auth/middleware";
+import middlewareConfig from "../../middleware";
 
-vi.mock("better-auth/cookies", () => ({
-  getCookieCache: vi.fn(),
+vi.mock("next-auth/middleware", () => ({
+  withAuth: vi.fn((fn) => fn)
 }));
 
-vi.mock("next/server", () => ({
-  NextResponse: {
-    next: vi.fn(() => "next"),
-    redirect: vi.fn((url) => `redirect to ${url.toString()}`),
-  },
-}));
+process.env.NEXTAUTH_URL = "http://localhost:3000";
+
+// Mock NextResponse
+vi.mock("next/server", () => {
+  return {
+    NextResponse: {
+      next: vi.fn(() => "next"),
+      redirect: vi.fn((url) => `redirect to ${url.toString()}`),
+    },
+  };
+});
 
 describe("Middleware Role Guards", () => {
-  const runMiddleware = async (path: string, role: string | undefined) => {
-    const { getCookieCache } = await import("better-auth/cookies");
-    vi.mocked(getCookieCache).mockResolvedValue(
-      role ? ({ user: { role } } as { user: { role: string } }) : null
-    );
-
+  const runMiddleware = (path: string, role: string | undefined) => {
     const req = {
+      nextauth: { token: role ? { role } : null },
       nextUrl: { pathname: path },
       url: "http://localhost:3000" + path,
-    } as NextRequest;
-    return proxy(req);
+    };
+    // @ts-ignore
+    return middlewareConfig(req);
   };
 
   describe("/inventory paths", () => {
-    it("allows Owner", async () => {
-      await expect(runMiddleware("/inventory", "Owner")).resolves.toBe("next");
+    it("allows Owner", () => {
+      expect(runMiddleware("/inventory", "Owner")).toBe("next");
     });
-    it("allows Manager", async () => {
-      await expect(runMiddleware("/inventory/restock", "Manager")).resolves.toBe("next");
+    it("allows Manager", () => {
+      expect(runMiddleware("/inventory/restock", "Manager")).toBe("next");
     });
-    it("allows Receptionist", async () => {
-      await expect(runMiddleware("/inventory/view", "Receptionist")).resolves.toBe("next");
+    it("allows Receptionist", () => {
+      expect(runMiddleware("/inventory/view", "Receptionist")).toBe("next");
     });
-    it("redirects Cooker to unassigned", async () => {
-      await expect(runMiddleware("/inventory", "Cooker")).resolves.toContain(
-        "redirect to http://localhost:3000/unassigned"
-      );
+    it("redirects Cooker to unassigned", () => {
+      expect(runMiddleware("/inventory", "Cooker")).toContain("redirect to http://localhost:3000/unassigned");
     });
-    it("redirects Cleaner to unassigned", async () => {
-      await expect(runMiddleware("/inventory", "Cleaner")).resolves.toContain(
-        "redirect to http://localhost:3000/unassigned"
-      );
+    it("redirects Cleaner to unassigned", () => {
+      expect(runMiddleware("/inventory", "Cleaner")).toContain("redirect to http://localhost:3000/unassigned");
     });
   });
 
   describe("/kitchen paths", () => {
-    it("allows Cooker", async () => {
-      await expect(runMiddleware("/kitchen", "Cooker")).resolves.toBe("next");
+    it("allows Cooker", () => {
+      expect(runMiddleware("/kitchen", "Cooker")).toBe("next");
     });
-    it("redirects Receptionist to unassigned", async () => {
-      await expect(runMiddleware("/kitchen", "Receptionist")).resolves.toContain(
-        "redirect to http://localhost:3000/unassigned"
-      );
+    it("redirects Receptionist to unassigned", () => {
+      expect(runMiddleware("/kitchen", "Receptionist")).toContain("redirect to http://localhost:3000/unassigned");
     });
   });
 });
