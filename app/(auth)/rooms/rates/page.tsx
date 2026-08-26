@@ -7,7 +7,7 @@ interface RoomRate {
   rate_id: string;
   room_type: string;
   rate_name: string;
-  price: number;
+  price: number | string;
   start_date: string | null;
   end_date: string | null;
   is_active: boolean;
@@ -99,7 +99,7 @@ export default function RoomRatesPage() {
     setEditingId(rate.rate_id);
     setEditType(rate.room_type);
     setEditName(rate.rate_name);
-    setEditPrice(rate.price.toString());
+    setEditPrice(rate.price !== undefined && rate.price !== null ? rate.price.toString() : "");
     setEditStartDate(rate.start_date ? rate.start_date.split("T")[0] : "");
     setEditEndDate(rate.end_date ? rate.end_date.split("T")[0] : "");
     setEditActive(rate.is_active);
@@ -346,7 +346,7 @@ export default function RoomRatesPage() {
                               />
                             </div>
                           ) : (
-                            `$${rate.price.toFixed(2)}`
+                            `$${Number(rate.price || 0).toFixed(2)}`
                           )}
                         </td>
                         <td className="p-4 text-xs text-slate-600 dark:text-slate-400">

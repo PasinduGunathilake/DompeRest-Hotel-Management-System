@@ -45,7 +45,7 @@ export async function POST(
         const cleaners = await prisma.staff.findMany({ where: { role: "Cleaner", is_active: true } });
         if (cleaners.length > 0) {
           const counts = await Promise.all(
-            cleaners.map(async (c) => ({
+            cleaners.map(async (c: any) => ({
               staff_id: c.staff_id,
               count: await prisma.cleaningTask.count({
                 where: { assigned_to: c.staff_id, status: { in: ["assigned", "in_progress"] } }
@@ -69,7 +69,7 @@ export async function POST(
       const cleaners = await prisma.staff.findMany({ where: { role: "Cleaner", is_active: true } });
       if (cleaners.length > 0) {
         const counts = await Promise.all(
-          cleaners.map(async (c) => ({
+          cleaners.map(async (c: any) => ({
             staff_id: c.staff_id,
             count: await prisma.cleaningTask.count({
               where: { assigned_to: c.staff_id, status: { in: ["assigned", "in_progress"] } }

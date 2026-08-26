@@ -103,7 +103,7 @@ export async function PUT(request: Request) {
       );
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx: any) => {
       // 1. Update cleaning task
       const updateData: any = {
         status: status === "in_progress" ? "in_progress" : "done",

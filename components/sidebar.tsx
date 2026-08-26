@@ -19,6 +19,7 @@ import {
   ChevronRight,
   UserCheck,
   Contact,
+  ShieldAlert,
   X
 } from "lucide-react";
 
@@ -44,6 +45,12 @@ export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: Sidebar
         label: "Admin Dashboard",
         icon: LayoutDashboard,
         roles: ["Owner", "Manager"]
+      },
+      {
+        href: "/compliance",
+        label: "Compliance Logs",
+        icon: ShieldAlert,
+        roles: ["Owner"]
       },
       {
         href: "/receptionist",
@@ -109,6 +116,7 @@ export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: Sidebar
 
     return allLinks.filter((link) => link.roles.includes(role));
   };
+
 
   const links = getLinks(user.role);
 

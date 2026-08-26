@@ -1,3 +1,4 @@
+// @ts-ignore
 import { PrismaClient, Role, RoomStatus } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 

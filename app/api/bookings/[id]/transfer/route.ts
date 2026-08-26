@@ -68,7 +68,7 @@ export async function POST(
     const oldRoomNumber = booking.room.room_number;
 
     // 3. Execute atomic room transfer transaction
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx: any) => {
       // a. Mark old room as Dirty
       await tx.room.update({
         where: { room_id: oldRoomId },

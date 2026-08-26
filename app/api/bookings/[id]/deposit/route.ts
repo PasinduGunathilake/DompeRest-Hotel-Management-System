@@ -64,7 +64,7 @@ export async function POST(
     });
 
     const netAdvancePaid = allPayments.reduce(
-      (sum, p) => sum + (Number(p.amount) - Number(p.refund_amount)),
+      (sum: number, p: any) => sum + (Number(p.amount) - Number(p.refund_amount)),
       0
     );
 

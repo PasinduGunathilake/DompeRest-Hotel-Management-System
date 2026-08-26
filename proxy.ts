@@ -41,6 +41,12 @@ export async function proxy(req: NextRequest) {
     }
   }
 
+  if (path.startsWith("/compliance")) {
+    if (role !== "Owner") {
+      return NextResponse.redirect(new URL("/unassigned", req.url));
+    }
+  }
+
   if (path.startsWith("/receptionist")) {
     if (role !== "Receptionist" && role !== "Owner" && role !== "Manager") {
       return NextResponse.redirect(new URL("/unassigned", req.url));
@@ -59,6 +65,12 @@ export async function proxy(req: NextRequest) {
     }
   }
 
+  if (path.startsWith("/inventory")) {
+    if (role !== "Receptionist" && role !== "Owner" && role !== "Manager") {
+      return NextResponse.redirect(new URL("/unassigned", req.url));
+    }
+  }
+
   return NextResponse.next();
 }
 
@@ -66,6 +78,7 @@ export const config = {
   matcher: [
     "/login",
     "/dashboard/:path*",
+    "/compliance/:path*",
     "/staff/:path*",
     "/rooms/:path*",
     "/receptionist/:path*",

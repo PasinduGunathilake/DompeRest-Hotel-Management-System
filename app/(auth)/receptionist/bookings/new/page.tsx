@@ -479,7 +479,7 @@ function NewBookingContent() {
                       {new Date(item.date).toLocaleDateString([], { month: "short", day: "numeric" })}
                     </span>
                     <span className="text-slate-400 text-[10px] truncate max-w-[120px]">{item.rate_name}</span>
-                    <span className="font-semibold">${item.price.toFixed(2)}</span>
+                    <span className="font-semibold">${Number(item.price || 0).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
@@ -487,11 +487,11 @@ function NewBookingContent() {
               <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex flex-col gap-1">
                 <div className="flex justify-between items-center text-xs text-slate-400">
                   <span>Average Nightly:</span>
-                  <span>${pricePreview.average_nightly.toFixed(2)}</span>
+                  <span>${Number(pricePreview.average_nightly || 0).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center text-lg font-bold text-slate-800 dark:text-slate-100 mt-1">
                   <span>Grand Total:</span>
-                  <span className="text-emerald-600 dark:text-emerald-400">${pricePreview.total.toFixed(2)}</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">${Number(pricePreview.total || 0).toFixed(2)}</span>
                 </div>
               </div>
             </div>
