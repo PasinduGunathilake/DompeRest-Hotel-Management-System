@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
 import { createNotification } from "@/lib/notifications";
 
 // GET /api/notices - Retrieve all notices (newest first)
 export async function GET() {
-  const session = await getSession();
+  const session = await getServerSession(authOptions);
   if (!session || !session.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -36,7 +37,7 @@ export async function GET() {
 
 // POST /api/notices - Publish a new notice (Managers/Owners only)
 export async function POST(request: Request) {
-  const session = await getSession();
+  const session = await getServerSession(authOptions);
   if (!session || !session.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

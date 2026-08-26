@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import DashboardLayoutClient from "@/components/dashboard-layout-client";
 
@@ -8,18 +9,11 @@ export default async function AuthLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
     redirect("/login");
   }
-
-  const user = session.user as {
-    staff_id: string;
-    name: string | null;
-    role: string;
-    department: string;
-  };
 
   // Fetch today's clock-in time
   let clockInTime: string | null = null;
@@ -29,7 +23,7 @@ export default async function AuthLayout({
 
     const attendance = await prisma.attendance.findFirst({
       where: {
-        staff_id: user.staff_id,
+        staff_id: session.user.staff_id,
         date: today,
       },
     });
@@ -45,18 +39,18 @@ export default async function AuthLayout({
   }
 
   // Get user initials for avatar fallback
-  const nameParts = user.name?.split(" ") || [];
+  const nameParts = session.user.name?.split(" ") || [];
   const initials =
     nameParts.length > 1
       ? `${nameParts[0][0]}${nameParts[1][0]}`.toUpperCase()
-      : user.name?.[0]?.toUpperCase() || "U";
+      : session.user.name?.[0]?.toUpperCase() || "U";
 
   return (
     <DashboardLayoutClient
       user={{
-        name: user.name || "Staff Member",
-        role: user.role,
-        department: user.department,
+        name: session.user.name || "Staff Member",
+        role: session.user.role,
+        department: session.user.department,
       }}
       clockInTime={clockInTime}
       initials={initials}

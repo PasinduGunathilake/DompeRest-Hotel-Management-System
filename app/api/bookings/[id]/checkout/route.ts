@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { logAction } from "@/lib/audit";
 import { createNotification } from "@/lib/notifications";
 import { processCheckoutTransaction } from "@/lib/checkout-service";
@@ -9,7 +10,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
-  const session = await getSession();
+  const session = await getServerSession(authOptions);
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -43,12 +44,11 @@ export async function POST(
         referenceNumber: reference_number,
         staffId: session.user.staff_id
       });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "";
-      if (message === "Booking not found") {
+    } catch (err: any) {
+      if (err.message === "Booking not found") {
         return NextResponse.json({ error: "Booking not found" }, { status: 404 });
       }
-      if (message === "Booking is not active") {
+      if (err.message === "Booking is not active") {
         return NextResponse.json({ error: "Booking is not active" }, { status: 400 });
       }
       throw err;

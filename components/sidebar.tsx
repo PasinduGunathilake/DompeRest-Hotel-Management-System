@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import {
   LayoutDashboard,
   Users,
@@ -36,7 +36,6 @@ interface SidebarProps {
 export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
 
   const getLinks = (role: string) => {
     const allLinks = [
@@ -185,11 +184,7 @@ export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: Sidebar
           <p className="text-xs text-slate-400 truncate">{user.role} • {user.department}</p>
         </div>
         <button
-          onClick={() =>
-            authClient.signOut({
-              fetchOptions: { onSuccess: () => router.push("/login") },
-            })
-          }
+          onClick={() => signOut({ callbackUrl: "/login" })}
           className={`flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm font-medium text-rose-400 hover:bg-rose-950/20 hover:text-rose-300 transition-colors ${
             isCollapsed ? "lg:justify-center" : ""
           }`}
