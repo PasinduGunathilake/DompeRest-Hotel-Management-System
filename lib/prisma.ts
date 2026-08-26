@@ -2,7 +2,45 @@ import { PrismaClient } from '@prisma/client';
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
-export const prisma = globalForPrisma.prisma || new PrismaClient();
+/**
+ * Supabase's transaction pooler (Supavisor/PgBouncer) does not support the
+ * named prepared statements Prisma normally uses. Add Prisma's compatibility
+ * flag at runtime while preserving the original secret and URL parameters.
+ * Prisma CLI continues to use DIRECT_URL through prisma.config.ts.
+ */
+function getRuntimeDatabaseUrl() {
+  const databaseUrl = process.env.DATABASE_URL;
+
+  if (!databaseUrl) {
+    return undefined;
+  }
+
+  try {
+    const url = new URL(databaseUrl);
+    if (!url.searchParams.has('pgbouncer')) {
+      url.searchParams.set('pgbouncer', 'true');
+    }
+    return url.toString();
+  } catch {
+    // Keep a malformed value intact enough for Prisma to report the original
+    // configuration error instead of hiding it behind URL parsing.
+    return databaseUrl.includes('?')
+      ? `${databaseUrl}&pgbouncer=true`
+      : `${databaseUrl}?pgbouncer=true`;
+  }
+}
+
+const runtimeDatabaseUrl = getRuntimeDatabaseUrl();
+
+export const prisma =
+  globalForPrisma.prisma ||
+  (runtimeDatabaseUrl
+    ? new PrismaClient({
+        datasources: {
+          db: { url: runtimeDatabaseUrl },
+        },
+      })
+    : new PrismaClient());
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
