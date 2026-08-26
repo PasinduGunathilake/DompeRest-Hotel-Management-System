@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
 
 // GET: Fetch all attendance sheets (Owner and Manager only)
 export async function GET(req: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
   if (!session || !session.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -52,7 +51,7 @@ export async function GET(req: Request) {
 
 // POST: Add or log a manual attendance entry (Receptionist, Manager, Owner)
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
   if (!session || !session.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

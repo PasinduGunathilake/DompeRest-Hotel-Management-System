@@ -60,19 +60,25 @@ enum FoodStatus {
 }
 
 model Staff {
-  staff_id       String       @id
-  username       String       @unique
-  password_hash  String
+  staff_id       String   @id
+  id             String   @unique @default(dbgenerated("gen_random_uuid()")) // Better Auth's internal user id (its field name for the primary key is not remappable); staff_id remains the real business key used by every relation below
+  username       String   @unique
+  password_hash  String // deprecated after Better Auth migration — credential hash now lives on Account.password; kept for rollback safety
   role           Role
   first_name     String
   last_name      String
-  hire_date      DateTime     @default(now())
+  name           String? // Better Auth core field, backfilled from first_name+last_name
+  hire_date      DateTime @default(now())
   department     String
   contact_number String
-  email          String       @unique
-  salary         Decimal      @db.Decimal(10, 2)
-  is_active      Boolean      @default(true)
-  
+  email          String   @unique
+  email_verified Boolean  @default(false)
+  image          String?
+  salary         Decimal  @db.Decimal(10, 2)
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @default(now()) @updatedAt
+
   attendance         Attendance[]
   processed_payments Payment[]
   verified_guests    Guest[]              @relation("VerifiedBy")
@@ -82,6 +88,54 @@ model Staff {
   audit_logs         AuditLog[]
   notifications      Notification[]
   reset_tokens       PasswordResetToken[]
+  sessions           Session[]
+  accounts           Account[]
+}
+
+model Session {
+  id         String   @id @default(uuid())
+  token      String   @unique
+  expires_at DateTime
+  ip_address String?
+  user_agent String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  user_id    String
+
+  staff Staff @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+}
+
+model Account {
+  id                       String    @id @default(uuid())
+  account_id               String
+  provider_id              String
+  issuer                   String
+  user_id                  String
+  password                 String?
+  access_token             String?
+  refresh_token            String?
+  id_token                 String?
+  access_token_expires_at  DateTime?
+  refresh_token_expires_at DateTime?
+  scope                    String?
+  created_at               DateTime  @default(now())
+  updated_at               DateTime  @updatedAt
+
+  staff Staff @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([issuer, account_id])
+  @@index([user_id])
+}
+
+model Verification {
+  id         String    @id @default(uuid())
+  identifier String
+  value      String
+  expires_at DateTime
+  created_at DateTime? @default(now())
+  updated_at DateTime? @updatedAt
 }
 
 model PasswordResetToken {
@@ -96,27 +150,27 @@ model PasswordResetToken {
 }
 
 model Attendance {
-  att_id     String   @id @default(uuid())
-  staff_id   String
-  date       DateTime @db.Date
-  status     String   // "present", "absent", "late"
-  clock_in   DateTime @default(now())
-  clock_out  DateTime?
-  
-  staff      Staff    @relation(fields: [staff_id], references: [staff_id], onDelete: Cascade)
+  att_id    String    @id @default(uuid())
+  staff_id  String
+  date      DateTime  @db.Date
+  status    String // "present", "absent", "late"
+  clock_in  DateTime  @default(now())
+  clock_out DateTime?
+
+  staff Staff @relation(fields: [staff_id], references: [staff_id], onDelete: Cascade)
 
   @@index([staff_id])
   @@index([date])
 }
 
 model Room {
-  room_id       String     @id @default(uuid())
-  room_number   String     @unique
-  room_type     String
-  floor         Int
-  status        RoomStatus @default(Available)
-  amenities     String[]
-  
+  room_id     String     @id @default(uuid())
+  room_number String     @unique
+  room_type   String
+  floor       Int
+  status      RoomStatus @default(Available)
+  amenities   String[]
+
   bookings       Booking[]
   cleaning_tasks CleaningTask[]
 
@@ -134,8 +188,8 @@ model RoomRate {
   is_active  Boolean   @default(true)
   created_by String
   created_at DateTime  @default(now())
-  
-  staff      Staff     @relation(fields: [created_by], references: [staff_id])
+
+  staff Staff @relation(fields: [created_by], references: [staff_id])
 
   @@index([room_type])
   @@index([is_active])
@@ -143,19 +197,19 @@ model RoomRate {
 }
 
 model Guest {
-  guest_id    String   @id @default(uuid())
+  guest_id    String  @id @default(uuid())
   name        String
   phone       String
   email       String?
   address     String?
-  id_type     String?  // 'NIC', 'Passport', 'License'
+  id_type     String? // 'NIC', 'Passport', 'License'
   id_number   String?
-  id_doc_url  String?  // Private cloud storage URL
-  id_verified Boolean  @default(false)
+  id_doc_url  String? // Private cloud storage URL
+  id_verified Boolean @default(false)
   verified_by String?
-  
-  verifier    Staff?   @relation("VerifiedBy", fields: [verified_by], references: [staff_id])
-  bookings    Booking[]
+
+  verifier Staff?    @relation("VerifiedBy", fields: [verified_by], references: [staff_id])
+  bookings Booking[]
 
   @@index([phone])
   @@index([email])
@@ -163,19 +217,19 @@ model Guest {
 }
 
 model Booking {
-  booking_id   String        @id @default(uuid())
-  guest_id     String
-  room_id      String
-  check_in     DateTime
-  check_out    DateTime
-  status       BookingStatus @default(Reserved)
-  created_at   DateTime      @default(now())
-  
-  guest        Guest         @relation(fields: [guest_id], references: [guest_id])
-  room         Room          @relation(fields: [room_id], references: [room_id])
-  food_orders  FoodOrder[]
-  payments     Payment[]
-  bills        Bill[]
+  booking_id String        @id @default(uuid())
+  guest_id   String
+  room_id    String
+  check_in   DateTime
+  check_out  DateTime
+  status     BookingStatus @default(Reserved)
+  created_at DateTime      @default(now())
+
+  guest       Guest       @relation(fields: [guest_id], references: [guest_id])
+  room        Room        @relation(fields: [room_id], references: [room_id])
+  food_orders FoodOrder[]
+  payments    Payment[]
+  bills       Bill[]
 
   @@index([guest_id])
   @@index([room_id])
@@ -186,19 +240,19 @@ model Booking {
 }
 
 model Bill {
-  bill_id       String   @id @default(uuid())
+  bill_id       String    @id @default(uuid())
   booking_id    String
-  room_charges  Decimal  @default(0) @db.Decimal(10, 2)
-  food_charges  Decimal  @default(0) @db.Decimal(10, 2)
-  other_charges Decimal  @default(0) @db.Decimal(10, 2)
-  discount      Decimal  @default(0) @db.Decimal(10, 2)
-  tax           Decimal  @default(0) @db.Decimal(10, 2)
-  total_amount  Decimal  @db.Decimal(10, 2)
-  status        String   @default("open") // 'open', 'finalized', 'paid'
-  generated_at  DateTime @default(now())
+  room_charges  Decimal   @default(0) @db.Decimal(10, 2)
+  food_charges  Decimal   @default(0) @db.Decimal(10, 2)
+  other_charges Decimal   @default(0) @db.Decimal(10, 2)
+  discount      Decimal   @default(0) @db.Decimal(10, 2)
+  tax           Decimal   @default(0) @db.Decimal(10, 2)
+  total_amount  Decimal   @db.Decimal(10, 2)
+  status        String    @default("open") // 'open', 'finalized', 'paid'
+  generated_at  DateTime  @default(now())
   finalized_at  DateTime?
-  
-  booking       Booking  @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+
+  booking Booking @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
 
   @@index([booking_id])
   @@index([status])
@@ -217,9 +271,9 @@ model Payment {
   processed_by  String
   paid_at       DateTime      @default(now())
   updated_at    DateTime      @default(now())
-  
-  booking       Booking       @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
-  cashier       Staff         @relation(fields: [processed_by], references: [staff_id])
+
+  booking Booking @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+  cashier Staff   @relation(fields: [processed_by], references: [staff_id])
 
   @@index([booking_id])
   @@index([processed_by])
@@ -233,9 +287,9 @@ model FoodOrder {
   total      Decimal    @db.Decimal(10, 2)
   status     FoodStatus @default(placed)
   placed_at  DateTime   @default(now())
-  
-  booking    Booking    @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
-  items      OrderItem[]
+
+  booking Booking     @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+  items   OrderItem[]
 
   @@index([booking_id])
   @@index([status])
@@ -243,12 +297,12 @@ model FoodOrder {
 }
 
 model MenuItem {
-  item_id   String      @id @default(uuid())
+  item_id   String  @id @default(uuid())
   name      String
   category  String
-  price     Decimal     @db.Decimal(10, 2)
-  available Boolean     @default(true)
-  
+  price     Decimal @db.Decimal(10, 2)
+  available Boolean @default(true)
+
   order_items OrderItem[]
 
   @@index([category])
@@ -256,14 +310,14 @@ model MenuItem {
 }
 
 model OrderItem {
-  order_item_id String   @id @default(uuid())
+  order_item_id String  @id @default(uuid())
   order_id      String
   item_id       String
   quantity      Int
-  price         Decimal  @db.Decimal(10, 2) // Captured at time of order
-  
-  order         FoodOrder @relation(fields: [order_id], references: [order_id], onDelete: Cascade)
-  menu_item     MenuItem  @relation(fields: [item_id], references: [item_id])
+  price         Decimal @db.Decimal(10, 2) // Captured at time of order
+
+  order     FoodOrder @relation(fields: [order_id], references: [order_id], onDelete: Cascade)
+  menu_item MenuItem  @relation(fields: [item_id], references: [item_id])
 
   @@index([order_id])
   @@index([item_id])
@@ -280,9 +334,9 @@ model CleaningTask {
   started_at   DateTime?
   completed_at DateTime?
   created_at   DateTime   @default(now())
-  
-  room         Room       @relation(fields: [room_id], references: [room_id])
-  cleaner      Staff?     @relation("AssignedTo", fields: [assigned_to], references: [staff_id])
+
+  room    Room   @relation(fields: [room_id], references: [room_id])
+  cleaner Staff? @relation("AssignedTo", fields: [assigned_to], references: [staff_id])
 
   @@index([room_id])
   @@index([assigned_to])
@@ -291,19 +345,19 @@ model CleaningTask {
 }
 
 model Inventory {
-  item_id       String   @id @default(uuid())
+  item_id       String @id @default(uuid())
   name          String
   stock_qty     Int
   reorder_level Int
   supplier_id   String
-  
-  supplier      Supplier @relation(fields: [supplier_id], references: [supplier_id])
+
+  supplier Supplier @relation(fields: [supplier_id], references: [supplier_id])
 
   @@index([supplier_id])
 }
 
 model Supplier {
-  supplier_id String     @id @default(uuid())
+  supplier_id String      @id @default(uuid())
   name        String
   contact     String
   inventory   Inventory[]
@@ -315,8 +369,8 @@ model Notice {
   body       String
   created_by String
   created_at DateTime @default(now())
-  
-  creator    Staff    @relation(fields: [created_by], references: [staff_id])
+
+  creator Staff @relation(fields: [created_by], references: [staff_id])
 
   @@index([created_by])
   @@index([created_at])
@@ -324,16 +378,16 @@ model Notice {
 
 model Notification {
   notif_id    String   @id @default(uuid())
-  recipient   String?  // Null means broadcast to all staff
-  role_target String?  // Target specific roles e.g. "Cleaner"
+  recipient   String? // Null means broadcast to all staff
+  role_target String? // Target specific roles e.g. "Cleaner"
   type        String
   title       String
   message     String
   is_read     Boolean  @default(false)
   link        String?
   created_at  DateTime @default(now())
-  
-  staff       Staff?   @relation(fields: [recipient], references: [staff_id])
+
+  staff Staff? @relation(fields: [recipient], references: [staff_id])
 
   @@index([recipient])
   @@index([role_target])
@@ -350,8 +404,8 @@ model AuditLog {
   new_value   Json?
   ip_address  String?
   created_at  DateTime @default(now())
-  
-  staff       Staff    @relation(fields: [staff_id], references: [staff_id])
+
+  staff Staff @relation(fields: [staff_id], references: [staff_id])
 
   @@index([staff_id])
   @@index([action])

@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { authClient, useSession } from "@/lib/auth-client";
 import { ShieldAlert, LogOut, ArrowLeft, RefreshCw } from "lucide-react";
 
 export default function AccessDenied() {
-  const { data: session, status } = useSession();
+  const { data: session, isPending } = useSession();
+  const router = useRouter();
 
   const handleSignOut = () => {
-    signOut({ callbackUrl: "/login" });
+    authClient.signOut({
+      fetchOptions: { onSuccess: () => router.push("/login") },
+    });
   };
 
   const getPortalLink = () => {
@@ -46,7 +50,7 @@ export default function AccessDenied() {
         </div>
 
         <div className="flex flex-col gap-3 pt-4">
-          {status === "loading" ? (
+          {isPending ? (
             <div className="flex items-center justify-center gap-2 py-2 text-sm text-slate-500">
               <RefreshCw className="h-4 w-4 animate-spin text-blue-600" />
               <span>Verifying portal access...</span>
