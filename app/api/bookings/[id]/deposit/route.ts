@@ -45,10 +45,26 @@ export async function POST(
 
     const isRefund = type === "refund";
 
+    if (isRefund) {
+      const existingPayments = await prisma.payment.findMany({
+        where: { booking_id: id },
+      });
+      const currentNet = existingPayments.reduce(
+        (sum: number, p: any) => sum + (Number(p.amount) - Number(p.refund_amount)),
+        0
+      );
+      if (parsedAmount > currentNet) {
+        return NextResponse.json(
+          { error: `Refund amount ($${parsedAmount.toFixed(2)}) exceeds current net deposit ($${currentNet.toFixed(2)})` },
+          { status: 400 }
+        );
+      }
+    }
+
     const payment = await prisma.payment.create({
       data: {
         booking_id: id,
-        amount: parsedAmount,
+        amount: isRefund ? 0 : parsedAmount,
         method,
         reference_no: reference_no || null,
         status: isRefund ? "refunded" : "paid",

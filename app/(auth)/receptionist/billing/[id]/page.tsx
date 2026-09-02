@@ -45,6 +45,7 @@ interface BillingData {
   nights: number;
   room_charges: number;
   itemized_stay: { date: string; rate_name: string; price: number }[];
+  advance_paid?: number;
 }
 
 export default function CheckoutBillingPage({
@@ -61,6 +62,11 @@ export default function CheckoutBillingPage({
   const [error, setError] = useState("");
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
   const [invoicePdf, setInvoicePdf] = useState("");
+  const [settlementResult, setSettlementResult] = useState<{
+    advancePaid: number;
+    balanceDue: number;
+    refundDue: number;
+  } | null>(null);
 
   // Input states
   const [otherCharges, setOtherCharges] = useState("0");
@@ -109,7 +115,8 @@ export default function CheckoutBillingPage({
     );
   }
 
-  const { booking, nights, room_charges, itemized_stay } = data;
+  const { booking, nights, room_charges, itemized_stay, advance_paid } = data;
+  const advancePaid = Number(advance_paid || 0);
 
   // Aggregate active food orders (exclude cancelled orders)
   const activeOrders = booking.food_orders.filter((o) => o.status !== "cancelled");
@@ -119,6 +126,8 @@ export default function CheckoutBillingPage({
   const parsedOtherCharges = parseFloat(otherCharges) || 0;
   const parsedDiscount = parseFloat(discount) || 0;
   const grandTotal = Math.max(0, room_charges + totalFoodCharges + parsedOtherCharges - parsedDiscount);
+  const balanceDue = Math.max(0, grandTotal - advancePaid);
+  const refundDue = advancePaid > grandTotal ? advancePaid - grandTotal : 0;
 
   const handleCheckout = async () => {
     setError("");
@@ -142,13 +151,18 @@ export default function CheckoutBillingPage({
       if (res.ok) {
         const resJson = await res.json();
         setInvoicePdf(resJson.pdf);
+        setSettlementResult({
+          advancePaid: resJson.advancePaid ?? advancePaid,
+          balanceDue: resJson.balanceDue ?? balanceDue,
+          refundDue: resJson.refundDue ?? refundDue,
+        });
         setCheckoutSuccess(true);
       } else {
         const errData = await res.json();
         setError(errData.error || "Checkout processing failed.");
       }
     } catch (err) {
-      setError("Network error processing checkout checkout.");
+      setError("Network error processing checkout.");
     } finally {
       setSubmitting(false);
     }
@@ -209,15 +223,30 @@ export default function CheckoutBillingPage({
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Room {booking.room.room_number} status set to dirty. Cleaning task assigned.</p>
         </div>
 
-        <div className="border border-slate-100 dark:border-slate-800 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-900/50 text-left space-y-2">
-          <div className="flex justify-between text-sm">
+        <div className="border border-slate-100 dark:border-slate-800 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-900/50 text-left space-y-2 text-sm">
+          <div className="flex justify-between">
             <span className="text-slate-500">Guest:</span>
             <span className="font-semibold">{booking.guest.name}</span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-500">Amount Paid:</span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400">${grandTotal.toFixed(2)}</span>
+          <div className="flex justify-between">
+            <span className="text-slate-500">Grand Total:</span>
+            <span className="font-semibold">${grandTotal.toFixed(2)}</span>
           </div>
+          <div className="flex justify-between">
+            <span className="text-slate-500">Advance Paid:</span>
+            <span className="font-semibold text-blue-600">${(settlementResult?.advancePaid ?? advancePaid).toFixed(2)}</span>
+          </div>
+          {settlementResult && settlementResult.refundDue > 0 ? (
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700 font-bold text-emerald-600">
+              <span>Refund Issued to Guest:</span>
+              <span>${settlementResult.refundDue.toFixed(2)}</span>
+            </div>
+          ) : (
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700 font-bold text-emerald-600">
+              <span>Balance Paid:</span>
+              <span>${(settlementResult?.balanceDue ?? balanceDue).toFixed(2)}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -412,10 +441,27 @@ export default function CheckoutBillingPage({
               <span className="font-semibold text-rose-500">-${parsedDiscount.toFixed(2)}</span>
             </div>
 
-            <div className="border-t border-slate-100 dark:border-slate-800 pt-3 mt-3 flex justify-between items-center text-lg font-bold text-slate-800 dark:text-slate-100">
+            <div className="border-t border-slate-100 dark:border-slate-800 pt-3 mt-3 flex justify-between items-center text-base font-bold text-slate-800 dark:text-slate-100">
               <span>Grand Total:</span>
-              <span className="text-emerald-600 dark:text-emerald-400">${grandTotal.toFixed(2)}</span>
+              <span>${grandTotal.toFixed(2)}</span>
             </div>
+
+            <div className="flex justify-between items-center text-slate-500 pt-1">
+              <span>Advance Paid:</span>
+              <span className="font-semibold text-blue-600 dark:text-blue-400">${advancePaid.toFixed(2)}</span>
+            </div>
+
+            {refundDue > 0 ? (
+              <div className="flex justify-between items-center pt-2 border-t border-emerald-100 dark:border-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold">
+                <span>Refund Due to Guest:</span>
+                <span>${refundDue.toFixed(2)}</span>
+              </div>
+            ) : (
+              <div className="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400">
+                <span>Balance Due from Guest:</span>
+                <span>${balanceDue.toFixed(2)}</span>
+              </div>
+            )}
           </div>
 
           <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-4">

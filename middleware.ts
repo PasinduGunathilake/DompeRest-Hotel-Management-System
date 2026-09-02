@@ -49,7 +49,7 @@ export default withAuth(
       }
     }
 
-    if (path.startsWith("/inventory")) {
+    if (path.startsWith("/inventory") || path.startsWith("/guests")) {
       if (role !== "Receptionist" && role !== "Owner" && role !== "Manager") {
         return NextResponse.redirect(new URL("/unassigned", req.url));
       }
@@ -105,6 +105,7 @@ export const config = {
     "/kitchen/:path*",
     "/reports/:path*",
     "/inventory/:path*",
+    "/guests/:path*",
     "/notices/:path*"
   ]
 };

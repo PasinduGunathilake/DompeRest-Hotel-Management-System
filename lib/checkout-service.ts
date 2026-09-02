@@ -62,6 +62,7 @@ export async function processCheckoutTransaction(payload: CheckoutPayload) {
     0
   );
 
+  const refundDue = advancePaid > grandTotal ? advancePaid - grandTotal : 0;
   const balanceDue = Math.max(0, grandTotal - advancePaid);
 
   // Execute checkout updates in a single database transaction
@@ -79,17 +80,33 @@ export async function processCheckoutTransaction(payload: CheckoutPayload) {
       }
     });
 
-    // 2. Create Payment Transaction for remaining balance due (if any)
-    const payment = await tx.payment.create({
-      data: {
-        booking_id: bookingId,
-        amount: balanceDue,
-        method: paymentMethod,
-        status: "paid",
-        reference_no: referenceNumber || null,
-        processed_by: staffId
-      }
-    });
+    // 2. Create Payment Transaction for remaining balance due or excess deposit refund
+    let payment = null;
+    if (refundDue > 0) {
+      payment = await tx.payment.create({
+        data: {
+          booking_id: bookingId,
+          amount: 0,
+          method: paymentMethod,
+          status: "refunded",
+          refund_amount: refundDue,
+          refund_reason: "Excess advance deposit settlement refund",
+          reference_no: referenceNumber || null,
+          processed_by: staffId
+        }
+      });
+    } else {
+      payment = await tx.payment.create({
+        data: {
+          booking_id: bookingId,
+          amount: balanceDue,
+          method: paymentMethod,
+          status: "paid",
+          reference_no: referenceNumber || null,
+          processed_by: staffId
+        }
+      });
+    }
 
     // 3. Mark Booking as Checked_Out
     await tx.booking.update({
@@ -140,13 +157,14 @@ export async function processCheckoutTransaction(payload: CheckoutPayload) {
       }
     });
 
-    return { bill, payment, cleaningTask, assignedCleanerId, advancePaid, balanceDue };
+    return { bill, payment, cleaningTask, assignedCleanerId, advancePaid, balanceDue, refundDue };
   });
 
   return {
     booking,
     checkoutResult,
     advancePaid,
-    balanceDue
+    balanceDue,
+    refundDue
   };
 }
