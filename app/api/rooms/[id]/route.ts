@@ -83,15 +83,48 @@ export async function DELETE(
     const { id } = resolvedParams;
 
     const oldRoom = await prisma.room.findUnique({
-      where: { room_id: id }
+      where: { room_id: id },
+      include: {
+        _count: {
+          select: {
+            bookings: true,
+            cleaning_tasks: true,
+          },
+        },
+      },
     });
 
     if (!oldRoom) {
-      return NextResponse.json({ error: "Room not found" }, { status: 444 });
+      return NextResponse.json({ error: "Room not found" }, { status: 404 });
+    }
+
+    // Check for relational records (bookings or cleaning tasks)
+    const bookingCount = oldRoom._count.bookings;
+    const cleaningTaskCount = oldRoom._count.cleaning_tasks;
+
+    if (bookingCount > 0 || cleaningTaskCount > 0) {
+      const dependencies: string[] = [];
+      if (bookingCount > 0) {
+        dependencies.push(`${bookingCount} booking(s)`);
+      }
+      if (cleaningTaskCount > 0) {
+        dependencies.push(`${cleaningTaskCount} cleaning task(s)`);
+      }
+
+      return NextResponse.json(
+        {
+          error: `Cannot delete room ${oldRoom.room_number} because it has associated dependent records: ${dependencies.join(", ")}. Dependent records must be removed or reassigned first.`,
+          dependencies: {
+            bookings: bookingCount,
+            cleaning_tasks: cleaningTaskCount,
+          },
+        },
+        { status: 409 }
+      );
     }
 
     await prisma.room.delete({
-      where: { room_id: id }
+      where: { room_id: id },
     });
 
     await logAction({
@@ -99,12 +132,20 @@ export async function DELETE(
       action: "DELETE_ROOM",
       targetType: "Room",
       targetId: id,
-      oldValue: oldRoom
+      oldValue: oldRoom,
     });
 
     return NextResponse.json({ message: "Room deleted successfully" });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === "P2003") {
+      return NextResponse.json(
+        {
+          error: "Cannot delete room due to foreign key constraints with linked records. Please remove or reassign dependent records first.",
+        },
+        { status: 409 }
+      );
+    }
     console.error("Failed to delete room:", error);
-    return NextResponse.json({ error: "Database error. Check if room is linked to bookings" }, { status: 500 });
+    return NextResponse.json({ error: "Database error while deleting room" }, { status: 500 });
   }
 }
