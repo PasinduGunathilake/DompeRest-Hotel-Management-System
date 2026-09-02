@@ -157,10 +157,11 @@ export default function ReceptionistDashboard() {
       if (room.status === "Available") acc.available++;
       else if (room.status === "Occupied") acc.occupied++;
       else if (room.status === "Dirty") acc.dirty++;
+      else if (room.status === "Cleaned") acc.cleaned++;
       else acc.other++;
       return acc;
     },
-    { total: 0, available: 0, occupied: 0, dirty: 0, other: 0 }
+    { total: 0, available: 0, occupied: 0, dirty: 0, cleaned: 0, other: 0 }
   );
 
   const getStatusColor = (status: Room["status"]) => {
@@ -202,6 +203,11 @@ export default function ReceptionistDashboard() {
           <span className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/10 text-rose-700 dark:text-rose-400 text-xs font-semibold text-center">
             Dirty: {counts.dirty}
           </span>
+          {counts.cleaned > 0 && (
+            <span className="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-950 bg-indigo-50/50 dark:bg-indigo-950/10 text-indigo-700 dark:text-indigo-400 text-xs font-semibold text-center">
+              Cleaned: {counts.cleaned}
+            </span>
+          )}
         </div>
       </div>
 
@@ -365,19 +371,28 @@ export default function ReceptionistDashboard() {
                         {room.status === "Cleaned" && (
                           <button
                             onClick={async () => {
-                              // Reset Cleaned back to Available
                               setOpenDropdownId(null);
-                              await fetch(`/api/rooms/${room.room_id}`, {
-                                method: "PUT",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ status: "Available" }),
-                              });
-                              fetchRoomsData();
+                              try {
+                                const res = await fetch(`/api/rooms/${room.room_id}`, {
+                                  method: "PUT",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ status: "Available" }),
+                                });
+                                if (res.ok) {
+                                  setSuccessMsg(`Room ${room.room_number} marked as Available and ready for check-in!`);
+                                  fetchRoomsData();
+                                } else {
+                                  const err = await res.json();
+                                  setError(err.error || "Failed to update room status");
+                                }
+                              } catch (err) {
+                                setError("Network error updating room status");
+                              }
                             }}
                             className="flex items-center gap-2 w-full px-2.5 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-md text-left"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
-                            Confirm Ready
+                            Inspect & Release
                           </button>
                         )}
                       </div>
@@ -394,12 +409,42 @@ export default function ReceptionistDashboard() {
                         {activeBooking.guest.name}
                       </p>
                     </div>
+                  ) : room.status === "Cleaned" ? (
+                    <div className="space-y-1">
+                      <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-1">
+                        <Sparkles className="h-3 w-3" />
+                        Cleaned — Ready for inspection
+                      </div>
+                      <button
+                        onClick={async () => {
+                          try {
+                            const res = await fetch(`/api/rooms/${room.room_id}`, {
+                              method: "PUT",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ status: "Available" }),
+                            });
+                            if (res.ok) {
+                              setSuccessMsg(`Room ${room.room_number} marked as Available and ready for check-in!`);
+                              fetchRoomsData();
+                            } else {
+                              const err = await res.json();
+                              setError(err.error || "Failed to update room status");
+                            }
+                          } catch (err) {
+                            setError("Network error updating room status");
+                          }
+                        }}
+                        className="w-full mt-1 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm transition-colors"
+                      >
+                        <CheckCircle2 className="h-3 w-3" />
+                        Inspect & Release
+                      </button>
+                    </div>
                   ) : (
                     <div className="text-xs text-slate-400 italic">
                       {room.status === "Available" && "Empty Room"}
                       {room.status === "Dirty" && "Awaiting Cleaning"}
                       {room.status === "Cleaning_In_Progress" && "Cleaner Assisting..."}
-                      {room.status === "Cleaned" && "Awaiting Confirmation"}
                     </div>
                   )}
                 </div>

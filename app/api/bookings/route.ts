@@ -23,40 +23,68 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const room = await prisma.room.findUnique({
-      where: { room_id }
-    });
+    const checkInDate = new Date(check_in);
+    const checkOutDate = new Date(check_out);
 
-    if (!room) {
-      return NextResponse.json({ error: "Room not found" }, { status: 404 });
-    }
-
-    if (room.status !== "Available") {
-      return NextResponse.json({ error: "Room is not available for check-in" }, { status: 400 });
+    if (isNaN(checkInDate.getTime()) || isNaN(checkOutDate.getTime()) || checkOutDate <= checkInDate) {
+      return NextResponse.json({ error: "Invalid check-in or check-out dates" }, { status: 400 });
     }
 
     const parsedDeposit = advance_deposit ? parseFloat(advance_deposit) : 0;
 
-    // Create the booking in a transaction to guarantee data integrity
+    // Create the booking in a transaction with atomic check-and-update to guarantee data integrity
     const result = await prisma.$transaction(async (tx: any) => {
-      // 1. Create booking
+      // 1. Atomically verify room exists and is Available by updating its status
+      const roomUpdateResult = await tx.room.updateMany({
+        where: {
+          room_id,
+          status: "Available",
+        },
+        data: {
+          status: "Occupied",
+        },
+      });
+
+      if (roomUpdateResult.count === 0) {
+        // Find if room exists to provide precise error message
+        const existingRoom = await tx.room.findUnique({
+          where: { room_id },
+        });
+
+        if (!existingRoom) {
+          throw new Error("ROOM_NOT_FOUND");
+        }
+        throw new Error("ROOM_NOT_AVAILABLE");
+      }
+
+      // 2. Check for date overlaps with existing active bookings
+      const overlappingBooking = await tx.booking.findFirst({
+        where: {
+          room_id,
+          status: { in: ["Reserved", "Checked_In"] },
+          AND: [
+            { check_in: { lt: checkOutDate } },
+            { check_out: { gt: checkInDate } },
+          ],
+        },
+      });
+
+      if (overlappingBooking) {
+        throw new Error("ROOM_OVERLAPPING_BOOKING");
+      }
+
+      // 3. Create booking
       const booking = await tx.booking.create({
         data: {
           guest_id,
           room_id,
-          check_in: new Date(check_in),
-          check_out: new Date(check_out),
-          status: "Checked_In" // Directly checking them in as per reception flow
-        }
+          check_in: checkInDate,
+          check_out: checkOutDate,
+          status: "Checked_In", // Directly checking them in as per reception flow
+        },
       });
 
-      // 2. Set room to Occupied
-      await tx.room.update({
-        where: { room_id },
-        data: { status: "Occupied" }
-      });
-
-      // 3. Create advance deposit payment if provided
+      // 4. Create advance deposit payment if provided
       let advancePayment = null;
       if (parsedDeposit > 0) {
         advancePayment = await tx.payment.create({
@@ -79,11 +107,21 @@ export async function POST(request: Request) {
       action: "REGISTER_CHECK_IN",
       targetType: "Booking",
       targetId: result.booking.booking_id,
-      newValue: result
+      newValue: result,
     });
 
     return NextResponse.json(result.booking, { status: 201 });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.message === "ROOM_NOT_FOUND") {
+      return NextResponse.json({ error: "Room not found" }, { status: 404 });
+    }
+    if (error?.message === "ROOM_NOT_AVAILABLE") {
+      return NextResponse.json({ error: "Room is not available for check-in" }, { status: 400 });
+    }
+    if (error?.message === "ROOM_OVERLAPPING_BOOKING") {
+      return NextResponse.json({ error: "Room is already booked for the selected dates" }, { status: 409 });
+    }
+
     console.error("Failed to register booking:", error);
     return NextResponse.json({ error: "Database transaction failed" }, { status: 500 });
   }

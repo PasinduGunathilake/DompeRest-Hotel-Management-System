@@ -96,9 +96,30 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Email is already registered" }, { status: 400 });
     }
 
-    // Generate unique staff ID
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const staffId = `STF${randomSuffix}`;
+    // Generate unique staff ID with collision verification
+    let staffId = "";
+    let isUnique = false;
+    let attempts = 0;
+
+    while (!isUnique && attempts < 10) {
+      attempts++;
+      // Format: STF- followed by 8 characters uppercase hex from crypto
+      const uniqueHex = crypto.randomUUID().replace(/-/g, "").substring(0, 6).toUpperCase();
+      const candidateId = `STF-${uniqueHex}`;
+
+      const existingStaff = await prisma.staff.findUnique({
+        where: { staff_id: candidateId },
+      });
+
+      if (!existingStaff) {
+        staffId = candidateId;
+        isUnique = true;
+      }
+    }
+
+    if (!staffId) {
+      staffId = `STF-${crypto.randomUUID()}`;
+    }
 
     // Hash password
     const passwordHash = await bcrypt.hash(password, 10);

@@ -48,20 +48,13 @@ export async function POST(
       );
     }
 
-    // 2. Fetch new target room
-    const newRoom = await prisma.room.findUnique({
+    // 2. Fetch target room info outside for names/numbers or do it all inside transaction
+    const targetRoom = await prisma.room.findUnique({
       where: { room_id: new_room_id },
     });
 
-    if (!newRoom) {
+    if (!targetRoom) {
       return NextResponse.json({ error: "Target room not found" }, { status: 404 });
-    }
-
-    if (newRoom.status !== "Available") {
-      return NextResponse.json(
-        { error: `Room ${newRoom.room_number} is currently ${newRoom.status} and not available` },
-        { status: 400 }
-      );
     }
 
     const oldRoomId = booking.room_id;
@@ -69,26 +62,35 @@ export async function POST(
 
     // 3. Execute atomic room transfer transaction
     const result = await prisma.$transaction(async (tx: any) => {
-      // a. Mark old room as Dirty
+      // a. Atomically transition target room to Occupied if it is currently Available
+      const targetUpdateResult = await tx.room.updateMany({
+        where: {
+          room_id: new_room_id,
+          status: "Available",
+        },
+        data: {
+          status: "Occupied",
+        },
+      });
+
+      if (targetUpdateResult.count === 0) {
+        throw new Error("TARGET_ROOM_NOT_AVAILABLE");
+      }
+
+      // b. Mark old room as Dirty
       await tx.room.update({
         where: { room_id: oldRoomId },
         data: { status: "Dirty" },
       });
 
-      // b. Auto-create cleaning task for previous room
+      // c. Auto-create cleaning task for previous room
       await tx.cleaningTask.create({
         data: {
           room_id: oldRoomId,
           status: "pending",
           priority: 2, // High priority room transfer cleanup
-          notes: `Automated task created on room transfer from ${oldRoomNumber} to ${newRoom.room_number}. Reason: ${reason || "Guest room transfer"}.`,
+          notes: `Automated task created on room transfer from ${oldRoomNumber} to ${targetRoom.room_number}. Reason: ${reason || "Guest room transfer"}.`,
         },
-      });
-
-      // c. Set new room as Occupied
-      await tx.room.update({
-        where: { room_id: new_room_id },
-        data: { status: "Occupied" },
       });
 
       // d. Reassign booking to new room
@@ -110,16 +112,23 @@ export async function POST(
       oldValue: { room_id: oldRoomId, room_number: oldRoomNumber },
       newValue: {
         room_id: new_room_id,
-        room_number: newRoom.room_number,
+        room_number: targetRoom.room_number,
         reason: reason || null,
       },
     });
 
     return NextResponse.json({
-      message: `Successfully transferred guest ${booking.guest.name} from Room ${oldRoomNumber} to Room ${newRoom.room_number}`,
+      message: `Successfully transferred guest ${booking.guest.name} from Room ${oldRoomNumber} to Room ${targetRoom.room_number}`,
       booking: result,
     });
-  } catch (err) {
+  } catch (err: any) {
+    if (err?.message === "TARGET_ROOM_NOT_AVAILABLE") {
+      return NextResponse.json(
+        { error: "Target room is no longer available" },
+        { status: 409 }
+      );
+    }
+
     console.error("Failed to process room transfer:", err);
     return NextResponse.json(
       { error: "Room transfer transaction failed" },
