@@ -215,24 +215,33 @@ export default function ReceptionistDashboard() {
         </div>
 
         {/* Quick status summary */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
-          <span className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-medium text-center">
-            Total: {counts.total}
-          </span>
-          <span className="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-950 bg-emerald-50/50 dark:bg-emerald-950/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold text-center">
-            Available: {counts.available}
-          </span>
-          <span className="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-950 bg-blue-50/50 dark:bg-blue-950/10 text-blue-700 dark:text-blue-400 text-xs font-semibold text-center">
-            Occupied: {counts.occupied}
-          </span>
-          <span className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/10 text-rose-700 dark:text-rose-400 text-xs font-semibold text-center">
-            Dirty: {counts.dirty}
-          </span>
-          {counts.cleaned > 0 && (
-            <span className="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-950 bg-indigo-50/50 dark:bg-indigo-950/10 text-indigo-700 dark:text-indigo-400 text-xs font-semibold text-center">
-              Cleaned: {counts.cleaned}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
+            <span className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-medium text-center">
+              Total: {counts.total}
             </span>
-          )}
+            <span className="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-950 bg-emerald-50/50 dark:bg-emerald-950/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold text-center">
+              Available: {counts.available}
+            </span>
+            <span className="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-950 bg-blue-50/50 dark:bg-blue-950/10 text-blue-700 dark:text-blue-400 text-xs font-semibold text-center">
+              Occupied: {counts.occupied}
+            </span>
+            <span className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/10 text-rose-700 dark:text-rose-400 text-xs font-semibold text-center">
+              Dirty: {counts.dirty}
+            </span>
+            {counts.cleaned > 0 && (
+              <span className="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-950 bg-indigo-50/50 dark:bg-indigo-950/10 text-indigo-700 dark:text-indigo-400 text-xs font-semibold text-center">
+                Cleaned: {counts.cleaned}
+              </span>
+            )}
+          </div>
+
+          <Link
+            href="/receptionist/billing"
+            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm inline-flex items-center gap-1.5"
+          >
+            Billing History
+          </Link>
         </div>
       </div>
 
