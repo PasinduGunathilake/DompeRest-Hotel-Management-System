@@ -63,7 +63,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { booking_id, items } = body; // items: Array<{ item_id: string, quantity: number, price: number }>
+    const { booking_id, items, dietary_notes } = body; // items: Array<{ item_id: string, quantity: number, price: number, dietary_notes?: string }>
 
     if (!booking_id || !items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: "Missing required fields or empty items list" }, { status: 400 });
@@ -93,11 +93,13 @@ export async function POST(request: Request) {
           booking_id,
           total,
           status: "placed",
+          dietary_notes: dietary_notes?.trim() || null,
           items: {
             create: items.map(item => ({
               item_id: item.item_id,
               quantity: item.quantity,
-              price: item.price
+              price: item.price,
+              dietary_notes: item.dietary_notes?.trim() || null
             }))
           }
         },
@@ -118,7 +120,7 @@ export async function POST(request: Request) {
       roleTarget: "Cooker",
       type: "NEW_FOOD_ORDER",
       title: "New Food Order",
-      message: `New food order placed for Room ${booking.room.room_number}. Total: $${total.toFixed(2)}`,
+      message: `New food order placed for Room ${booking.room.room_number}.${dietary_notes ? " (Dietary Notes Included)" : ""} Total: $${total.toFixed(2)}`,
       link: "/kitchen"
     });
 
@@ -160,6 +162,19 @@ export async function PUT(request: Request) {
           include: {
             room: true
           }
+        },
+        items: {
+          include: {
+            menu_item: {
+              include: {
+                ingredients: {
+                  include: {
+                    inventory: true
+                  }
+                }
+              }
+            }
+          }
         }
       }
     });
@@ -170,16 +185,66 @@ export async function PUT(request: Request) {
 
     const oldStatus = order.status;
 
-    const result = await prisma.foodOrder.update({
-      where: { order_id },
-      data: { status },
-      include: {
-        items: {
-          include: {
-            menu_item: true
+    // Check if transitioning from "placed" to "preparing" or "served" needing stock deduction
+    const needsStockDeduction = oldStatus === "placed" && (status === "preparing" || status === "served");
+
+    // Compute required stock per inventory item
+    const ingredientNeedsMap = new Map<string, { requiredQty: number; name: string }>();
+
+    if (needsStockDeduction) {
+      for (const orderItem of order.items) {
+        for (const ingredient of orderItem.menu_item.ingredients) {
+          const invId = ingredient.inventory_id;
+          const qtyNeeded = Number(ingredient.quantity_req) * orderItem.quantity;
+          const existing = ingredientNeedsMap.get(invId);
+          if (existing) {
+            existing.requiredQty += qtyNeeded;
+          } else {
+            ingredientNeedsMap.set(invId, {
+              requiredQty: qtyNeeded,
+              name: ingredient.inventory.name
+            });
           }
         }
       }
+    }
+
+    const result = await prisma.$transaction(async (tx: any) => {
+      // Deduct inventory atomically using conditional updates
+      if (needsStockDeduction && ingredientNeedsMap.size > 0) {
+        for (const [invId, need] of ingredientNeedsMap.entries()) {
+          const qtyToDeduct = Math.ceil(need.requiredQty);
+          if (qtyToDeduct > 0) {
+            const updateCount = await tx.inventory.updateMany({
+              where: {
+                item_id: invId,
+                stock_qty: { gte: qtyToDeduct }
+              },
+              data: {
+                stock_qty: { decrement: qtyToDeduct }
+              }
+            });
+
+            if (updateCount.count === 0) {
+              throw new Error(`INSUFFICIENT_STOCK:${need.name}`);
+            }
+          }
+        }
+      }
+
+      const updatedOrder = await tx.foodOrder.update({
+        where: { order_id },
+        data: { status },
+        include: {
+          items: {
+            include: {
+              menu_item: true
+            }
+          }
+        }
+      });
+
+      return updatedOrder;
     });
 
     // Send notification back to Receptionists if order is served
@@ -204,7 +269,14 @@ export async function PUT(request: Request) {
     });
 
     return NextResponse.json(result);
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.message?.startsWith("INSUFFICIENT_STOCK:")) {
+      const ingredientName = error.message.replace("INSUFFICIENT_STOCK:", "");
+      return NextResponse.json(
+        { error: `Insufficient inventory stock for ingredient: "${ingredientName}". Cannot prepare order.` },
+        { status: 409 }
+      );
+    }
     console.error("Failed to update food order:", error);
     return NextResponse.json({ error: "Failed to update order status" }, { status: 500 });
   }
