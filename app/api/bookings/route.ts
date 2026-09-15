@@ -32,32 +32,27 @@ export async function POST(request: Request) {
 
     const parsedDeposit = advance_deposit ? parseFloat(advance_deposit) : 0;
 
+    // Check if check-in is today or earlier vs future date
+    const todayMidnight = new Date();
+    todayMidnight.setHours(0, 0, 0, 0);
+
+    const checkInMidnight = new Date(checkInDate);
+    checkInMidnight.setHours(0, 0, 0, 0);
+
+    const isTodayCheckIn = checkInMidnight.getTime() <= todayMidnight.getTime();
+
     // Create the booking in a transaction with atomic check-and-update to guarantee data integrity
     const result = await prisma.$transaction(async (tx: any) => {
-      // 1. Atomically verify room exists and is Available by updating its status
-      const roomUpdateResult = await tx.room.updateMany({
-        where: {
-          room_id,
-          status: "Available",
-        },
-        data: {
-          status: "Occupied",
-        },
+      // 1. Verify target room exists
+      const existingRoom = await tx.room.findUnique({
+        where: { room_id },
       });
 
-      if (roomUpdateResult.count === 0) {
-        // Find if room exists to provide precise error message
-        const existingRoom = await tx.room.findUnique({
-          where: { room_id },
-        });
-
-        if (!existingRoom) {
-          throw new Error("ROOM_NOT_FOUND");
-        }
-        throw new Error("ROOM_NOT_AVAILABLE");
+      if (!existingRoom) {
+        throw new Error("ROOM_NOT_FOUND");
       }
 
-      // 2. Check for date overlaps with existing active bookings
+      // 2. Check for stay-date overlaps with existing active bookings
       const overlappingBooking = await tx.booking.findFirst({
         where: {
           room_id,
@@ -73,18 +68,36 @@ export async function POST(request: Request) {
         throw new Error("ROOM_OVERLAPPING_BOOKING");
       }
 
-      // 3. Create booking
+      // 3. Handle immediate Check-In vs Future Reservation
+      if (isTodayCheckIn) {
+        // For immediate check-in, atomically update room to Occupied if Available or Cleaned
+        const roomUpdateResult = await tx.room.updateMany({
+          where: {
+            room_id,
+            status: { in: ["Available", "Cleaned"] },
+          },
+          data: {
+            status: "Occupied",
+          },
+        });
+
+        if (roomUpdateResult.count === 0) {
+          throw new Error("ROOM_NOT_AVAILABLE");
+        }
+      }
+
+      // 4. Create booking record
       const booking = await tx.booking.create({
         data: {
           guest_id,
           room_id,
           check_in: checkInDate,
           check_out: checkOutDate,
-          status: "Checked_In", // Directly checking them in as per reception flow
+          status: isTodayCheckIn ? "Checked_In" : "Reserved",
         },
       });
 
-      // 4. Create advance deposit payment if provided
+      // 5. Create advance deposit payment if provided
       let advancePayment = null;
       if (parsedDeposit > 0) {
         advancePayment = await tx.payment.create({
@@ -99,12 +112,12 @@ export async function POST(request: Request) {
         });
       }
 
-      return { booking, advancePayment };
+      return { booking, advancePayment, isTodayCheckIn };
     });
 
     await logAction({
       staffId: session.user.staff_id,
-      action: "REGISTER_CHECK_IN",
+      action: result.isTodayCheckIn ? "REGISTER_CHECK_IN" : "CREATE_FUTURE_RESERVATION",
       targetType: "Booking",
       targetId: result.booking.booking_id,
       newValue: result,
@@ -116,10 +129,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Room not found" }, { status: 404 });
     }
     if (error?.message === "ROOM_NOT_AVAILABLE") {
-      return NextResponse.json({ error: "Room is not available for check-in" }, { status: 400 });
+      return NextResponse.json({ error: "Room is not available for immediate check-in" }, { status: 400 });
     }
     if (error?.message === "ROOM_OVERLAPPING_BOOKING") {
-      return NextResponse.json({ error: "Room is already booked for the selected dates" }, { status: 409 });
+      return NextResponse.json({ error: "Room is already reserved or occupied for the selected dates" }, { status: 409 });
     }
 
     console.error("Failed to register booking:", error);
