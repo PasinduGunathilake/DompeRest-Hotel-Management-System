@@ -89,7 +89,7 @@ function LoginForm() {
             </svg>
           </div>
           <h1 className="text-[28px] font-bold text-white tracking-tight mt-4 mb-1">
-            Grand HMS
+            GrandPlaza
           </h1>
           <p className="text-[13px] text-slate-400 font-normal">
             Hotel Management System — Staff Portal
