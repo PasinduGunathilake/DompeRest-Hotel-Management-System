@@ -34,11 +34,11 @@ export async function POST(request: Request) {
 
     // Create the booking in a transaction with atomic check-and-update to guarantee data integrity
     const result = await prisma.$transaction(async (tx: any) => {
-      // 1. Atomically verify room exists and is Available by updating its status
+      // 1. Atomically verify room exists and is Available/Cleaned by updating its status
       const roomUpdateResult = await tx.room.updateMany({
         where: {
           room_id,
-          status: "Available",
+          status: { in: ["Available", "Cleaned"] },
         },
         data: {
           status: "Occupied",

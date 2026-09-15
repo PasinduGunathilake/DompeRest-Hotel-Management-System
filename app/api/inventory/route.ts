@@ -134,32 +134,50 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Invalid consumption quantity" }, { status: 400 });
       }
 
-      if (currentItem.stock_qty < qty) {
-        return NextResponse.json({ error: "Insufficient stock available" }, { status: 400 });
-      }
-
-      updatedItem = await prisma.inventory.update({
-        where: { item_id },
+      // Atomic conditional update to eliminate race condition and prevent negative stock
+      const updateResult = await prisma.inventory.updateMany({
+        where: {
+          item_id,
+          stock_qty: { gte: qty },
+        },
         data: {
           stock_qty: {
-            decrement: qty
-          }
+            decrement: qty,
+          },
         },
-        include: { supplier: true }
       });
 
-      await logAction({
-        staffId: session.user.staff_id,
-        action: "CONSUME_INVENTORY",
-        targetType: "Inventory",
-        targetId: item_id,
-        oldValue: { stock_qty: currentItem.stock_qty },
-        newValue: { stock_qty: updatedItem.stock_qty, consumed: qty }
+      if (updateResult.count === 0) {
+        return NextResponse.json(
+          { error: "Insufficient stock available" },
+          { status: 409 }
+        );
+      }
+
+      // Fetch the updated item to return and log audit action
+      updatedItem = await prisma.inventory.findUnique({
+        where: { item_id },
+        include: { supplier: true },
       });
 
-      // Low Stock Trigger Check
-      if (updatedItem.stock_qty <= updatedItem.reorder_level) {
-        await triggerLowStockNotifications(updatedItem.name, updatedItem.stock_qty, updatedItem.reorder_level);
+      if (updatedItem) {
+        await logAction({
+          staffId: session.user.staff_id,
+          action: "CONSUME_INVENTORY",
+          targetType: "Inventory",
+          targetId: item_id,
+          oldValue: { stock_qty: currentItem.stock_qty },
+          newValue: { stock_qty: updatedItem.stock_qty, consumed: qty },
+        });
+
+        // Low Stock Trigger Check
+        if (updatedItem.stock_qty <= updatedItem.reorder_level) {
+          await triggerLowStockNotifications(
+            updatedItem.name,
+            updatedItem.stock_qty,
+            updatedItem.reorder_level
+          );
+        }
       }
     } else {
       return NextResponse.json({ error: "Unsupported action type" }, { status: 400 });

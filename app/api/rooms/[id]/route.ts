@@ -25,7 +25,7 @@ export async function PUT(
     });
 
     if (!oldRoom) {
-      return NextResponse.json({ error: "Room not found" }, { status: 444 });
+      return NextResponse.json({ error: "Room not found" }, { status: 404 });
     }
 
     // Role verification: Cleaners/Receptionists can change room status but not metadata
