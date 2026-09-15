@@ -15,6 +15,7 @@ import {
   Sparkles
 } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 
 interface MenuItem {
   item_id: string;
@@ -81,7 +82,7 @@ function NewOrderForm() {
 
   const handlePlaceOrder = async () => {
     if (!bookingId) {
-      setError("Missing active booking reference.");
+      toast.error("Missing active booking reference.");
       return;
     }
 
@@ -95,7 +96,7 @@ function NewOrderForm() {
     });
 
     if (orderItems.length === 0) {
-      setError("Please add at least one item to your basket.");
+      toast.error("Please add at least one item to your basket.");
       return;
     }
 
@@ -115,12 +116,15 @@ function NewOrderForm() {
       if (res.ok) {
         setSuccess(true);
         setBasket({});
+        toast.success("Food order successfully dispatched to the kitchen!");
       } else {
         const data = await res.json();
-        setError(data.error || "Failed to place food order.");
+        const msg = data.error || "Failed to place food order.";
+        setError(msg);
+        toast.error(msg);
       }
     } catch (err) {
-      setError("Network error placing order.");
+      toast.error("Network error placing order.");
     } finally {
       setSubmitting(false);
     }

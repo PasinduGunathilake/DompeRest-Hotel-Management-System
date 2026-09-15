@@ -4,6 +4,7 @@ import { useState } from "react";
 import Sidebar from "./sidebar";
 import NotificationBell from "./notification-bell";
 import { Clock, Menu, X } from "lucide-react";
+import { Toaster } from "sonner";
 
 interface DashboardLayoutClientProps {
   user: {
@@ -26,6 +27,7 @@ export default function DashboardLayoutClient({
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+      <Toaster position="top-right" richColors closeButton />
       {/* Mobile Backdrop Overlay */}
       {isMobileOpen && (
         <div

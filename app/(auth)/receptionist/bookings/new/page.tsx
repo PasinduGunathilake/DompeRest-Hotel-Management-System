@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Calendar, User, ShieldAlert, Sparkles, DollarSign, ArrowLeft, Plus, Check } from "lucide-react";
+import { toast } from "sonner";
 
 interface Guest {
   guest_id: string;
@@ -133,11 +134,15 @@ function NewBookingContent() {
         setPricePreview(data);
       } else {
         const errData = await res.json();
-        setError(errData.error || "Stay bounds are invalid.");
+        const msg = errData.error || "Stay bounds are invalid.";
+        setError(msg);
+        toast.error(msg);
         setPricePreview(null);
       }
     } catch (err) {
-      setError("Failed to resolve dynamic rate pricing preview.");
+      const msg = "Failed to resolve dynamic rate pricing preview.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoadingPrice(false);
     }
@@ -148,7 +153,7 @@ function NewBookingContent() {
     setError("");
 
     if (!guestName.trim() || !guestPhone.trim()) {
-      setError("Please fill out name and phone.");
+      toast.error("Please fill out name and phone.");
       return;
     }
 
@@ -170,18 +175,21 @@ function NewBookingContent() {
         setGuestName("");
         setGuestPhone("");
         setShowQuickGuest(false);
+        toast.success(`Guest "${newGuest.name}" registered successfully!`);
       } else {
         const data = await res.json();
-        setError(data.error || "Failed to register guest.");
+        const msg = data.error || "Failed to register guest.";
+        setError(msg);
+        toast.error(msg);
       }
     } catch (err) {
-      setError("Network error registering guest.");
+      toast.error("Network error registering guest.");
     }
   };
 
   const handleCheckIn = async () => {
     if (!selectedGuest || !selectedRoomId || !checkIn || !checkOut) {
-      setError("Please fill out all check-in fields.");
+      toast.error("Please fill out all check-in fields.");
       return;
     }
 
@@ -205,15 +213,18 @@ function NewBookingContent() {
 
       if (res.ok) {
         setSuccess("Check-in registered successfully!");
+        toast.success("Check-in registered successfully!");
         setTimeout(() => {
           router.push("/receptionist");
         }, 1500);
       } else {
         const data = await res.json();
-        setError(data.error || "Check-in registration failed.");
+        const msg = data.error || "Check-in registration failed.";
+        setError(msg);
+        toast.error(msg);
       }
     } catch (err) {
-      setError("Network error registering check-in.");
+      toast.error("Network error registering check-in.");
     } finally {
       setSubmitting(false);
     }
