@@ -14,10 +14,13 @@ export async function GET() {
       include: {
         bookings: {
           where: {
-            status: "Checked_In"
+            status: { in: ["Checked_In", "Reserved"] }
           },
           include: {
             guest: true
+          },
+          orderBy: {
+            check_in: "asc"
           }
         }
       },
