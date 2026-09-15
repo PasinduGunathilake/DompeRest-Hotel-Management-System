@@ -227,7 +227,7 @@ export default function RoomRatesPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Price per Night ($) *</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Price per Night (Rs.) *</label>
               <div className="relative">
                 <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <input
@@ -336,17 +336,17 @@ export default function RoomRatesPage() {
                         <td className="p-4 font-medium">
                           {isEditing ? (
                             <div className="relative">
-                              <span className="absolute left-1.5 top-1.5 text-xs text-slate-400">$</span>
+                              <span className="absolute left-1.5 top-1.5 text-xs text-slate-400">Rs.</span>
                               <input
                                 type="number"
                                 step="0.01"
                                 value={editPrice}
                                 onChange={(e) => setEditPrice(e.target.value)}
-                                className="w-20 pl-4 pr-1 py-1 border border-slate-200 dark:border-slate-800 rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                                className="w-24 pl-7 pr-1 py-1 border border-slate-200 dark:border-slate-800 rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm"
                               />
                             </div>
                           ) : (
-                            `$${Number(rate.price || 0).toFixed(2)}`
+                            `Rs. ${Number(rate.price || 0).toFixed(2)}`
                           )}
                         </td>
                         <td className="p-4 text-xs text-slate-600 dark:text-slate-400">

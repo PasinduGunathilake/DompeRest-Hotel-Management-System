@@ -252,7 +252,7 @@ function NewOrderForm() {
                         {item.category}
                       </span>
                       <p className="font-mono font-bold text-sm text-slate-600 dark:text-slate-400 mt-2">
-                        ${Number(item.price || 0).toFixed(2)}
+                        Rs. {Number(item.price || 0).toFixed(2)}
                       </p>
                     </div>
 
@@ -308,13 +308,13 @@ function NewOrderForm() {
                       <div>
                         <span className="font-semibold text-slate-700 dark:text-slate-350">{item.name}</span>
                         <p className="text-[10px] text-slate-400">
-                          ${Number(item.price || 0).toFixed(2)} each
+                          Rs. {Number(item.price || 0).toFixed(2)} each
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-slate-400 font-mono">x{qty}</span>
                         <span className="font-bold text-slate-850 dark:text-slate-200 font-mono">
-                          ${(Number(item.price || 0) * qty).toFixed(2)}
+                          Rs. {(Number(item.price || 0) * qty).toFixed(2)}
                         </span>
                       </div>
                     </div>
@@ -337,7 +337,7 @@ function NewOrderForm() {
 
               <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex justify-between items-center text-base font-bold text-slate-850 dark:text-slate-100">
                 <span>Total:</span>
-                <span className="text-blue-600 dark:text-blue-400">${basketTotal.toFixed(2)}</span>
+                <span className="text-blue-600 dark:text-blue-400">Rs. {basketTotal.toFixed(2)}</span>
               </div>
 
               <button
