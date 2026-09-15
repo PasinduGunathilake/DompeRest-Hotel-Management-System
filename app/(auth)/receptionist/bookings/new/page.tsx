@@ -38,11 +38,11 @@ function NewBookingContent() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [guestSearch, setGuestSearch] = useState("");
   const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null);
-  
+
   // Date states
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
-  
+
   // Advance deposit state
   const [advanceDeposit, setAdvanceDeposit] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
@@ -62,7 +62,7 @@ function NewBookingContent() {
   const [showGuestDirectory, setShowGuestDirectory] = useState(false);
   const [directoryGuests, setDirectoryGuests] = useState<Guest[]>([]);
   const [loadingDirectory, setLoadingDirectory] = useState(false);
-  
+
   // Feedback states
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -296,11 +296,10 @@ function NewBookingContent() {
                   <p className="text-xs text-slate-500 font-mono mt-0.5">{selectedGuest.phone}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                    selectedGuest.id_verified 
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20" 
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${selectedGuest.id_verified
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20"
                       : "bg-amber-50 text-amber-700 dark:bg-amber-950/20"
-                  }`}>
+                    }`}>
                     {selectedGuest.id_verified ? "ID Verified" : "Verification Pending"}
                   </span>
                   <button
@@ -480,11 +479,10 @@ function NewBookingContent() {
                     <div
                       key={room.room_id}
                       onClick={() => setSelectedRoomId(room.room_id)}
-                      className={`border rounded-lg p-3 cursor-pointer text-left transition-colors ${
-                        isSelected
+                      className={`border rounded-lg p-3 cursor-pointer text-left transition-colors ${isSelected
                           ? "border-blue-600 bg-blue-50/20 dark:bg-blue-950/20"
                           : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900"
-                      }`}
+                        }`}
                     >
                       <span className="block font-bold text-sm">Room {room.room_number}</span>
                       <span className="block text-[10px] text-slate-400">{room.room_type} • F{room.floor}</span>
