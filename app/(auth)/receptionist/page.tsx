@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, Filter, Bed, Sparkles, AlertCircle, ShoppingCart, LogOut, CheckCircle2, MoreVertical, ArrowRightLeft, X } from "lucide-react";
+import { toast } from "sonner";
 
 interface Guest {
   guest_id: string;
@@ -107,14 +108,18 @@ export default function ReceptionistDashboard() {
       });
 
       if (res.ok) {
-        setSuccessMsg("Cleaning task marked as URGENT!");
+        const msg = "Cleaning task marked as URGENT!";
+        setSuccessMsg(msg);
+        toast.success(msg);
         fetchRoomsData();
       } else {
         const data = await res.json();
-        setError(data.error || "Failed to trigger urgent cleaning.");
+        const msg = data.error || "Failed to trigger urgent cleaning.";
+        setError(msg);
+        toast.error(msg);
       }
     } catch (err) {
-      setError("Network error marking task urgent.");
+      toast.error("Network error marking task urgent.");
     }
   };
 
@@ -131,7 +136,7 @@ export default function ReceptionistDashboard() {
   const handleExecuteTransfer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!transferBookingId || !transferNewRoomId) {
-      setError("Please select a new target room.");
+      toast.error("Please select a new target room.");
       return;
     }
 
@@ -151,15 +156,19 @@ export default function ReceptionistDashboard() {
 
       if (res.ok) {
         const data = await res.json();
-        setSuccessMsg(data.message || "Room transfer processed successfully!");
+        const msg = data.message || "Room transfer processed successfully!";
+        setSuccessMsg(msg);
+        toast.success(msg);
         setTransferModalOpen(false);
         fetchRoomsData();
       } else {
         const errData = await res.json();
-        setError(errData.error || "Room transfer failed.");
+        const msg = errData.error || "Room transfer failed.";
+        setError(msg);
+        toast.error(msg);
       }
     } catch (err) {
-      setError("Network error processing room transfer.");
+      toast.error("Network error processing room transfer.");
     } finally {
       setTransferSubmitting(false);
     }
@@ -430,14 +439,18 @@ export default function ReceptionistDashboard() {
                                   body: JSON.stringify({ status: "Available" }),
                                 });
                                 if (res.ok) {
-                                  setSuccessMsg(`Room ${room.room_number} marked as Available and ready for check-in!`);
+                                  const msg = `Room ${room.room_number} marked as Available and ready for check-in!`;
+                                  setSuccessMsg(msg);
+                                  toast.success(msg);
                                   fetchRoomsData();
                                 } else {
                                   const err = await res.json();
-                                  setError(err.error || "Failed to update room status");
+                                  const msg = err.error || "Failed to update room status";
+                                  setError(msg);
+                                  toast.error(msg);
                                 }
                               } catch (err) {
-                                setError("Network error updating room status");
+                                toast.error("Network error updating room status");
                               }
                             }}
                             className="flex items-center gap-2 w-full px-2.5 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-md text-left"
@@ -475,14 +488,18 @@ export default function ReceptionistDashboard() {
                               body: JSON.stringify({ status: "Available" }),
                             });
                             if (res.ok) {
-                              setSuccessMsg(`Room ${room.room_number} marked as Available and ready for check-in!`);
+                              const msg = `Room ${room.room_number} marked as Available and ready for check-in!`;
+                              setSuccessMsg(msg);
+                              toast.success(msg);
                               fetchRoomsData();
                             } else {
                               const err = await res.json();
-                              setError(err.error || "Failed to update room status");
+                              const msg = err.error || "Failed to update room status";
+                              setError(msg);
+                              toast.error(msg);
                             }
                           } catch (err) {
-                            setError("Network error updating room status");
+                            toast.error("Network error updating room status");
                           }
                         }}
                         className="w-full mt-1 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer"
@@ -593,10 +610,10 @@ export default function ReceptionistDashboard() {
                 >
                   <option value="">-- Choose Target Room --</option>
                   {rooms
-                    .filter((r) => r.status === "Available")
+                    .filter((r) => r.status === "Available" || r.status === "Cleaned")
                     .map((r) => (
                       <option key={r.room_id} value={r.room_id}>
-                        Room {r.room_number} ({r.room_type} • Floor {r.floor})
+                        Room {r.room_number} ({r.room_type} • Floor {r.floor} • {r.status})
                       </option>
                     ))}
                 </select>
