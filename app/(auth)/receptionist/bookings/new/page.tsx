@@ -57,6 +57,11 @@ function NewBookingContent() {
   const [showQuickGuest, setShowQuickGuest] = useState(false);
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
+
+  // Guest Directory Toggle
+  const [showGuestDirectory, setShowGuestDirectory] = useState(false);
+  const [directoryGuests, setDirectoryGuests] = useState<Guest[]>([]);
+  const [loadingDirectory, setLoadingDirectory] = useState(false);
   
   // Feedback states
   const [error, setError] = useState("");
@@ -109,6 +114,22 @@ function NewBookingContent() {
       }
     } catch (err) {
       console.error("Error querying guests", err);
+    }
+  };
+
+  const fetchGuestDirectory = async () => {
+    if (directoryGuests.length > 0) return; // Already loaded
+    setLoadingDirectory(true);
+    try {
+      const res = await fetch("/api/guests?limit=50");
+      if (res.ok) {
+        const data = await res.json();
+        setDirectoryGuests(data.guests || []);
+      }
+    } catch (err) {
+      console.error("Error loading guest directory", err);
+    } finally {
+      setLoadingDirectory(false);
     }
   };
 
@@ -355,13 +376,67 @@ function NewBookingContent() {
                   </div>
                 )}
 
-                <button
-                  onClick={() => setShowQuickGuest(true)}
-                  className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Or register a new guest profile
-                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setShowQuickGuest(true)}
+                    className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Or register a new guest profile
+                  </button>
+                  <span className="text-slate-300 dark:text-slate-700">|</span>
+                  <button
+                    onClick={() => {
+                      setShowGuestDirectory(!showGuestDirectory);
+                      if (!showGuestDirectory) fetchGuestDirectory();
+                    }}
+                    className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline"
+                  >
+                    <User className="h-3.5 w-3.5" />
+                    {showGuestDirectory ? "Hide Guest Directory" : "Browse Guest Directory"}
+                  </button>
+                </div>
+
+                {showGuestDirectory && (
+                  <div className="mt-3 border border-emerald-100 dark:border-emerald-900/30 rounded-xl overflow-hidden">
+                    <div className="bg-emerald-50/50 dark:bg-emerald-950/10 px-4 py-2 border-b border-emerald-100 dark:border-emerald-900/30">
+                      <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                        Registered Guests ({directoryGuests.length})
+                      </span>
+                    </div>
+                    {loadingDirectory ? (
+                      <div className="px-4 py-6 text-center text-xs text-slate-400">Loading guest directory...</div>
+                    ) : directoryGuests.length === 0 ? (
+                      <div className="px-4 py-6 text-center text-xs text-slate-400">No registered guests found.</div>
+                    ) : (
+                      <div className="divide-y divide-slate-100 dark:divide-slate-900 max-h-48 overflow-y-auto">
+                        {directoryGuests.map((g) => (
+                          <div
+                            key={g.guest_id}
+                            onClick={() => {
+                              setSelectedGuest(g);
+                              setShowGuestDirectory(false);
+                            }}
+                            className="flex justify-between items-center px-4 py-2.5 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/10 cursor-pointer text-sm transition-colors"
+                          >
+                            <div className="flex items-center gap-2">
+                              <div className="h-7 w-7 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 text-xs font-bold">
+                                {g.name.charAt(0).toUpperCase()}
+                              </div>
+                              <span className="font-semibold text-slate-700 dark:text-slate-200">{g.name}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs text-slate-400">{g.phone}</span>
+                              {g.id_verified && (
+                                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 font-semibold">✓ Verified</span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
