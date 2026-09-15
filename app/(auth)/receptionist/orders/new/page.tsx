@@ -43,6 +43,7 @@ function NewOrderForm() {
 
   // Basket state: record mapping item_id to quantity
   const [basket, setBasket] = useState<Record<string, number>>({});
+  const [dietaryNotes, setDietaryNotes] = useState("");
 
   useEffect(() => {
     fetchMenu();
@@ -110,12 +111,14 @@ function NewOrderForm() {
         body: JSON.stringify({
           booking_id: bookingId,
           items: orderItems,
+          dietary_notes: dietaryNotes.trim() || undefined,
         }),
       });
 
       if (res.ok) {
         setSuccess(true);
         setBasket({});
+        setDietaryNotes("");
         toast.success("Food order successfully dispatched to the kitchen!");
       } else {
         const data = await res.json();
@@ -317,6 +320,19 @@ function NewOrderForm() {
                     </div>
                   );
                 })}
+              </div>
+
+              <div className="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  Dietary Requirements / Special Instructions
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. Nut allergy, gluten-free, extra spicy..."
+                  value={dietaryNotes}
+                  onChange={(e) => setDietaryNotes(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none resize-none focus:ring-2 focus:ring-blue-500"
+                />
               </div>
 
               <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex justify-between items-center text-base font-bold text-slate-850 dark:text-slate-100">

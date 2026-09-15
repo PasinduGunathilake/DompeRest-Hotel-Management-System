@@ -14,6 +14,8 @@ interface Guest {
 interface Booking {
   booking_id: string;
   status: string;
+  check_in: string;
+  check_out: string;
   guest: Guest;
 }
 
@@ -69,6 +71,29 @@ export default function ReceptionistDashboard() {
       setError("Network error when loading room matrix.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleExecuteCheckIn = async (bookingId: string) => {
+    setOpenDropdownId(null);
+    setError("");
+    setSuccessMsg("");
+
+    try {
+      const res = await fetch(`/api/bookings/${bookingId}/checkin`, {
+        method: "POST",
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setSuccessMsg(data.message || "Guest checked in successfully!");
+        fetchRoomsData();
+      } else {
+        const errData = await res.json();
+        setError(errData.error || "Check-in transition failed.");
+      }
+    } catch (err) {
+      setError("Network error processing check-in.");
     }
   };
 
@@ -199,24 +224,33 @@ export default function ReceptionistDashboard() {
         </div>
 
         {/* Quick status summary */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
-          <span className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-medium text-center">
-            Total: {counts.total}
-          </span>
-          <span className="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-950 bg-emerald-50/50 dark:bg-emerald-950/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold text-center">
-            Available: {counts.available}
-          </span>
-          <span className="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-950 bg-blue-50/50 dark:bg-blue-950/10 text-blue-700 dark:text-blue-400 text-xs font-semibold text-center">
-            Occupied: {counts.occupied}
-          </span>
-          <span className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/10 text-rose-700 dark:text-rose-400 text-xs font-semibold text-center">
-            Dirty: {counts.dirty}
-          </span>
-          {counts.cleaned > 0 && (
-            <span className="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-950 bg-indigo-50/50 dark:bg-indigo-950/10 text-indigo-700 dark:text-indigo-400 text-xs font-semibold text-center">
-              Cleaned: {counts.cleaned}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
+            <span className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-medium text-center">
+              Total: {counts.total}
             </span>
-          )}
+            <span className="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-950 bg-emerald-50/50 dark:bg-emerald-950/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold text-center">
+              Available: {counts.available}
+            </span>
+            <span className="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-950 bg-blue-50/50 dark:bg-blue-950/10 text-blue-700 dark:text-blue-400 text-xs font-semibold text-center">
+              Occupied: {counts.occupied}
+            </span>
+            <span className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/10 text-rose-700 dark:text-rose-400 text-xs font-semibold text-center">
+              Dirty: {counts.dirty}
+            </span>
+            {counts.cleaned > 0 && (
+              <span className="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-950 bg-indigo-50/50 dark:bg-indigo-950/10 text-indigo-700 dark:text-indigo-400 text-xs font-semibold text-center">
+                Cleaned: {counts.cleaned}
+              </span>
+            )}
+          </div>
+
+          <Link
+            href="/receptionist/billing"
+            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm inline-flex items-center gap-1.5"
+          >
+            Billing History
+          </Link>
         </div>
       </div>
 
@@ -294,14 +328,21 @@ export default function ReceptionistDashboard() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {filteredRooms.map((room) => {
-            const activeBooking = room.bookings?.[0];
+            const activeBooking = room.bookings?.find((b) => b.status === "Checked_In");
+            const reservedBooking = room.bookings?.find((b) => b.status === "Reserved");
+
+            const todayMs = new Date().setHours(0, 0, 0, 0);
+            const isReservedDueToday = reservedBooking
+              ? new Date(reservedBooking.check_in).setHours(0, 0, 0, 0) <= todayMs
+              : false;
+
             const dropdownId = `dropdown-${room.room_id}`;
             const isDropdownOpen = openDropdownId === dropdownId;
 
             return (
               <div
                 key={room.room_id}
-                className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm relative flex flex-col justify-between hover:shadow-md transition-shadow h-44"
+                className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm relative flex flex-col justify-between hover:shadow-md transition-shadow min-h-48"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between">
@@ -324,7 +365,17 @@ export default function ReceptionistDashboard() {
                     </button>
 
                     {isDropdownOpen && (
-                      <div className="absolute right-0 mt-1 w-44 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-lg ring-1 ring-black/5 z-20 p-1 py-1">
+                      <div className="absolute right-0 mt-1 w-48 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-lg ring-1 ring-black/5 z-20 p-1 py-1">
+                        {reservedBooking && isReservedDueToday && (room.status === "Available" || room.status === "Cleaned") && (
+                          <button
+                            onClick={() => handleExecuteCheckIn(reservedBooking.booking_id)}
+                            className="flex items-center gap-2 w-full px-2.5 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/20 rounded-md text-left"
+                          >
+                            <Bed className="h-3.5 w-3.5" />
+                            Check In Reserved Guest
+                          </button>
+                        )}
+
                         {room.status === "Available" && (
                           <Link
                             href={`/receptionist/bookings/new?room_id=${room.room_id}`}
@@ -414,11 +465,11 @@ export default function ReceptionistDashboard() {
                 </div>
 
                 {/* Body Content */}
-                <div className="flex-1 flex flex-col justify-end mt-2">
+                <div className="flex-1 flex flex-col justify-end mt-2 space-y-2">
                   {room.status === "Occupied" && activeBooking ? (
                     <div>
-                      <p className="text-xs text-slate-400 font-semibold leading-none">Guest</p>
-                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mt-1 truncate">
+                      <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider leading-none">Checked-In Guest</p>
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-200 mt-0.5 truncate">
                         {activeBooking.guest.name}
                       </p>
                     </div>
@@ -451,7 +502,7 @@ export default function ReceptionistDashboard() {
                             toast.error("Network error updating room status");
                           }
                         }}
-                        className="w-full mt-1 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm transition-colors"
+                        className="w-full mt-1 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer"
                       >
                         <CheckCircle2 className="h-3 w-3" />
                         Inspect & Release
@@ -462,6 +513,33 @@ export default function ReceptionistDashboard() {
                       {room.status === "Available" && "Empty Room"}
                       {room.status === "Dirty" && "Awaiting Cleaning"}
                       {room.status === "Cleaning_In_Progress" && "Cleaner Assisting..."}
+                    </div>
+                  )}
+
+                  {/* Reserved Booking Banner & Check-In Action Button */}
+                  {reservedBooking && (
+                    <div className="p-2 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-lg space-y-1">
+                      <div className="flex justify-between items-center text-[10px]">
+                        <span className="font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider">
+                          Reserved {isReservedDueToday ? "(Due Today)" : ""}
+                        </span>
+                        <span className="font-mono text-slate-500">
+                          {new Date(reservedBooking.check_in).toLocaleDateString([], { month: "short", day: "numeric" })}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
+                        {reservedBooking.guest.name}
+                      </p>
+
+                      {isReservedDueToday && (room.status === "Available" || room.status === "Cleaned") && (
+                        <button
+                          onClick={() => handleExecuteCheckIn(reservedBooking.booking_id)}
+                          className="w-full mt-1 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer"
+                        >
+                          <Bed className="h-3 w-3" />
+                          Check In Guest
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

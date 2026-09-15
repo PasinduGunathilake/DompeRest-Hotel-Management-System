@@ -228,14 +228,15 @@ model Payment {
 }
 
 model FoodOrder {
-  order_id   String     @id @default(uuid())
-  booking_id String
-  total      Decimal    @db.Decimal(10, 2)
-  status     FoodStatus @default(placed)
-  placed_at  DateTime   @default(now())
+  order_id      String     @id @default(uuid())
+  booking_id    String
+  total         Decimal    @db.Decimal(10, 2)
+  status        FoodStatus @default(placed)
+  dietary_notes String?
+  placed_at     DateTime   @default(now())
   
-  booking    Booking    @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
-  items      OrderItem[]
+  booking       Booking    @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+  items         OrderItem[]
 
   @@index([booking_id])
   @@index([status])
@@ -243,30 +244,46 @@ model FoodOrder {
 }
 
 model MenuItem {
-  item_id   String      @id @default(uuid())
-  name      String
-  category  String
-  price     Decimal     @db.Decimal(10, 2)
-  available Boolean     @default(true)
+  item_id     String               @id @default(uuid())
+  name        String
+  category    String
+  price       Decimal              @db.Decimal(10, 2)
+  available   Boolean              @default(true)
   
   order_items OrderItem[]
+  ingredients MenuItemIngredient[]
 
   @@index([category])
   @@index([available])
 }
 
 model OrderItem {
-  order_item_id String   @id @default(uuid())
+  order_item_id String    @id @default(uuid())
   order_id      String
   item_id       String
   quantity      Int
-  price         Decimal  @db.Decimal(10, 2) // Captured at time of order
+  price         Decimal   @db.Decimal(10, 2) // Captured at time of order
+  dietary_notes String?
   
   order         FoodOrder @relation(fields: [order_id], references: [order_id], onDelete: Cascade)
   menu_item     MenuItem  @relation(fields: [item_id], references: [item_id])
 
   @@index([order_id])
   @@index([item_id])
+}
+
+model MenuItemIngredient {
+  id           String    @id @default(uuid())
+  item_id      String
+  inventory_id String
+  quantity_req Decimal   @db.Decimal(10, 3)
+
+  menu_item    MenuItem  @relation(fields: [item_id], references: [item_id], onDelete: Cascade)
+  inventory    Inventory @relation(fields: [inventory_id], references: [item_id], onDelete: Cascade)
+
+  @@unique([item_id, inventory_id])
+  @@index([item_id])
+  @@index([inventory_id])
 }
 
 model CleaningTask {
@@ -291,13 +308,14 @@ model CleaningTask {
 }
 
 model Inventory {
-  item_id       String   @id @default(uuid())
-  name          String
-  stock_qty     Int
-  reorder_level Int
-  supplier_id   String
+  item_id               String               @id @default(uuid())
+  name                  String
+  stock_qty             Int
+  reorder_level         Int
+  supplier_id           String
   
-  supplier      Supplier @relation(fields: [supplier_id], references: [supplier_id])
+  supplier              Supplier             @relation(fields: [supplier_id], references: [supplier_id])
+  menu_item_ingredients MenuItemIngredient[]
 
   @@index([supplier_id])
 }
