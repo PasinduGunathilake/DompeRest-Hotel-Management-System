@@ -231,6 +231,9 @@ export default function NoticeBoard() {
         setMsgContent("");
         setMsgIsUrgent(false);
         fetchMessages(false);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("notification-refresh"));
+        }
       } else {
         const data = await res.json();
         setError(data.error || "Failed to send message.");
@@ -405,30 +408,36 @@ export default function NoticeBoard() {
               </div>
 
               {/* Department filter chips */}
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {[
-                  { key: "ALL", label: "All Comms" },
-                  { key: "URGENT", label: "🚨 Urgent", urgent: true },
-                  { key: "KITCHEN", label: "🍳 Kitchen" },
-                  { key: "HOUSEKEEPING", label: "🧹 Housekeeping" },
-                  { key: "FRONT_DESK", label: "🛎️ Front Desk" },
-                  { key: "MANAGEMENT", label: "👔 Management" },
-                  { key: "DIRECT", label: "👤 Direct" },
-                ].map((chip) => (
-                  <button
-                    key={chip.key}
-                    onClick={() => setCommsFilter(chip.key)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
-                      commsFilter === chip.key
-                        ? chip.urgent
-                          ? "bg-rose-600 text-white border-rose-600"
-                          : "bg-blue-600 text-white border-blue-600"
-                        : "bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900"
-                    }`}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { key: "ALL", label: "All Comms" },
+                    { key: "URGENT", label: "🚨 Urgent", urgent: true },
+                    { key: "KITCHEN", label: "🍳 Kitchen" },
+                    { key: "HOUSEKEEPING", label: "🧹 Housekeeping" },
+                    { key: "FRONT_DESK", label: "🛎️ Front Desk" },
+                    { key: "MANAGEMENT", label: "👔 Management" },
+                    { key: "DIRECT", label: "👤 Direct" },
+                  ].map((chip) => (
+                    <button
+                      key={chip.key}
+                      onClick={() => setCommsFilter(chip.key)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                        commsFilter === chip.key
+                          ? chip.urgent
+                            ? "bg-rose-600 text-white border-rose-600"
+                            : "bg-blue-600 text-white border-blue-600"
+                          : "bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900"
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>Auto-clears after 24h</span>
+                </div>
               </div>
             </div>
 

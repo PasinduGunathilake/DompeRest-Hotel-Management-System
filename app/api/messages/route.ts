@@ -33,7 +33,24 @@ export async function GET(request: Request) {
 
     const allowedDepts = roleDeptMap[userRole] || ["ALL"];
 
+    // 24-hour expiration threshold
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    // Asynchronously cleanup expired messages older than 24 hours
+    prisma.staffMessage
+      .deleteMany({
+        where: {
+          created_at: {
+            lt: twentyFourHoursAgo,
+          },
+        },
+      })
+      .catch((err) => console.error("Auto-cleanup expired messages error:", err));
+
     const whereClause: any = {
+      created_at: {
+        gte: twentyFourHoursAgo,
+      },
       OR: [
         { sender_id: userStaffId },
         { recipient_id: userStaffId },
@@ -167,15 +184,15 @@ export async function POST(request: Request) {
       };
 
       if (recipient_id) {
-        notificationPayload.recipient = recipient_id;
+        notificationPayload.recipientId = recipient_id;
       } else if (targetDept === "KITCHEN") {
-        notificationPayload.role_target = "Cooker";
+        notificationPayload.roleTarget = "Cooker";
       } else if (targetDept === "HOUSEKEEPING") {
-        notificationPayload.role_target = "Cleaner";
+        notificationPayload.roleTarget = "Cleaner";
       } else if (targetDept === "FRONT_DESK") {
-        notificationPayload.role_target = "Receptionist";
+        notificationPayload.roleTarget = "Receptionist";
       } else if (targetDept === "MANAGEMENT") {
-        notificationPayload.role_target = "Manager";
+        notificationPayload.roleTarget = "Manager";
       }
 
       await createNotification(notificationPayload);
@@ -195,8 +212,8 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(newMessage, { status: 201 });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Failed to post staff message:", error);
-    return NextResponse.json({ error: "Failed to send message" }, { status: 500 });
+    return NextResponse.json({ error: error?.message || "Failed to send message" }, { status: 500 });
   }
 }
