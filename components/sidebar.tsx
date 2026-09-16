@@ -20,6 +20,7 @@ import {
   UserCheck,
   Contact,
   ShieldAlert,
+  MessageSquare,
   X
 } from "lucide-react";
 
@@ -107,8 +108,8 @@ export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: Sidebar
       },
       {
         href: "/notices",
-        label: "Notice Bulletin",
-        icon: Clipboard,
+        label: "Notices & Comms",
+        icon: MessageSquare,
         roles: ["Owner", "Manager", "Receptionist", "Cooker", "Cleaner"]
       }
     ];
