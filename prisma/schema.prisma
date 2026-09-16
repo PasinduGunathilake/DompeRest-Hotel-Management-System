@@ -82,6 +82,8 @@ model Staff {
   audit_logs         AuditLog[]
   notifications      Notification[]
   reset_tokens       PasswordResetToken[]
+  sent_messages      StaffMessage[]       @relation("SentStaffMessages")
+  received_messages  StaffMessage[]       @relation("ReceivedStaffMessages")
 }
 
 model PasswordResetToken {
@@ -337,6 +339,25 @@ model Notice {
   creator    Staff    @relation(fields: [created_by], references: [staff_id])
 
   @@index([created_by])
+  @@index([created_at])
+}
+
+model StaffMessage {
+  message_id   String   @id @default(uuid())
+  sender_id    String
+  recipient_id String?  // Optional: direct message to specific staff member
+  department   String?  // Optional: "ALL", "KITCHEN", "HOUSEKEEPING", "FRONT_DESK", "MANAGEMENT"
+  content      String   @db.Text
+  is_urgent    Boolean  @default(false)
+  created_at   DateTime @default(now())
+
+  sender       Staff    @relation("SentStaffMessages", fields: [sender_id], references: [staff_id], onDelete: Cascade)
+  recipient    Staff?   @relation("ReceivedStaffMessages", fields: [recipient_id], references: [staff_id], onDelete: Cascade)
+
+  @@index([sender_id])
+  @@index([recipient_id])
+  @@index([department])
+  @@index([is_urgent])
   @@index([created_at])
 }
 
