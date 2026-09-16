@@ -245,7 +245,7 @@ export default function KitchenDashboard() {
                       </span>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="text-xs font-bold text-slate-500">${Number(order.total || 0).toFixed(2)}</span>
+                      <span className="text-xs font-bold text-slate-500">Rs. {Number(order.total || 0).toFixed(2)}</span>
                       <span className="inline-flex items-center gap-1 text-[10px] text-amber-500 font-semibold">
                         <Clock className="h-3 w-3" />
                         {getTimeElapsed(order.placed_at)}
@@ -331,7 +331,7 @@ export default function KitchenDashboard() {
                       </span>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="text-xs font-bold text-slate-500">${Number(order.total || 0).toFixed(2)}</span>
+                      <span className="text-xs font-bold text-slate-500">Rs. {Number(order.total || 0).toFixed(2)}</span>
                       <span className="inline-flex items-center gap-1 text-[10px] text-amber-500 font-semibold">
                         <Clock className="h-3 w-3" />
                         {getTimeElapsed(order.placed_at)}
@@ -417,7 +417,7 @@ export default function KitchenDashboard() {
                       </span>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="text-xs font-bold text-slate-500">${Number(order.total || 0).toFixed(2)}</span>
+                      <span className="text-xs font-bold text-slate-500">Rs. {Number(order.total || 0).toFixed(2)}</span>
                       <span className="inline-flex items-center gap-1 text-[10px] text-emerald-500 font-semibold">
                         <CheckCircle2 className="h-3 w-3" />
                         Served

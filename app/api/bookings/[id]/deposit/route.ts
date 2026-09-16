@@ -84,7 +84,7 @@ export async function POST(
       if (err?.message?.startsWith("EXCEEDS_NET_DEPOSIT:")) {
         const currentNetStr = err.message.split(":")[1];
         return NextResponse.json(
-          { error: `Refund amount ($${parsedAmount.toFixed(2)}) exceeds current net deposit ($${currentNetStr})` },
+          { error: `Refund amount (Rs. ${parsedAmount.toFixed(2)}) exceeds current net deposit (Rs. ${currentNetStr})` },
           { status: 400 }
         );
       }
@@ -109,8 +109,8 @@ export async function POST(
 
     return NextResponse.json({
       message: isRefund
-        ? `Successfully recorded refund of $${parsedAmount.toFixed(2)}`
-        : `Successfully recorded advance deposit of $${parsedAmount.toFixed(2)}`,
+        ? `Successfully recorded refund of Rs. ${parsedAmount.toFixed(2)}`
+        : `Successfully recorded advance deposit of Rs. ${parsedAmount.toFixed(2)}`,
       payment,
       netAdvancePaid,
     });

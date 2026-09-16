@@ -213,7 +213,7 @@ export default function BillingHistoryPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                        ${Number(bill.total_amount || 0).toFixed(2)}
+                        Rs. {Number(bill.total_amount || 0).toFixed(2)}
                       </td>
                       <td className="px-6 py-4">
                         <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-50 text-slate-700 dark:bg-slate-900 dark:text-slate-300 border-slate-200 dark:border-slate-800">

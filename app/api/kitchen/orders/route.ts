@@ -120,7 +120,7 @@ export async function POST(request: Request) {
       roleTarget: "Cooker",
       type: "NEW_FOOD_ORDER",
       title: "New Food Order",
-      message: `New food order placed for Room ${booking.room.room_number}.${dietary_notes ? " (Dietary Notes Included)" : ""} Total: $${total.toFixed(2)}`,
+      message: `New food order placed for Room ${booking.room.room_number}.${dietary_notes ? " (Dietary Notes Included)" : ""} Total: Rs. ${total.toFixed(2)}`,
       link: "/kitchen"
     });
 

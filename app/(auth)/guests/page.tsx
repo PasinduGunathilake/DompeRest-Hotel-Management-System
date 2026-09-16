@@ -453,7 +453,7 @@ export default function GuestDirectory() {
       doc.text("CHECK OUT", 82, y + 5.5);
       doc.text("ROOM DETAILS", 112, y + 5.5);
       doc.text("STATUS", 148, y + 5.5);
-      doc.text("TOTAL CHARGES ($)", pageWidth - 18, y + 5.5, { align: "right" });
+      doc.text("TOTAL CHARGES (Rs.)", pageWidth - 18, y + 5.5, { align: "right" });
 
       y += 8;
 
@@ -485,7 +485,7 @@ export default function GuestDirectory() {
             doc.text("CHECK OUT", 82, y + 5.5);
             doc.text("ROOM DETAILS", 112, y + 5.5);
             doc.text("STATUS", 148, y + 5.5);
-            doc.text("TOTAL CHARGES ($)", pageWidth - 18, y + 5.5, { align: "right" });
+            doc.text("TOTAL CHARGES (Rs.)", pageWidth - 18, y + 5.5, { align: "right" });
             y += 8;
           }
 
@@ -508,7 +508,7 @@ export default function GuestDirectory() {
           doc.text(`${b.room?.room_type || "Standard"} #${b.room?.room_number || "—"}`, 112, y + 5.5);
           doc.text((b.status || "").replace("_", " "), 148, y + 5.5);
           doc.setFont("helvetica", "bold");
-          doc.text(`$${bookingTotal.toFixed(2)}`, pageWidth - 18, y + 5.5, { align: "right" });
+          doc.text(`Rs. ${bookingTotal.toFixed(2)}`, pageWidth - 18, y + 5.5, { align: "right" });
 
           y += 8;
         });
@@ -534,7 +534,7 @@ export default function GuestDirectory() {
       doc.setTextColor(15, 23, 42);
       doc.text(`${bookings.length}`, pageWidth - 18, y + 8, { align: "right" });
       doc.setTextColor(22, 101, 52); // emerald-700
-      doc.text(`$${lifetimeSpend.toFixed(2)}`, pageWidth - 18, y + 16, { align: "right" });
+      doc.text(`Rs. ${lifetimeSpend.toFixed(2)}`, pageWidth - 18, y + 16, { align: "right" });
 
       // ─── Footer Signatures & System Notice ───
       const footerY = Math.max(y + 36, pageHeight - 25);
@@ -930,7 +930,7 @@ export default function GuestDirectory() {
                             {booking.room.room_type} #{booking.room.room_number}
                           </span>
                           <span className="font-bold text-slate-700 dark:text-slate-300">
-                            ${price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            Rs. {price.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </span>
                         </div>
                       </div>
