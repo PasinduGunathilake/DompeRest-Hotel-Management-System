@@ -229,7 +229,7 @@ export default function RoomRatesPage() {
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Price per Night (Rs.) *</label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <span className="absolute left-3 top-2.5 text-xs text-slate-400">Rs.</span>
                 <input
                   type="number"
                   step="0.01"
