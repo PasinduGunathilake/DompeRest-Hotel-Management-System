@@ -69,19 +69,19 @@ interface Booking {
 
 interface Bill {
   bill_id: string;
-  room_charges: number;
-  food_charges: number;
-  total_amount: number;
+  room_charges: number | string;
+  food_charges: number | string;
+  total_amount: number | string;
   generated_at: string;
 }
 
 interface Payment {
   payment_id: string;
   booking_id: string;
-  amount: number;
+  amount: number | string;
   method: string;
   reference_no: string | null;
-  refund_amount: number;
+  refund_amount: number | string;
   paid_at: string;
   booking: {
     room: Room;
@@ -181,8 +181,8 @@ export default function ReportsDashboard() {
         return billDate.toLocaleDateString() === dateStr;
       });
 
-      const roomRevenue = dayBills.reduce((sum, b) => sum + b.room_charges, 0);
-      const foodRevenue = dayBills.reduce((sum, b) => sum + b.food_charges, 0);
+      const roomRevenue = dayBills.reduce((sum, b) => sum + (Number(b.room_charges) || 0), 0);
+      const foodRevenue = dayBills.reduce((sum, b) => sum + (Number(b.food_charges) || 0), 0);
 
       return {
         name: date.toLocaleDateString([], { month: "short", day: "numeric" }),
@@ -325,10 +325,10 @@ export default function ReportsDashboard() {
       "Booking ID": pay.booking_id,
       "Room Number": pay.booking.room.room_number,
       "Guest Name": pay.booking.guest.name,
-      "Amount Paid (Rs.)": String(pay.amount),
+      "Amount Paid (Rs.)": String(Number(pay.amount || 0).toFixed(2)),
       "Payment Method": pay.method,
       "Reference No": pay.reference_no || "N/A",
-      "Refund Amount (Rs.)": String(pay.refund_amount),
+      "Refund Amount (Rs.)": String(Number(pay.refund_amount || 0).toFixed(2)),
       "Processed By": `${pay.cashier.first_name} ${pay.cashier.last_name}`,
       "Paid At": new Date(pay.paid_at).toLocaleString()
     }));
@@ -393,8 +393,8 @@ export default function ReportsDashboard() {
     ? Math.round(chartData.reduce((acc, curr) => acc + curr["Occupancy Rate (%)"], 0) / chartData.length)
     : 0;
 
-  const totalRoomRevenue = data?.bills.reduce((acc, b) => acc + b.room_charges, 0) || 0;
-  const totalFoodRevenue = data?.bills.reduce((acc, b) => acc + b.food_charges, 0) || 0;
+  const totalRoomRevenue = data?.bills ? data.bills.reduce((acc, b) => acc + (Number(b.room_charges) || 0), 0) : 0;
+  const totalFoodRevenue = data?.bills ? data.bills.reduce((acc, b) => acc + (Number(b.food_charges) || 0), 0) : 0;
 
   const filteredAttendance = getFilteredAttendance();
 

@@ -121,7 +121,7 @@ export default function CheckoutBillingPage({
 
   // Aggregate active food orders (exclude cancelled orders)
   const activeOrders = booking.food_orders.filter((o) => o.status !== "cancelled");
-  const totalFoodCharges = activeOrders.reduce((sum, o) => sum + o.total, 0);
+  const totalFoodCharges = activeOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
 
   // Parse calculations
   const parsedOtherCharges = parseFloat(otherCharges) || 0;
