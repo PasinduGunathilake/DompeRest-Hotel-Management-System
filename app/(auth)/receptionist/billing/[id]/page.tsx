@@ -90,10 +90,11 @@ export default function CheckoutBillingPage({
         const json = await res.json();
         setData(json);
       } else {
-        setError("Failed to load billing ledger.");
+        const errJson = await res.json().catch(() => null);
+        setError(errJson?.error || `Failed to load billing ledger (${res.status} ${res.statusText})`);
       }
-    } catch (err) {
-      setError("Network error when fetching billing info.");
+    } catch (err: any) {
+      setError(err?.message || "Network error when fetching billing info.");
     } finally {
       setLoading(false);
     }
