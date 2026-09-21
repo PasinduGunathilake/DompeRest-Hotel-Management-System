@@ -119,6 +119,29 @@ describe("Staff Messages API (/api/messages)", () => {
         })
       );
     });
+
+    it("should enforce 24-hour auto-expiration filter on message retrieval", async () => {
+      vi.spyOn(nextAuth, "getServerSession").mockResolvedValue(mockSession as any);
+
+      const findManySpy = vi.spyOn(prisma.staffMessage, "findMany").mockResolvedValue([] as any);
+      const deleteManySpy = vi.spyOn(prisma.staffMessage, "deleteMany").mockResolvedValue({ count: 0 } as any);
+      vi.spyOn(prisma.staff, "findMany").mockResolvedValue([] as any);
+
+      const req = new Request("http://localhost:3000/api/messages");
+      const res = await getMessages(req);
+
+      expect(res.status).toBe(200);
+      expect(findManySpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            created_at: expect.objectContaining({
+              gte: expect.any(Date),
+            }),
+          }),
+        })
+      );
+      expect(deleteManySpy).toHaveBeenCalled();
+    });
   });
 
   describe("POST /api/messages", () => {
@@ -217,7 +240,7 @@ describe("Staff Messages API (/api/messages)", () => {
       expect(notifSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           type: "URGENT_STAFF_MESSAGE",
-          role_target: "Cleaner",
+          roleTarget: "Cleaner",
         })
       );
     });
