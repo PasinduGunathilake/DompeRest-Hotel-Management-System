@@ -1,5 +1,7 @@
 "use client";
 
+import { hasRole, tracksAttendance } from "@/lib/roles";
+
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
@@ -64,7 +66,7 @@ export default function AttendanceLogs() {
   const [editSubmitting, setEditSubmitting] = useState(false);
 
   const userRole = session?.user?.role || "";
-  const canManageAttendance = userRole === "Owner" || userRole === "Manager" || userRole === "Receptionist";
+  const canManageAttendance = hasRole(userRole, ["Owner"]) || userRole === "Manager" || userRole === "Receptionist";
 
   const fetchAttendanceData = async () => {
     if (!canManageAttendance) {
@@ -94,10 +96,10 @@ export default function AttendanceLogs() {
       const res = await fetch("/api/staff");
       if (res.ok) {
         const data = await res.json();
-        const filtered = data.filter((stf: any) => stf.role !== "Owner");
+        const filtered = data.filter((stf: any) => tracksAttendance(stf.role));
         setStaffList(filtered);
         if (filtered.length > 0) {
-          if (session?.user?.role === "Owner") {
+          if (hasRole(session?.user?.role, ["Owner"])) {
             setFormStaffId(filtered[0].staff_id);
           } else {
             setFormStaffId(session?.user?.staff_id || filtered[0].staff_id);
@@ -115,7 +117,7 @@ export default function AttendanceLogs() {
 
     const todayStr = new Date().toISOString().split("T")[0];
     setFormDate(todayStr);
-    setFormStaffId(session?.user?.role === "Owner" ? "" : (session?.user?.staff_id || ""));
+    setFormStaffId(hasRole(session?.user?.role, ["Owner"]) ? "" : (session?.user?.staff_id || ""));
 
     const now = new Date();
     const pad = (n: number) => (n < 10 ? "0" + n : n);

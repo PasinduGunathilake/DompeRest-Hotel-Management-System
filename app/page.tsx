@@ -12,6 +12,8 @@ export default async function Home() {
   // Role-based redirect
   const role = session.user.role;
   switch (role) {
+    case "SystemAdmin":
+      redirect("/system-admin");
     case "Owner":
     case "Manager":
       redirect("/dashboard");

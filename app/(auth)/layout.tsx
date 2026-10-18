@@ -1,3 +1,4 @@
+import { tracksAttendance } from "@/lib/roles";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -18,21 +19,23 @@ export default async function AuthLayout({
   // Fetch today's clock-in time
   let clockInTime: string | null = null;
   try {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    if (tracksAttendance(session.user.role)) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
 
-    const attendance = await prisma.attendance.findFirst({
-      where: {
-        staff_id: session.user.staff_id,
-        date: today,
-      },
-    });
-
-    if (attendance) {
-      clockInTime = new Date(attendance.clock_in).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
+      const attendance = await prisma.attendance.findFirst({
+        where: {
+          staff_id: session.user.staff_id,
+          date: today,
+        },
       });
+
+      if (attendance) {
+        clockInTime = new Date(attendance.clock_in).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
     }
   } catch (error) {
     console.error("Failed to query layout clock-in time:", error);

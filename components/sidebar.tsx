@@ -1,5 +1,7 @@
 "use client";
 
+import { hasRole, roleLabel } from "@/lib/roles";
+
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -40,6 +42,7 @@ export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: Sidebar
 
   const getLinks = (role: string) => {
     const allLinks = [
+      { href: "/system-admin", label: "System Administration", icon: ShieldAlert, roles: ["SystemAdmin"] },
       {
         href: "/dashboard",
         label: "Admin Dashboard",
@@ -114,7 +117,7 @@ export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: Sidebar
       }
     ];
 
-    return allLinks.filter((link) => link.roles.includes(role));
+    return allLinks.filter((link) => hasRole(role, link.roles));
   };
 
 
@@ -182,7 +185,7 @@ export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: Sidebar
       <div className="border-t border-slate-800 p-4 shrink-0">
         <div className={`mb-4 ${isCollapsed ? "lg:hidden" : ""}`}>
           <p className="text-sm font-semibold truncate">{user.name}</p>
-          <p className="text-xs text-slate-400 truncate">{user.role} • {user.department}</p>
+          <p className="text-xs text-slate-400 truncate">{roleLabel(user.role)} • {user.department}</p>
         </div>
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}

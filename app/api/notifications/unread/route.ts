@@ -23,7 +23,7 @@ export async function GET() {
             recipient: null,
             OR: [
               { role_target: null },
-              { role_target: role }
+              { role_target: role === "SystemAdmin" ? { in: ["SystemAdmin", "Owner", "Manager"] } : role }
             ]
           }
         ]

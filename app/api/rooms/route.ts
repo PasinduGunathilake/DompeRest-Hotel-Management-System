@@ -1,3 +1,4 @@
+import { hasRole } from "@/lib/roles";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
   }
 
   const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager") {
+  if (!hasRole(role, ["Owner", "Manager"])) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

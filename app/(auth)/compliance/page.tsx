@@ -257,7 +257,7 @@ export default function ComplianceConsolePage() {
         setTotalPages(data.pagination?.totalPages || 1);
       } else {
         const err = await res.json().catch(() => ({}));
-        setLogsError(err.error || "Failed to load compliance logs. Please ensure you are logged in as Owner.");
+        setLogsError(err.error || "Failed to load compliance logs. Please ensure you are logged in as Owner or System Administrator.");
       }
     } catch (e: any) {
       console.error("Failed to load logs:", e);
@@ -617,7 +617,7 @@ export default function ComplianceConsolePage() {
                 90-Day Compliance Log Retention & Audit Console
               </h1>
               <p className="text-sm text-slate-400">
-                Authoritative immutable audit repository • Restrictive Owner-only access • SHA-256 hash chaining
+                Authoritative immutable audit repository • Owner & System Administrator access • SHA-256 hash chaining
               </p>
             </div>
           </div>
@@ -627,7 +627,7 @@ export default function ComplianceConsolePage() {
         <div className="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2.5 shadow-sm">
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
           <div className="text-xs">
-            <p className="font-semibold text-slate-200">Owner Session Active: {session?.user?.name || "System Owner"}</p>
+            <p className="font-semibold text-slate-200">Authorized Session Active: {session?.user?.name || "System Owner"}</p>
             <p className="text-slate-400">Time Zone: UTC (Coordinated Universal Time)</p>
           </div>
         </div>
@@ -732,7 +732,7 @@ export default function ComplianceConsolePage() {
               : "border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700"
           }`}
         >
-          <History className="w-4 h-4" /> Owner Access Audit Trail
+          <History className="w-4 h-4" /> Administrative Access Audit Trail
         </button>
       </div>
 
@@ -1319,13 +1319,13 @@ export default function ComplianceConsolePage() {
         </div>
       )}
 
-      {/* Tab 5: Owner Access Audit Trail */}
+      {/* Tab 5: Administrative Access Audit Trail */}
       {activeTab === "access" && (
         <div className="space-y-4">
           <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <History className="w-5 h-5 text-blue-400" /> Owner Access History Audit Trail
+                <History className="w-5 h-5 text-blue-400" /> Administrative Access History Audit Trail
               </h2>
               <p className="text-xs text-slate-400 mt-1">
                 Every owner search, export request, hold creation, and unauthorized attempt is recorded in a separate immutable access log.
@@ -1528,7 +1528,7 @@ export default function ComplianceConsolePage() {
                   className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">
-                  This reason will be preserved in the immutable Owner Access Audit Log with your signature.
+                  This reason will be preserved in the immutable Administrative Access Audit Log with your signature.
                 </p>
               </div>
 

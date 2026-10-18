@@ -1,5 +1,7 @@
 "use client";
 
+import { hasRole, roleLabel } from "@/lib/roles";
+
 import { useEffect, useState, useRef } from "react";
 import { 
   Clipboard, 
@@ -245,7 +247,7 @@ export default function NoticeBoard() {
     }
   };
 
-  const isPublisher = userRole === "Owner" || userRole === "Manager";
+  const isPublisher = hasRole(userRole, ["Owner"]) || userRole === "Manager";
 
   // Filtered Notices
   const filteredNotices = notices.filter(
@@ -276,6 +278,7 @@ export default function NoticeBoard() {
 
   const getRoleBadgeClasses = (role: string) => {
     switch (role) {
+      case "SystemAdmin":
       case "Owner":
         return "bg-purple-50 text-purple-700 dark:bg-purple-950/30 dark:text-purple-300 border-purple-200 dark:border-purple-800";
       case "Manager":
@@ -474,7 +477,7 @@ export default function NoticeBoard() {
                               {msg.sender.first_name} {msg.sender.last_name}
                             </span>
                             <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold border ${getRoleBadgeClasses(msg.sender.role)}`}>
-                              {msg.sender.role}
+                              {roleLabel(msg.sender.role)}
                             </span>
                           </div>
                         </div>
@@ -567,7 +570,7 @@ export default function NoticeBoard() {
                       <option value="KITCHEN">🍳 Kitchen (Cookers & F&B)</option>
                       <option value="HOUSEKEEPING">🧹 Housekeeping (Cleaners & Room Tasks)</option>
                       <option value="FRONT_DESK">🛎️ Front Desk (Receptionists)</option>
-                      <option value="MANAGEMENT">👔 Management (Owner & Managers)</option>
+                      <option value="MANAGEMENT">👔 Management & Administration</option>
                     </select>
                   </div>
                 ) : (
@@ -701,7 +704,7 @@ export default function NoticeBoard() {
                           {notice.creator.first_name} {notice.creator.last_name}
                         </span>
                         <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${getRoleBadgeClasses(notice.creator.role)}`}>
-                          {notice.creator.role}
+                          {roleLabel(notice.creator.role)}
                         </span>
                       </div>
 
@@ -780,7 +783,7 @@ export default function NoticeBoard() {
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200">Restricted Panel</h4>
                   <p className="text-xs text-slate-500 px-4">
-                    Only Managers and Owners are authorized to publish official notices onto the bulletin board.
+                    Only System Administrators, Managers, and Owners are authorized to publish official notices onto the bulletin board.
                   </p>
                 </div>
               </div>

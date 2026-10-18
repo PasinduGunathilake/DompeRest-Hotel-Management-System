@@ -1,5 +1,7 @@
 "use client";
 
+import { roleLabel } from "@/lib/roles";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -124,7 +126,7 @@ export default function AdminDashboard() {
             Welcome back, {session?.user?.name || "Manager"}!
           </h2>
           <p className="text-indigo-200 text-sm mt-1">
-            Role: <span className="font-semibold text-white">{session?.user?.role}</span> • Department: <span className="font-semibold text-white">{session?.user?.department}</span>
+            Role: <span className="font-semibold text-white">{roleLabel(session?.user?.role || "")}</span> • Department: <span className="font-semibold text-white">{session?.user?.department}</span>
           </p>
         </div>
         <button

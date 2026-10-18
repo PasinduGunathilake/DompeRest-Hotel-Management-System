@@ -9,6 +9,7 @@ generator client {
 }
 
 enum Role {
+  SystemAdmin
   Owner
   Manager
   Receptionist

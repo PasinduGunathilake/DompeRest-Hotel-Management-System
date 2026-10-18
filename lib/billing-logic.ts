@@ -1,9 +1,10 @@
+import { STAFF_ROLES } from "@/lib/roles";
 import { z } from "zod";
 
 export const createStaffSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  role: z.enum(["Owner", "Manager", "Receptionist", "Cooker", "Cleaner"]),
+  role: z.enum(STAFF_ROLES),
   first_name: z.string().min(1, "First name is required"),
   last_name: z.string().min(1, "Last name is required"),
   department: z.string().min(1, "Department is required"),

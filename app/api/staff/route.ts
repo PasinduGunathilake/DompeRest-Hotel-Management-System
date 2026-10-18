@@ -1,3 +1,4 @@
+import { canManageStaff, hasRole, STAFF_ROLES } from "@/lib/roles";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
@@ -10,7 +11,7 @@ export async function GET() {
   if (error) return error;
 
   const role = session.user.role;
-  const showSensitiveData = role === "Owner" || role === "Manager";
+  const showSensitiveData = hasRole(role, ["Owner", "Manager"]);
 
   try {
     const staffList = await prisma.staff.findMany({
@@ -73,16 +74,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    // Role restriction rule validation:
-    // - Owner can add any role.
-    // - Manager can ONLY add Receptionist, Cooker, Cleaner.
-    if (currentUserRole === "Manager") {
-      if (role === "Owner" || role === "Manager") {
-        return NextResponse.json(
-          { error: "Managers cannot create Owner or Manager accounts." },
-          { status: 403 }
-        );
-      }
+    if (!STAFF_ROLES.includes(role)) {
+      return NextResponse.json({ error: "Invalid staff role" }, { status: 400 });
+    }
+    if (!canManageStaff(currentUserRole, role)) {
+      return NextResponse.json({ error: "You cannot create accounts with this role." }, { status: 403 });
     }
 
     // Check unique constraints

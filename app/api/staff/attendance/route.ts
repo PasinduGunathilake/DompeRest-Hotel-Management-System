@@ -1,3 +1,4 @@
+import { hasRole, tracksAttendance } from "@/lib/roles";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   }
 
   const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager" && role !== "Receptionist") {
+  if (!hasRole(role, ["Owner"]) && role !== "Manager" && role !== "Receptionist") {
     return NextResponse.json({ error: "Access denied" }, { status: 403 });
   }
 
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
   }
 
   const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager" && role !== "Receptionist") {
+  if (!hasRole(role, ["Owner"]) && role !== "Manager" && role !== "Receptionist") {
     return NextResponse.json({ error: "Access denied" }, { status: 403 });
   }
 
@@ -78,8 +79,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Target staff member not found" }, { status: 404 });
     }
 
-    if (staffMember.role === "Owner") {
-      return NextResponse.json({ error: "Owner attendance is not tracked" }, { status: 400 });
+    if (!tracksAttendance(staffMember.role)) {
+      return NextResponse.json({ error: "Owner and System Administrator attendance is not tracked" }, { status: 400 });
     }
 
     // Set dates

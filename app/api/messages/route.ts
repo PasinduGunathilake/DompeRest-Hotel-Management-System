@@ -24,6 +24,7 @@ export async function GET(request: Request) {
 
     // Map role to standard department keys
     const roleDeptMap: Record<string, string[]> = {
+      SystemAdmin: ["MANAGEMENT", "ALL", "KITCHEN", "HOUSEKEEPING", "FRONT_DESK"],
       Owner: ["MANAGEMENT", "ALL", "KITCHEN", "HOUSEKEEPING", "FRONT_DESK"],
       Manager: ["MANAGEMENT", "ALL", "KITCHEN", "HOUSEKEEPING", "FRONT_DESK"],
       Receptionist: ["FRONT_DESK", "ALL", "KITCHEN", "HOUSEKEEPING"],

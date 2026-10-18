@@ -15,6 +15,8 @@ export default function AccessDenied() {
     if (!session || !session.user) return "/login";
     
     switch (session.user.role) {
+      case "SystemAdmin":
+        return "/system-admin";
       case "Owner":
       case "Manager":
         return "/dashboard";

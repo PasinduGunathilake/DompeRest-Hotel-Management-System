@@ -50,6 +50,21 @@ describe("Middleware Role Guards", () => {
     });
   });
 
+  describe("System Administrator access", () => {
+    it.each(["/system-admin", "/compliance", "/staff", "/reports", "/inventory", "/kitchen", "/cleaner", "/receptionist", "/rooms"])("allows SystemAdmin to access %s", (path) => {
+      expect(runMiddleware(path, "SystemAdmin")).toBe("next");
+    });
+    it.each(["Owner", "Manager", "Receptionist", "Cooker", "Cleaner", undefined])("rejects %s from the separate administration portal", (role) => {
+      expect(runMiddleware("/system-admin", role)).toContain("/unassigned");
+    });
+    it("routes the System Administrator to their own dashboard", () => {
+      expect(runMiddleware("/login", "SystemAdmin")).toContain("/system-admin");
+    });
+    it("keeps the Owner dashboard unchanged", () => {
+      expect(runMiddleware("/login", "Owner")).toContain("/dashboard");
+    });
+  });
+
   describe("/kitchen paths", () => {
     it("allows Cooker", () => {
       expect(runMiddleware("/kitchen", "Cooker")).toBe("next");

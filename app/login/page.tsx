@@ -61,6 +61,9 @@ function LoginForm() {
         let redirectUrl = callbackUrl;
         if (callbackUrl === "/" || callbackUrl === "/login") {
           switch (role) {
+            case "SystemAdmin":
+              redirectUrl = "/system-admin";
+              break;
             case "Owner":
             case "Manager":
               redirectUrl = "/dashboard";
