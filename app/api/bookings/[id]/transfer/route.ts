@@ -62,11 +62,11 @@ export async function POST(
 
     // 3. Execute atomic room transfer transaction
     const result = await prisma.$transaction(async (tx: any) => {
-      // a. Atomically transition target room to Occupied if it is currently Available
+      // a. Atomically transition target room to Occupied if it is currently Available or Cleaned
       const targetUpdateResult = await tx.room.updateMany({
         where: {
           room_id: new_room_id,
-          status: "Available",
+          status: { in: ["Available", "Cleaned"] },
         },
         data: {
           status: "Occupied",

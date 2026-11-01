@@ -1,3 +1,4 @@
+import { hasRole } from "@/lib/roles";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -25,12 +26,12 @@ export async function PUT(
     });
 
     if (!oldRoom) {
-      return NextResponse.json({ error: "Room not found" }, { status: 444 });
+      return NextResponse.json({ error: "Room not found" }, { status: 404 });
     }
 
     // Role verification: Cleaners/Receptionists can change room status but not metadata
     const role = session.user.role;
-    if (role !== "Owner" && role !== "Manager") {
+    if (!hasRole(role, ["Owner", "Manager"])) {
       // If they are cleaner/receptionist, only allow updating status field
       if (room_number || room_type || floor || amenities) {
         return NextResponse.json({ error: "Forbidden: Cannot edit room config metadata" }, { status: 403 });
@@ -74,7 +75,7 @@ export async function DELETE(
   }
 
   const role = session.user.role;
-  if (role !== "Owner" && role !== "Manager") {
+  if (!hasRole(role, ["Owner", "Manager"])) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

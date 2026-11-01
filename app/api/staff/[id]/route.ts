@@ -1,3 +1,4 @@
+import { canManageStaff } from "@/lib/roles";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
@@ -26,15 +27,8 @@ export async function PATCH(
       return NextResponse.json({ error: "Staff member not found" }, { status: 404 });
     }
 
-    // Role restriction rules for edits:
-    // - Managers cannot edit/deactivate Owners or other Managers.
-    if (currentUserRole === "Manager") {
-      if (targetStaff.role === "Owner" || targetStaff.role === "Manager") {
-        return NextResponse.json(
-          { error: "Managers cannot edit Owner or Manager accounts." },
-          { status: 403 }
-        );
-      }
+    if (!canManageStaff(currentUserRole, targetStaff.role)) {
+      return NextResponse.json({ error: "You cannot modify accounts with this role." }, { status: 403 });
     }
 
     // Cannot deactivate oneself
@@ -79,7 +73,7 @@ export async function PATCH(
 
     return NextResponse.json({
       message: "Staff member updated successfully",
-      staff: updatedStaff,
+      staff: { ...updatedStaff, password_hash: undefined },
     });
   } catch (error) {
     console.error("Failed to update staff member:", error);

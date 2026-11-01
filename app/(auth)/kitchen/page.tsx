@@ -25,6 +25,7 @@ interface OrderItem {
   order_item_id: string;
   quantity: number;
   price: number;
+  dietary_notes?: string | null;
   menu_item: MenuItem;
 }
 
@@ -45,6 +46,7 @@ interface FoodOrder {
   order_id: string;
   total: number | string;
   status: "placed" | "preparing" | "served" | "cancelled";
+  dietary_notes?: string | null;
   placed_at: string;
   booking: Booking;
   items: OrderItem[];
@@ -98,7 +100,7 @@ export default function KitchenDashboard() {
       if (res.ok) {
         setSuccess(
           nextStatus === "preparing"
-            ? "Order preparation started!"
+            ? "Order preparation started! Raw stock deducted."
             : "Order marked as served!"
         );
         fetchOrders();
@@ -243,13 +245,26 @@ export default function KitchenDashboard() {
                       </span>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="text-xs font-bold text-slate-500">${Number(order.total || 0).toFixed(2)}</span>
+                      <span className="text-xs font-bold text-slate-500">Rs. {Number(order.total || 0).toFixed(2)}</span>
                       <span className="inline-flex items-center gap-1 text-[10px] text-amber-500 font-semibold">
                         <Clock className="h-3 w-3" />
                         {getTimeElapsed(order.placed_at)}
                       </span>
                     </div>
                   </div>
+
+                  {/* Dietary Notes Warning Badge */}
+                  {order.dietary_notes && (
+                    <div className="p-2.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-xl flex items-start gap-2 text-xs text-amber-800 dark:text-amber-300">
+                      <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                      <div>
+                        <span className="font-bold uppercase tracking-wider text-[10px] block text-amber-600 dark:text-amber-400">
+                          Dietary Notes / Instructions:
+                        </span>
+                        <span className="font-semibold">{order.dietary_notes}</span>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Items list */}
                   <div className="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800 space-y-2">
@@ -316,13 +331,26 @@ export default function KitchenDashboard() {
                       </span>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="text-xs font-bold text-slate-500">${Number(order.total || 0).toFixed(2)}</span>
+                      <span className="text-xs font-bold text-slate-500">Rs. {Number(order.total || 0).toFixed(2)}</span>
                       <span className="inline-flex items-center gap-1 text-[10px] text-amber-500 font-semibold">
                         <Clock className="h-3 w-3" />
                         {getTimeElapsed(order.placed_at)}
                       </span>
                     </div>
                   </div>
+
+                  {/* Dietary Notes Warning Badge */}
+                  {order.dietary_notes && (
+                    <div className="p-2.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-xl flex items-start gap-2 text-xs text-amber-800 dark:text-amber-300">
+                      <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                      <div>
+                        <span className="font-bold uppercase tracking-wider text-[10px] block text-amber-600 dark:text-amber-400">
+                          Dietary Notes / Instructions:
+                        </span>
+                        <span className="font-semibold">{order.dietary_notes}</span>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Items list */}
                   <div className="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800 space-y-2">
@@ -389,13 +417,19 @@ export default function KitchenDashboard() {
                       </span>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="text-xs font-bold text-slate-500">${Number(order.total || 0).toFixed(2)}</span>
+                      <span className="text-xs font-bold text-slate-500">Rs. {Number(order.total || 0).toFixed(2)}</span>
                       <span className="inline-flex items-center gap-1 text-[10px] text-emerald-500 font-semibold">
                         <CheckCircle2 className="h-3 w-3" />
                         Served
                       </span>
                     </div>
                   </div>
+
+                  {order.dietary_notes && (
+                    <div className="p-2 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-lg text-xs text-slate-500">
+                      <span className="font-semibold">Notes: {order.dietary_notes}</span>
+                    </div>
+                  )}
 
                   {/* Items list */}
                   <div className="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800 space-y-2">

@@ -45,44 +45,53 @@ export async function POST(
 
     const isRefund = type === "refund";
 
-    if (isRefund) {
-      const existingPayments = await prisma.payment.findMany({
-        where: { booking_id: id },
+    let transactionResult;
+    try {
+      transactionResult = await prisma.$transaction(async (tx: any) => {
+        const existingPayments = await tx.payment.findMany({
+          where: { booking_id: id },
+        });
+
+        const currentNet = existingPayments.reduce(
+          (sum: number, p: any) => sum + (Number(p.amount) - Number(p.refund_amount)),
+          0
+        );
+
+        if (isRefund && parsedAmount > currentNet) {
+          throw new Error(`EXCEEDS_NET_DEPOSIT:${currentNet.toFixed(2)}`);
+        }
+
+        const newPayment = await tx.payment.create({
+          data: {
+            booking_id: id,
+            amount: isRefund ? 0 : parsedAmount,
+            method,
+            reference_no: reference_no || null,
+            status: isRefund ? "refunded" : "paid",
+            refund_amount: isRefund ? parsedAmount : 0,
+            refund_reason: isRefund ? reason || "Advance/Security Deposit Refund" : null,
+            processed_by: session.user.staff_id,
+          },
+        });
+
+        const finalNet = isRefund
+          ? currentNet - parsedAmount
+          : currentNet + parsedAmount;
+
+        return { payment: newPayment, netAdvancePaid: finalNet };
       });
-      const currentNet = existingPayments.reduce(
-        (sum: number, p: any) => sum + (Number(p.amount) - Number(p.refund_amount)),
-        0
-      );
-      if (parsedAmount > currentNet) {
+    } catch (err: any) {
+      if (err?.message?.startsWith("EXCEEDS_NET_DEPOSIT:")) {
+        const currentNetStr = err.message.split(":")[1];
         return NextResponse.json(
-          { error: `Refund amount ($${parsedAmount.toFixed(2)}) exceeds current net deposit ($${currentNet.toFixed(2)})` },
+          { error: `Refund amount (Rs. ${parsedAmount.toFixed(2)}) exceeds current net deposit (Rs. ${currentNetStr})` },
           { status: 400 }
         );
       }
+      throw err;
     }
 
-    const payment = await prisma.payment.create({
-      data: {
-        booking_id: id,
-        amount: isRefund ? 0 : parsedAmount,
-        method,
-        reference_no: reference_no || null,
-        status: isRefund ? "refunded" : "paid",
-        refund_amount: isRefund ? parsedAmount : 0,
-        refund_reason: isRefund ? reason || "Advance/Security Deposit Refund" : null,
-        processed_by: session.user.staff_id,
-      },
-    });
-
-    // Calculate total net advance deposit collected for this booking
-    const allPayments = await prisma.payment.findMany({
-      where: { booking_id: id },
-    });
-
-    const netAdvancePaid = allPayments.reduce(
-      (sum: number, p: any) => sum + (Number(p.amount) - Number(p.refund_amount)),
-      0
-    );
+    const { payment, netAdvancePaid } = transactionResult;
 
     await logAction({
       staffId: session.user.staff_id,
@@ -100,8 +109,8 @@ export async function POST(
 
     return NextResponse.json({
       message: isRefund
-        ? `Successfully recorded refund of $${parsedAmount.toFixed(2)}`
-        : `Successfully recorded advance deposit of $${parsedAmount.toFixed(2)}`,
+        ? `Successfully recorded refund of Rs. ${parsedAmount.toFixed(2)}`
+        : `Successfully recorded advance deposit of Rs. ${parsedAmount.toFixed(2)}`,
       payment,
       netAdvancePaid,
     });
@@ -113,3 +122,4 @@ export async function POST(
     );
   }
 }
+

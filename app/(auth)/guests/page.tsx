@@ -37,7 +37,7 @@ interface Booking {
     room_type: string;
   };
   payments: Array<{
-    amount: number;
+    amount: number | string;
     status: string;
   }>;
 }
@@ -453,7 +453,7 @@ export default function GuestDirectory() {
       doc.text("CHECK OUT", 82, y + 5.5);
       doc.text("ROOM DETAILS", 112, y + 5.5);
       doc.text("STATUS", 148, y + 5.5);
-      doc.text("TOTAL CHARGES ($)", pageWidth - 18, y + 5.5, { align: "right" });
+      doc.text("TOTAL CHARGES (Rs.)", pageWidth - 18, y + 5.5, { align: "right" });
 
       y += 8;
 
@@ -485,7 +485,7 @@ export default function GuestDirectory() {
             doc.text("CHECK OUT", 82, y + 5.5);
             doc.text("ROOM DETAILS", 112, y + 5.5);
             doc.text("STATUS", 148, y + 5.5);
-            doc.text("TOTAL CHARGES ($)", pageWidth - 18, y + 5.5, { align: "right" });
+            doc.text("TOTAL CHARGES (Rs.)", pageWidth - 18, y + 5.5, { align: "right" });
             y += 8;
           }
 
@@ -493,7 +493,7 @@ export default function GuestDirectory() {
           doc.setFillColor(bg, bg, bg);
           doc.rect(14, y, pageWidth - 28, 8, "F");
 
-          const bookingTotal = b.payments?.reduce((s, p) => s + p.amount, 0) || 0;
+          const bookingTotal = b.payments?.reduce((s, p) => s + (Number(p.amount) || 0), 0) || 0;
           lifetimeSpend += bookingTotal;
 
           const checkInFormatted = new Date(b.check_in).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -502,13 +502,13 @@ export default function GuestDirectory() {
           doc.setFont("helvetica", "normal");
           doc.setFontSize(7.5);
           doc.setTextColor(51, 65, 85);
-          doc.text(`#${b.booking_id.substring(0, 8).toUpperCase()}`, 18, y + 5.5);
+          doc.text(`#${(b.booking_id || "").substring(0, 8).toUpperCase()}`, 18, y + 5.5);
           doc.text(checkInFormatted, 52, y + 5.5);
           doc.text(checkOutFormatted, 82, y + 5.5);
           doc.text(`${b.room?.room_type || "Standard"} #${b.room?.room_number || "—"}`, 112, y + 5.5);
-          doc.text(b.status.replace("_", " "), 148, y + 5.5);
+          doc.text((b.status || "").replace("_", " "), 148, y + 5.5);
           doc.setFont("helvetica", "bold");
-          doc.text(`$${bookingTotal.toFixed(2)}`, pageWidth - 18, y + 5.5, { align: "right" });
+          doc.text(`Rs. ${bookingTotal.toFixed(2)}`, pageWidth - 18, y + 5.5, { align: "right" });
 
           y += 8;
         });
@@ -534,7 +534,7 @@ export default function GuestDirectory() {
       doc.setTextColor(15, 23, 42);
       doc.text(`${bookings.length}`, pageWidth - 18, y + 8, { align: "right" });
       doc.setTextColor(22, 101, 52); // emerald-700
-      doc.text(`$${lifetimeSpend.toFixed(2)}`, pageWidth - 18, y + 16, { align: "right" });
+      doc.text(`Rs. ${lifetimeSpend.toFixed(2)}`, pageWidth - 18, y + 16, { align: "right" });
 
       // ─── Footer Signatures & System Notice ───
       const footerY = Math.max(y + 36, pageHeight - 25);
@@ -553,18 +553,10 @@ export default function GuestDirectory() {
       doc.text("Grand Plaza Hotel Management System — Confidential Official Guest Ledger", pageWidth / 2, pageHeight - 8, { align: "center" });
 
       // Save and download PDF
-      const cleanGuestName = selectedGuest.name.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const cleanGuestName = (selectedGuest.name || "Guest").replace(/[^a-zA-Z0-9_-]/g, "_");
       const filename = `Guest_Ledger_${cleanGuestName}_${formatGuestId(selectedGuest.guest_id).replace("#", "")}.pdf`;
 
-      const blob = doc.output("blob");
-      const blobUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      doc.save(filename);
 
       setSuccess(`Guest ledger PDF for "${selectedGuest.name}" generated and downloaded!`);
     } catch (err) {
@@ -910,7 +902,7 @@ export default function GuestDirectory() {
                       day: "numeric",
                       year: "numeric"
                     });
-                    const price = booking.payments?.reduce((sum, p) => sum + p.amount, 0) || 0;
+                    const price = booking.payments?.reduce((sum, p) => sum + (Number(p.amount) || 0), 0) || 0;
 
                     return (
                       <div
@@ -938,7 +930,7 @@ export default function GuestDirectory() {
                             {booking.room.room_type} #{booking.room.room_number}
                           </span>
                           <span className="font-bold text-slate-700 dark:text-slate-300">
-                            ${price.toLocaleString()}
+                            Rs. {price.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </span>
                         </div>
                       </div>

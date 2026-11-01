@@ -1,9 +1,12 @@
 "use client";
 
+import { tracksAttendance, roleLabel } from "@/lib/roles";
+
 import { useState } from "react";
 import Sidebar from "./sidebar";
 import NotificationBell from "./notification-bell";
 import { Clock, Menu, X } from "lucide-react";
+import { Toaster } from "sonner";
 
 interface DashboardLayoutClientProps {
   user: {
@@ -26,6 +29,7 @@ export default function DashboardLayoutClient({
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+      <Toaster position="top-right" richColors closeButton />
       {/* Mobile Backdrop Overlay */}
       {isMobileOpen && (
         <div
@@ -55,13 +59,13 @@ export default function DashboardLayoutClient({
               <Menu className="h-5 w-5" />
             </button>
             <h1 className="font-semibold text-base sm:text-lg text-slate-850 dark:text-slate-200 truncate">
-              Staff Portal
+              {user.role === "SystemAdmin" ? "System Administrator Portal" : "Staff Portal"}
             </h1>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">
             {/* Clock-In / Attendance Widget */}
-            {user.role !== "Owner" && (
+            {tracksAttendance(user.role) && (
               <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-100 dark:border-emerald-950/50 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 text-[10px] sm:text-xs font-semibold max-w-[150px] sm:max-w-none truncate">
                 <Clock className="h-3.5 w-3.5 shrink-0" />
                 <span>
@@ -91,7 +95,7 @@ export default function DashboardLayoutClient({
               <div className="hidden md:block text-left">
                 <p className="text-xs font-semibold leading-none">{user.name}</p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-none">
-                  {user.role}
+                  {roleLabel(user.role)}
                 </p>
               </div>
             </div>

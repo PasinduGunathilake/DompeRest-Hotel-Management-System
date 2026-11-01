@@ -1,3 +1,4 @@
+import { hasRole } from "@/lib/roles";
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
@@ -17,8 +18,12 @@ export default withAuth(
     // Role-based route guard
     const role = token?.role as string;
 
+    if (path.startsWith("/system-admin") && role !== "SystemAdmin") {
+      return NextResponse.redirect(new URL("/unassigned", req.url));
+    }
+
     if (path.startsWith("/compliance")) {
-      if (role !== "Owner") {
+      if (!hasRole(role, ["Owner"])) {
         return NextResponse.redirect(new URL("/unassigned", req.url));
       }
     }
@@ -26,31 +31,31 @@ export default withAuth(
     if (path.startsWith("/staff") || path.startsWith("/rooms") || path.startsWith("/reports")) {
       if (path === "/staff/attendance" && role === "Receptionist") {
         // Allow receptionist access to submit logs
-      } else if (role !== "Owner" && role !== "Manager") {
+      } else if (!hasRole(role, ["Owner"]) && role !== "Manager") {
         return NextResponse.redirect(new URL("/unassigned", req.url));
       }
     }
 
     if (path.startsWith("/receptionist")) {
-      if (role !== "Receptionist" && role !== "Owner" && role !== "Manager") {
+      if (role !== "Receptionist" && !hasRole(role, ["Owner"]) && role !== "Manager") {
         return NextResponse.redirect(new URL("/unassigned", req.url));
       }
     }
 
     if (path.startsWith("/cleaner")) {
-      if (role !== "Cleaner" && role !== "Owner" && role !== "Manager") {
+      if (role !== "Cleaner" && !hasRole(role, ["Owner"]) && role !== "Manager") {
         return NextResponse.redirect(new URL("/unassigned", req.url));
       }
     }
 
     if (path.startsWith("/kitchen")) {
-      if (role !== "Cooker" && role !== "Owner" && role !== "Manager") {
+      if (role !== "Cooker" && !hasRole(role, ["Owner"]) && role !== "Manager") {
         return NextResponse.redirect(new URL("/unassigned", req.url));
       }
     }
 
     if (path.startsWith("/inventory") || path.startsWith("/guests")) {
-      if (role !== "Receptionist" && role !== "Owner" && role !== "Manager") {
+      if (role !== "Receptionist" && !hasRole(role, ["Owner"]) && role !== "Manager") {
         return NextResponse.redirect(new URL("/unassigned", req.url));
       }
     }
@@ -79,6 +84,8 @@ export default withAuth(
 
 function getDefaultRedirect(role: string): string {
   switch (role) {
+    case "SystemAdmin":
+      return "/system-admin";
     case "Owner":
     case "Manager":
       return "/dashboard";
@@ -96,6 +103,7 @@ function getDefaultRedirect(role: string): string {
 export const config = {
   matcher: [
     "/login",
+    "/system-admin/:path*",
     "/dashboard/:path*",
     "/compliance/:path*",
     "/staff/:path*",

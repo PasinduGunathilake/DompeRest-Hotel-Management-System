@@ -32,15 +32,23 @@ function getRuntimeDatabaseUrl() {
 
 const runtimeDatabaseUrl = getRuntimeDatabaseUrl();
 
-export const prisma =
-  globalForPrisma.prisma ||
-  (runtimeDatabaseUrl
+function createPrismaInstance(): PrismaClient {
+  return runtimeDatabaseUrl
     ? new PrismaClient({
         datasources: {
           db: { url: runtimeDatabaseUrl },
         },
       })
-    : new PrismaClient());
+    : new PrismaClient();
+}
+
+// If global instance exists but lacks newly added models (e.g. staffMessage), recreate it
+if (globalForPrisma.prisma && !(globalForPrisma.prisma as any).staffMessage) {
+  globalForPrisma.prisma = createPrismaInstance();
+}
+
+export const prisma =
+  globalForPrisma.prisma || createPrismaInstance();
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 

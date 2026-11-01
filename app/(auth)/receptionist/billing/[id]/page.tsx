@@ -90,10 +90,11 @@ export default function CheckoutBillingPage({
         const json = await res.json();
         setData(json);
       } else {
-        setError("Failed to load billing ledger.");
+        const errJson = await res.json().catch(() => null);
+        setError(errJson?.error || `Failed to load billing ledger (${res.status} ${res.statusText})`);
       }
-    } catch (err) {
-      setError("Network error when fetching billing info.");
+    } catch (err: any) {
+      setError(err?.message || "Network error when fetching billing info.");
     } finally {
       setLoading(false);
     }
@@ -120,7 +121,7 @@ export default function CheckoutBillingPage({
 
   // Aggregate active food orders (exclude cancelled orders)
   const activeOrders = booking.food_orders.filter((o) => o.status !== "cancelled");
-  const totalFoodCharges = activeOrders.reduce((sum, o) => sum + o.total, 0);
+  const totalFoodCharges = activeOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
 
   // Parse calculations
   const parsedOtherCharges = parseFloat(otherCharges) || 0;
@@ -230,21 +231,21 @@ export default function CheckoutBillingPage({
           </div>
           <div className="flex justify-between">
             <span className="text-slate-500">Grand Total:</span>
-            <span className="font-semibold">${grandTotal.toFixed(2)}</span>
+            <span className="font-semibold">Rs. {grandTotal.toFixed(2)}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-slate-500">Advance Paid:</span>
-            <span className="font-semibold text-blue-600">${(settlementResult?.advancePaid ?? advancePaid).toFixed(2)}</span>
+            <span className="font-semibold text-blue-600">Rs. {(settlementResult?.advancePaid ?? advancePaid).toFixed(2)}</span>
           </div>
           {settlementResult && settlementResult.refundDue > 0 ? (
             <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700 font-bold text-emerald-600">
               <span>Refund Issued to Guest:</span>
-              <span>${settlementResult.refundDue.toFixed(2)}</span>
+              <span>Rs. {settlementResult.refundDue.toFixed(2)}</span>
             </div>
           ) : (
             <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700 font-bold text-emerald-600">
               <span>Balance Paid:</span>
-              <span>${(settlementResult?.balanceDue ?? balanceDue).toFixed(2)}</span>
+              <span>Rs. {(settlementResult?.balanceDue ?? balanceDue).toFixed(2)}</span>
             </div>
           )}
         </div>
@@ -323,7 +324,7 @@ export default function CheckoutBillingPage({
                     {new Date(item.date).toLocaleDateString([], { month: "short", day: "numeric" })}
                   </span>
                   <span className="text-slate-400 text-[10px]">{item.rate_name}</span>
-                  <span className="font-semibold">${Number(item.price || 0).toFixed(2)}</span>
+                  <span className="font-semibold">Rs. {Number(item.price || 0).toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -353,13 +354,13 @@ export default function CheckoutBillingPage({
                           ))}
                         </div>
                       </div>
-                      <span className="font-semibold text-slate-800 dark:text-slate-200">${Number(order.total || 0).toFixed(2)}</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">Rs. {Number(order.total || 0).toFixed(2)}</span>
                     </div>
                   ))}
                 </div>
                 <div className="flex justify-between items-center text-sm font-semibold border-t border-slate-100 dark:border-slate-800 pt-2 text-slate-800 dark:text-slate-200">
                   <span>Food Total:</span>
-                  <span>${Number(totalFoodCharges || 0).toFixed(2)}</span>
+                  <span>Rs. {Number(totalFoodCharges || 0).toFixed(2)}</span>
                 </div>
               </div>
             )}
@@ -376,14 +377,14 @@ export default function CheckoutBillingPage({
               <div>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Additional Fees (Laundry, Damages etc.)</label>
                 <div className="relative">
-                  <span className="absolute left-2.5 top-2 text-xs text-slate-400">$</span>
+                  <span className="absolute left-2.5 top-2 text-xs text-slate-400">Rs.</span>
                   <input
                     type="number"
                     min="0"
                     step="0.01"
                     value={otherCharges}
                     onChange={(e) => setOtherCharges(e.target.value)}
-                    className="w-full pl-7 pr-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-9 pr-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -400,16 +401,16 @@ export default function CheckoutBillingPage({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Discount Amount ($)</label>
+              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Discount Amount (Rs.)</label>
               <div className="relative max-w-xs">
-                <span className="absolute left-2.5 top-2 text-xs text-slate-400">$</span>
+                <span className="absolute left-2.5 top-2 text-xs text-slate-400">Rs.</span>
                 <input
                   type="number"
                   min="0"
                   step="0.01"
                   value={discount}
                   onChange={(e) => setDiscount(e.target.value)}
-                  className="w-full pl-7 pr-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full pl-9 pr-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -426,40 +427,40 @@ export default function CheckoutBillingPage({
           <div className="space-y-2 text-sm">
             <div className="flex justify-between items-center text-slate-500">
               <span>Room Total:</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">${room_charges.toFixed(2)}</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Rs. {room_charges.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-slate-500">
               <span>Food Total:</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">${totalFoodCharges.toFixed(2)}</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Rs. {totalFoodCharges.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-slate-500">
               <span>Other Extras:</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">${parsedOtherCharges.toFixed(2)}</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Rs. {parsedOtherCharges.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-slate-500">
               <span>Discounts:</span>
-              <span className="font-semibold text-rose-500">-${parsedDiscount.toFixed(2)}</span>
+              <span className="font-semibold text-rose-500">-Rs. {parsedDiscount.toFixed(2)}</span>
             </div>
 
             <div className="border-t border-slate-100 dark:border-slate-800 pt-3 mt-3 flex justify-between items-center text-base font-bold text-slate-800 dark:text-slate-100">
               <span>Grand Total:</span>
-              <span>${grandTotal.toFixed(2)}</span>
+              <span>Rs. {grandTotal.toFixed(2)}</span>
             </div>
 
             <div className="flex justify-between items-center text-slate-500 pt-1">
               <span>Advance Paid:</span>
-              <span className="font-semibold text-blue-600 dark:text-blue-400">${advancePaid.toFixed(2)}</span>
+              <span className="font-semibold text-blue-600 dark:text-blue-400">Rs. {advancePaid.toFixed(2)}</span>
             </div>
 
             {refundDue > 0 ? (
               <div className="flex justify-between items-center pt-2 border-t border-emerald-100 dark:border-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold">
                 <span>Refund Due to Guest:</span>
-                <span>${refundDue.toFixed(2)}</span>
+                <span>Rs. {refundDue.toFixed(2)}</span>
               </div>
             ) : (
               <div className="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400">
                 <span>Balance Due from Guest:</span>
-                <span>${balanceDue.toFixed(2)}</span>
+                <span>Rs. {balanceDue.toFixed(2)}</span>
               </div>
             )}
           </div>

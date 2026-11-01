@@ -1,3 +1,4 @@
+import { hasRole } from "@/lib/roles";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -16,7 +17,7 @@ export async function DELETE(
   if (
     session.user.role !== "Cooker" &&
     session.user.role !== "Manager" &&
-    session.user.role !== "Owner"
+    !hasRole(session.user.role, ["Owner"])
   ) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

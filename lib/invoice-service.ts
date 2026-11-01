@@ -40,19 +40,19 @@ export function generateInvoicePDF(data: InvoiceData): string {
   doc.setFont("helvetica", "bold");
   doc.text("BILL SUMMARY", 14, 82);
   doc.setFont("helvetica", "normal");
-  doc.text(`Room Charges: $${data.roomCharges.toFixed(2)}`, 14, 88);
-  doc.text(`Food Orders Charges: $${data.foodCharges.toFixed(2)}`, 14, 94);
-  doc.text(`Other Charges: $${data.otherCharges.toFixed(2)}`, 14, 100);
-  doc.text(`Discount Applied: -$${data.discount.toFixed(2)}`, 14, 106);
+  doc.text(`Room Charges: Rs. ${data.roomCharges.toFixed(2)}`, 14, 88);
+  doc.text(`Food Orders Charges: Rs. ${data.foodCharges.toFixed(2)}`, 14, 94);
+  doc.text(`Other Charges: Rs. ${data.otherCharges.toFixed(2)}`, 14, 100);
+  doc.text(`Discount Applied: -Rs. ${data.discount.toFixed(2)}`, 14, 106);
 
   doc.setFont("helvetica", "bold");
-  doc.text(`Grand Total: $${data.grandTotal.toFixed(2)}`, 14, 116);
+  doc.text(`Grand Total: Rs. ${data.grandTotal.toFixed(2)}`, 14, 116);
   
   if (data.advancePaid > 0) {
-    doc.text(`Advance Deposit Paid: -$${data.advancePaid.toFixed(2)}`, 14, 122);
-    doc.text(`Balance Settled at Checkout: $${data.balanceDue.toFixed(2)}`, 14, 128);
+    doc.text(`Advance Deposit Paid: -Rs. ${data.advancePaid.toFixed(2)}`, 14, 122);
+    doc.text(`Balance Settled at Checkout: Rs. ${data.balanceDue.toFixed(2)}`, 14, 128);
   } else {
-    doc.text(`Balance Settled at Checkout: $${data.balanceDue.toFixed(2)}`, 14, 122);
+    doc.text(`Balance Settled at Checkout: Rs. ${data.balanceDue.toFixed(2)}`, 14, 122);
   }
   
   doc.text(`Payment Method: ${data.paymentMethod.toUpperCase()}`, 14, 134);

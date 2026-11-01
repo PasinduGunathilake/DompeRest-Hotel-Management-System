@@ -69,19 +69,19 @@ interface Booking {
 
 interface Bill {
   bill_id: string;
-  room_charges: number;
-  food_charges: number;
-  total_amount: number;
+  room_charges: number | string;
+  food_charges: number | string;
+  total_amount: number | string;
   generated_at: string;
 }
 
 interface Payment {
   payment_id: string;
   booking_id: string;
-  amount: number;
+  amount: number | string;
   method: string;
   reference_no: string | null;
-  refund_amount: number;
+  refund_amount: number | string;
   paid_at: string;
   booking: {
     room: Room;
@@ -181,15 +181,15 @@ export default function ReportsDashboard() {
         return billDate.toLocaleDateString() === dateStr;
       });
 
-      const roomRevenue = dayBills.reduce((sum, b) => sum + b.room_charges, 0);
-      const foodRevenue = dayBills.reduce((sum, b) => sum + b.food_charges, 0);
+      const roomRevenue = dayBills.reduce((sum, b) => sum + (Number(b.room_charges) || 0), 0);
+      const foodRevenue = dayBills.reduce((sum, b) => sum + (Number(b.food_charges) || 0), 0);
 
       return {
         name: date.toLocaleDateString([], { month: "short", day: "numeric" }),
         "Occupancy Rate (%)": occupancyRate,
-        "Room Revenue ($)": roomRevenue,
-        "Food Sales ($)": foodRevenue,
-        "Total Revenue ($)": roomRevenue + foodRevenue
+        "Room Revenue (Rs.)": roomRevenue,
+        "Food Sales (Rs.)": foodRevenue,
+        "Total Revenue (Rs.)": roomRevenue + foodRevenue
       };
     });
   };
@@ -325,10 +325,10 @@ export default function ReportsDashboard() {
       "Booking ID": pay.booking_id,
       "Room Number": pay.booking.room.room_number,
       "Guest Name": pay.booking.guest.name,
-      "Amount Paid ($)": String(pay.amount),
+      "Amount Paid (Rs.)": String(Number(pay.amount || 0).toFixed(2)),
       "Payment Method": pay.method,
       "Reference No": pay.reference_no || "N/A",
-      "Refund Amount ($)": String(pay.refund_amount),
+      "Refund Amount (Rs.)": String(Number(pay.refund_amount || 0).toFixed(2)),
       "Processed By": `${pay.cashier.first_name} ${pay.cashier.last_name}`,
       "Paid At": new Date(pay.paid_at).toLocaleString()
     }));
@@ -393,8 +393,8 @@ export default function ReportsDashboard() {
     ? Math.round(chartData.reduce((acc, curr) => acc + curr["Occupancy Rate (%)"], 0) / chartData.length)
     : 0;
 
-  const totalRoomRevenue = data?.bills.reduce((acc, b) => acc + b.room_charges, 0) || 0;
-  const totalFoodRevenue = data?.bills.reduce((acc, b) => acc + b.food_charges, 0) || 0;
+  const totalRoomRevenue = data?.bills ? data.bills.reduce((acc, b) => acc + (Number(b.room_charges) || 0), 0) : 0;
+  const totalFoodRevenue = data?.bills ? data.bills.reduce((acc, b) => acc + (Number(b.food_charges) || 0), 0) : 0;
 
   const filteredAttendance = getFilteredAttendance();
 
@@ -514,7 +514,7 @@ export default function ReportsDashboard() {
                 <span className="text-xs font-bold uppercase tracking-wider">Room Revenue</span>
                 <DollarSign className="h-4 w-4 text-emerald-500" />
               </div>
-              <p className="text-2xl font-bold tracking-tight text-slate-850 dark:text-slate-50">${totalRoomRevenue.toFixed(2)}</p>
+              <p className="text-2xl font-bold tracking-tight text-slate-850 dark:text-slate-50">Rs. {totalRoomRevenue.toFixed(2)}</p>
               <span className="text-[10px] text-slate-400 font-semibold">Consolidated billing invoices</span>
             </div>
 
@@ -523,7 +523,7 @@ export default function ReportsDashboard() {
                 <span className="text-xs font-bold uppercase tracking-wider">Food Sales</span>
                 <Utensils className="h-4 w-4 text-amber-500" />
               </div>
-              <p className="text-2xl font-bold tracking-tight text-slate-850 dark:text-slate-50">${totalFoodRevenue.toFixed(2)}</p>
+              <p className="text-2xl font-bold tracking-tight text-slate-850 dark:text-slate-50">Rs. {totalFoodRevenue.toFixed(2)}</p>
               <span className="text-[10px] text-slate-400 font-semibold">Room service orders served</span>
             </div>
 
@@ -532,7 +532,7 @@ export default function ReportsDashboard() {
                 <span className="text-xs font-bold uppercase tracking-wider">Total Revenue</span>
                 <TrendingUp className="h-4 w-4 text-indigo-500" />
               </div>
-              <p className="text-2xl font-bold tracking-tight text-slate-850 dark:text-slate-50">${(totalRoomRevenue + totalFoodRevenue).toFixed(2)}</p>
+              <p className="text-2xl font-bold tracking-tight text-slate-850 dark:text-slate-50">Rs. {(totalRoomRevenue + totalFoodRevenue).toFixed(2)}</p>
               <span className="text-[10px] text-slate-400 font-semibold">Room bills + dining logs</span>
             </div>
           </div>
@@ -610,8 +610,8 @@ export default function ReportsDashboard() {
                         <YAxis stroke="#94a3b8" />
                         <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "none", borderRadius: "12px", color: "#f8fafc" }} />
                         <Legend wrapperStyle={{ paddingTop: 10 }} />
-                        <Bar dataKey="Room Revenue ($)" fill="#6366f1" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="Food Sales ($)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="Room Revenue (Rs.)" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="Food Sales (Rs.)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

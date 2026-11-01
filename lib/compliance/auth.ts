@@ -1,3 +1,4 @@
+import { hasRole } from "@/lib/roles";
 import { getServerSession } from "next-auth/next";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -17,9 +18,9 @@ export interface OwnerSessionAuthResult {
 }
 
 /**
- * Defense-in-depth authorization check for Owner-only routes.
+ * Defense-in-depth authorization check for Owner and System Administrator routes.
  * 1. Checks NextAuth session
- * 2. Re-queries Prisma to verify the user is still active and has the "Owner" role.
+ * 2. Re-queries Prisma to verify the user is still active and has the Owner or SystemAdmin role.
  * 3. Records unauthorized attempts to the access audit table.
  */
 export async function requireOwnerAuth(
@@ -99,7 +100,7 @@ export async function requireOwnerAuth(
     };
   }
 
-  if (!staff || !staff.is_active || staff.role !== "Owner") {
+  if (!staff || !staff.is_active || !hasRole(staff.role, ["Owner"])) {
     // Record unauthorized staff attempt
     try {
       await prisma.complianceAccessAudit.create({
@@ -109,7 +110,7 @@ export async function requireOwnerAuth(
           action: actionName,
           query_params: req ? { url: req.url, method: req.method } : undefined,
           status: "DENIED",
-          reason: `Insufficient role (${staff?.role || session.user.role || "None"}). Owner role required.`,
+          reason: `Insufficient role (${staff?.role || session.user.role || "None"}). Owner or System Administrator role required.`,
           source_ip: ip,
           user_agent: userAgent,
         },
@@ -122,7 +123,7 @@ export async function requireOwnerAuth(
       isOwner: false,
       user: null,
       errorResponse: NextResponse.json(
-        { error: "Forbidden: Owner role required for compliance resources" },
+        { error: "Forbidden: Owner or System Administrator role required for compliance resources" },
         { status: 403 }
       ),
     };

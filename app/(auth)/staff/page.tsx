@@ -1,5 +1,7 @@
 "use client";
 
+import { canManageStaff, hasRole, roleLabel, STAFF_ROLES } from "@/lib/roles";
+
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
@@ -113,22 +115,9 @@ export default function StaffManagement() {
 
   // Determine allowed roles for creation
   const currentUserRole = session?.user?.role || "";
-  const allowedRoles =
-    currentUserRole === "Owner"
-      ? [
-          { value: "Owner", label: "Owner" },
-          { value: "Manager", label: "Manager (Admin)" },
-          { value: "Receptionist", label: "Receptionist" },
-          { value: "Cooker", label: "Cooker" },
-          { value: "Cleaner", label: "Cleaner" },
-        ]
-      : currentUserRole === "Manager"
-      ? [
-          { value: "Receptionist", label: "Receptionist" },
-          { value: "Cooker", label: "Cooker" },
-          { value: "Cleaner", label: "Cleaner" },
-        ]
-      : [];
+  const allowedRoles = STAFF_ROLES
+    .filter((role) => canManageStaff(currentUserRole, role))
+    .map((role) => ({ value: role, label: roleLabel(role) }));
 
   // Automatically pre-select first allowed role
   useEffect(() => {
@@ -275,6 +264,7 @@ export default function StaffManagement() {
             className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm"
           >
             <option value="all">All Roles</option>
+            <option value="SystemAdmin">System Administrator</option>
             <option value="Owner">Owner</option>
             <option value="Manager">Manager</option>
             <option value="Receptionist">Receptionist</option>
@@ -326,11 +316,11 @@ export default function StaffManagement() {
                     <td className="px-6 py-4">
                       <div>
                         <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${
-                          staff.role === "Owner" || staff.role === "Manager"
+                          hasRole(staff.role, ["Owner", "Manager"])
                             ? "bg-purple-50 text-purple-700 dark:bg-purple-950/20 dark:text-purple-400 border border-purple-200 dark:border-purple-900"
                             : "bg-blue-50 text-blue-700 dark:bg-blue-950/20 dark:text-blue-400 border border-blue-200 dark:border-blue-900"
                         }`}>
-                          {staff.role}
+                          {roleLabel(staff.role)}
                         </span>
                         <p className="text-xs text-slate-500 mt-1">{staff.department}</p>
                       </div>
@@ -348,7 +338,7 @@ export default function StaffManagement() {
                       </div>
                     </td>
                     <td className="px-6 py-4 font-medium text-slate-700 dark:text-slate-300">
-                      ${staff.salary.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      Rs. {staff.salary.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-6 py-4 text-xs text-slate-500 dark:text-slate-400">
                       {new Date(staff.hire_date).toLocaleDateString()}
@@ -382,7 +372,7 @@ export default function StaffManagement() {
                         </button>
                         {staff.staff_id === session?.user?.staff_id ? (
                           <span className="text-xs text-slate-400 italic">Current User</span>
-                        ) : currentUserRole === "Manager" && (staff.role === "Owner" || staff.role === "Manager") ? (
+                        ) : !canManageStaff(currentUserRole, staff.role) ? (
                           <span className="text-xs text-slate-400 italic">Locked</span>
                         ) : (
                           <button
@@ -536,9 +526,9 @@ export default function StaffManagement() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-500">Salary (Monthly USD)</label>
+                <label className="text-xs font-semibold text-slate-500">Salary (Monthly Rs.)</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-xs text-slate-400 font-semibold">$</span>
+                  <span className="absolute left-3 top-2.5 text-xs text-slate-400 font-semibold">Rs.</span>
                   <input
                     type="number"
                     step="0.01"
@@ -546,7 +536,7 @@ export default function StaffManagement() {
                     value={salary}
                     onChange={(e) => setSalary(e.target.value)}
                     placeholder="3500.00"
-                    className="w-full pl-7 pr-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
+                    className="w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
                   />
                 </div>
               </div>

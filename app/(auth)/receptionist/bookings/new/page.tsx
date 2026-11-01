@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Calendar, User, ShieldAlert, Sparkles, DollarSign, ArrowLeft, Plus, Check } from "lucide-react";
+import { toast } from "sonner";
 
 interface Guest {
   guest_id: string;
@@ -37,11 +38,11 @@ function NewBookingContent() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [guestSearch, setGuestSearch] = useState("");
   const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null);
-  
+
   // Date states
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
-  
+
   // Advance deposit state
   const [advanceDeposit, setAdvanceDeposit] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
@@ -56,7 +57,12 @@ function NewBookingContent() {
   const [showQuickGuest, setShowQuickGuest] = useState(false);
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
-  
+
+  // Guest Directory Toggle
+  const [showGuestDirectory, setShowGuestDirectory] = useState(false);
+  const [directoryGuests, setDirectoryGuests] = useState<Guest[]>([]);
+  const [loadingDirectory, setLoadingDirectory] = useState(false);
+
   // Feedback states
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -111,6 +117,22 @@ function NewBookingContent() {
     }
   };
 
+  const fetchGuestDirectory = async () => {
+    if (directoryGuests.length > 0) return; // Already loaded
+    setLoadingDirectory(true);
+    try {
+      const res = await fetch("/api/guests?limit=50");
+      if (res.ok) {
+        const data = await res.json();
+        setDirectoryGuests(data.guests || []);
+      }
+    } catch (err) {
+      console.error("Error loading guest directory", err);
+    } finally {
+      setLoadingDirectory(false);
+    }
+  };
+
   const calculatePricePreview = async () => {
     setLoadingPrice(true);
     setError("");
@@ -133,11 +155,15 @@ function NewBookingContent() {
         setPricePreview(data);
       } else {
         const errData = await res.json();
-        setError(errData.error || "Stay bounds are invalid.");
+        const msg = errData.error || "Stay bounds are invalid.";
+        setError(msg);
+        toast.error(msg);
         setPricePreview(null);
       }
     } catch (err) {
-      setError("Failed to resolve dynamic rate pricing preview.");
+      const msg = "Failed to resolve dynamic rate pricing preview.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoadingPrice(false);
     }
@@ -148,7 +174,7 @@ function NewBookingContent() {
     setError("");
 
     if (!guestName.trim() || !guestPhone.trim()) {
-      setError("Please fill out name and phone.");
+      toast.error("Please fill out name and phone.");
       return;
     }
 
@@ -170,18 +196,21 @@ function NewBookingContent() {
         setGuestName("");
         setGuestPhone("");
         setShowQuickGuest(false);
+        toast.success(`Guest "${newGuest.name}" registered successfully!`);
       } else {
         const data = await res.json();
-        setError(data.error || "Failed to register guest.");
+        const msg = data.error || "Failed to register guest.";
+        setError(msg);
+        toast.error(msg);
       }
     } catch (err) {
-      setError("Network error registering guest.");
+      toast.error("Network error registering guest.");
     }
   };
 
   const handleCheckIn = async () => {
     if (!selectedGuest || !selectedRoomId || !checkIn || !checkOut) {
-      setError("Please fill out all check-in fields.");
+      toast.error("Please fill out all check-in fields.");
       return;
     }
 
@@ -205,15 +234,18 @@ function NewBookingContent() {
 
       if (res.ok) {
         setSuccess("Check-in registered successfully!");
+        toast.success("Check-in registered successfully!");
         setTimeout(() => {
           router.push("/receptionist");
         }, 1500);
       } else {
         const data = await res.json();
-        setError(data.error || "Check-in registration failed.");
+        const msg = data.error || "Check-in registration failed.";
+        setError(msg);
+        toast.error(msg);
       }
     } catch (err) {
-      setError("Network error registering check-in.");
+      toast.error("Network error registering check-in.");
     } finally {
       setSubmitting(false);
     }
@@ -264,11 +296,10 @@ function NewBookingContent() {
                   <p className="text-xs text-slate-500 font-mono mt-0.5">{selectedGuest.phone}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                    selectedGuest.id_verified 
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20" 
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${selectedGuest.id_verified
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20"
                       : "bg-amber-50 text-amber-700 dark:bg-amber-950/20"
-                  }`}>
+                    }`}>
                     {selectedGuest.id_verified ? "ID Verified" : "Verification Pending"}
                   </span>
                   <button
@@ -344,13 +375,67 @@ function NewBookingContent() {
                   </div>
                 )}
 
-                <button
-                  onClick={() => setShowQuickGuest(true)}
-                  className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Or register a new guest profile
-                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setShowQuickGuest(true)}
+                    className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Or register a new guest profile
+                  </button>
+                  <span className="text-slate-300 dark:text-slate-700">|</span>
+                  <button
+                    onClick={() => {
+                      setShowGuestDirectory(!showGuestDirectory);
+                      if (!showGuestDirectory) fetchGuestDirectory();
+                    }}
+                    className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline"
+                  >
+                    <User className="h-3.5 w-3.5" />
+                    {showGuestDirectory ? "Hide Guest Directory" : "Browse Guest Directory"}
+                  </button>
+                </div>
+
+                {showGuestDirectory && (
+                  <div className="mt-3 border border-emerald-100 dark:border-emerald-900/30 rounded-xl overflow-hidden">
+                    <div className="bg-emerald-50/50 dark:bg-emerald-950/10 px-4 py-2 border-b border-emerald-100 dark:border-emerald-900/30">
+                      <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                        Registered Guests ({directoryGuests.length})
+                      </span>
+                    </div>
+                    {loadingDirectory ? (
+                      <div className="px-4 py-6 text-center text-xs text-slate-400">Loading guest directory...</div>
+                    ) : directoryGuests.length === 0 ? (
+                      <div className="px-4 py-6 text-center text-xs text-slate-400">No registered guests found.</div>
+                    ) : (
+                      <div className="divide-y divide-slate-100 dark:divide-slate-900 max-h-48 overflow-y-auto">
+                        {directoryGuests.map((g) => (
+                          <div
+                            key={g.guest_id}
+                            onClick={() => {
+                              setSelectedGuest(g);
+                              setShowGuestDirectory(false);
+                            }}
+                            className="flex justify-between items-center px-4 py-2.5 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/10 cursor-pointer text-sm transition-colors"
+                          >
+                            <div className="flex items-center gap-2">
+                              <div className="h-7 w-7 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 text-xs font-bold">
+                                {g.name.charAt(0).toUpperCase()}
+                              </div>
+                              <span className="font-semibold text-slate-700 dark:text-slate-200">{g.name}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs text-slate-400">{g.phone}</span>
+                              {g.id_verified && (
+                                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 font-semibold">✓ Verified</span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -394,11 +479,10 @@ function NewBookingContent() {
                     <div
                       key={room.room_id}
                       onClick={() => setSelectedRoomId(room.room_id)}
-                      className={`border rounded-lg p-3 cursor-pointer text-left transition-colors ${
-                        isSelected
+                      className={`border rounded-lg p-3 cursor-pointer text-left transition-colors ${isSelected
                           ? "border-blue-600 bg-blue-50/20 dark:bg-blue-950/20"
                           : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900"
-                      }`}
+                        }`}
                     >
                       <span className="block font-bold text-sm">Room {room.room_number}</span>
                       <span className="block text-[10px] text-slate-400">{room.room_type} • F{room.floor}</span>
@@ -415,7 +499,7 @@ function NewBookingContent() {
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-semibold text-slate-400 mb-1">Advance Amount ($)</label>
+                  <label className="block text-[10px] font-semibold text-slate-400 mb-1">Advance Amount (Rs.)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -479,7 +563,7 @@ function NewBookingContent() {
                       {new Date(item.date).toLocaleDateString([], { month: "short", day: "numeric" })}
                     </span>
                     <span className="text-slate-400 text-[10px] truncate max-w-[120px]">{item.rate_name}</span>
-                    <span className="font-semibold">${Number(item.price || 0).toFixed(2)}</span>
+                    <span className="font-semibold">Rs. {Number(item.price || 0).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
@@ -487,11 +571,11 @@ function NewBookingContent() {
               <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex flex-col gap-1">
                 <div className="flex justify-between items-center text-xs text-slate-400">
                   <span>Average Nightly:</span>
-                  <span>${Number(pricePreview.average_nightly || 0).toFixed(2)}</span>
+                  <span>Rs. {Number(pricePreview.average_nightly || 0).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center text-lg font-bold text-slate-800 dark:text-slate-100 mt-1">
                   <span>Grand Total:</span>
-                  <span className="text-emerald-600 dark:text-emerald-400">${Number(pricePreview.total || 0).toFixed(2)}</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">Rs. {Number(pricePreview.total || 0).toFixed(2)}</span>
                 </div>
               </div>
             </div>

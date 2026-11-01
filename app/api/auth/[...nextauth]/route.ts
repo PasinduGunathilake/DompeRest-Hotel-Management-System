@@ -1,3 +1,4 @@
+import { tracksAttendance } from "@/lib/roles";
 import NextAuth, { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
@@ -79,8 +80,8 @@ export const authOptions: NextAuthOptions = {
         });
 
 
-        // Auto-attendance logic (skip for Owner)
-        if (staff.role !== "Owner") {
+        // Administrative accounts are exempt from attendance.
+        if (tracksAttendance(staff.role)) {
           try {
             const today = new Date();
             today.setHours(0, 0, 0, 0);

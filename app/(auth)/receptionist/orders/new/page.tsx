@@ -15,6 +15,7 @@ import {
   Sparkles
 } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 
 interface MenuItem {
   item_id: string;
@@ -42,6 +43,7 @@ function NewOrderForm() {
 
   // Basket state: record mapping item_id to quantity
   const [basket, setBasket] = useState<Record<string, number>>({});
+  const [dietaryNotes, setDietaryNotes] = useState("");
 
   useEffect(() => {
     fetchMenu();
@@ -81,7 +83,7 @@ function NewOrderForm() {
 
   const handlePlaceOrder = async () => {
     if (!bookingId) {
-      setError("Missing active booking reference.");
+      toast.error("Missing active booking reference.");
       return;
     }
 
@@ -95,7 +97,7 @@ function NewOrderForm() {
     });
 
     if (orderItems.length === 0) {
-      setError("Please add at least one item to your basket.");
+      toast.error("Please add at least one item to your basket.");
       return;
     }
 
@@ -109,18 +111,23 @@ function NewOrderForm() {
         body: JSON.stringify({
           booking_id: bookingId,
           items: orderItems,
+          dietary_notes: dietaryNotes.trim() || undefined,
         }),
       });
 
       if (res.ok) {
         setSuccess(true);
         setBasket({});
+        setDietaryNotes("");
+        toast.success("Food order successfully dispatched to the kitchen!");
       } else {
         const data = await res.json();
-        setError(data.error || "Failed to place food order.");
+        const msg = data.error || "Failed to place food order.";
+        setError(msg);
+        toast.error(msg);
       }
     } catch (err) {
-      setError("Network error placing order.");
+      toast.error("Network error placing order.");
     } finally {
       setSubmitting(false);
     }
@@ -245,7 +252,7 @@ function NewOrderForm() {
                         {item.category}
                       </span>
                       <p className="font-mono font-bold text-sm text-slate-600 dark:text-slate-400 mt-2">
-                        ${Number(item.price || 0).toFixed(2)}
+                        Rs. {Number(item.price || 0).toFixed(2)}
                       </p>
                     </div>
 
@@ -301,13 +308,13 @@ function NewOrderForm() {
                       <div>
                         <span className="font-semibold text-slate-700 dark:text-slate-350">{item.name}</span>
                         <p className="text-[10px] text-slate-400">
-                          ${Number(item.price || 0).toFixed(2)} each
+                          Rs. {Number(item.price || 0).toFixed(2)} each
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-slate-400 font-mono">x{qty}</span>
                         <span className="font-bold text-slate-850 dark:text-slate-200 font-mono">
-                          ${(Number(item.price || 0) * qty).toFixed(2)}
+                          Rs. {(Number(item.price || 0) * qty).toFixed(2)}
                         </span>
                       </div>
                     </div>
@@ -315,9 +322,22 @@ function NewOrderForm() {
                 })}
               </div>
 
+              <div className="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  Dietary Requirements / Special Instructions
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. Nut allergy, gluten-free, extra spicy..."
+                  value={dietaryNotes}
+                  onChange={(e) => setDietaryNotes(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none resize-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
               <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex justify-between items-center text-base font-bold text-slate-850 dark:text-slate-100">
                 <span>Total:</span>
-                <span className="text-blue-600 dark:text-blue-400">${basketTotal.toFixed(2)}</span>
+                <span className="text-blue-600 dark:text-blue-400">Rs. {basketTotal.toFixed(2)}</span>
               </div>
 
               <button

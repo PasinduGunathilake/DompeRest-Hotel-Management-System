@@ -32,9 +32,17 @@ export default function NotificationBell() {
 
   useEffect(() => {
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 30000); // 30 seconds polling
+    const interval = setInterval(fetchNotifications, 8000); // 8 seconds polling
 
-    return () => clearInterval(interval);
+    const handleRefresh = () => fetchNotifications();
+    window.addEventListener("focus", handleRefresh);
+    window.addEventListener("notification-refresh", handleRefresh);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", handleRefresh);
+      window.removeEventListener("notification-refresh", handleRefresh);
+    };
   }, []);
 
   // Close dropdown on click outside
@@ -64,6 +72,10 @@ export default function NotificationBell() {
 
   const getIcon = (type: string) => {
     switch (type) {
+      case "URGENT_STAFF_MESSAGE":
+        return <AlertTriangle className="h-4 w-4 text-rose-500 animate-pulse" />;
+      case "STAFF_MESSAGE":
+        return <Bell className="h-4 w-4 text-indigo-500" />;
       case "ATTENDANCE_CLOCK_IN":
       case "ROOM_READY":
         return <Info className="h-4 w-4 text-emerald-500" />;

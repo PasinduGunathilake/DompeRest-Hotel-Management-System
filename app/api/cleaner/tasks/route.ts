@@ -1,3 +1,4 @@
+import { hasRole } from "@/lib/roles";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -20,7 +21,7 @@ export async function GET() {
     // For Owner/Manager: show ALL non-done tasks
     // For Cleaner: show their assigned tasks + unassigned pending tasks
     const whereClause =
-      role === "Owner" || role === "Manager"
+      hasRole(role, ["Owner", "Manager"])
         ? { status: { in: ["pending", "assigned", "in_progress"] } }
         : {
             OR: [
@@ -95,7 +96,7 @@ export async function PUT(request: Request) {
     if (
       !isPickup &&
       task.assigned_to !== session.user.staff_id &&
-      session.user.role !== "Owner" &&
+      !hasRole(session.user.role, ["Owner"]) &&
       session.user.role !== "Manager"
     ) {
       return NextResponse.json(
