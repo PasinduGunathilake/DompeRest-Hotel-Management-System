@@ -1,0 +1,282 @@
+@startuml
+title Grand Plaza Hotel Management System (HMS) - Comprehensive Use Case Diagram
+left to right direction
+
+' ==============================================================================
+' STYLING & APPEARANCE CONFIGURATION
+' ==============================================================================
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam monochrome false
+skinparam handwritten false
+
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 12
+
+skinparam actor {
+    BackgroundColor #EEF2FF
+    BorderColor #4F46E5
+    FontColor #1E1B4B
+    FontSize 13
+    FontStyle bold
+}
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #2563EB
+    FontColor #0F172A
+    FontSize 12
+    ArrowColor #475569
+    ArrowThickness 1.2
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #94A3B8
+    FontColor #0F172A
+    FontStyle bold
+    FontSize 14
+}
+
+' ==============================================================================
+' ACTORS DEFINITIONS & ROLE HIERARCHY
+' ==============================================================================
+actor "Staff Member\n(Authenticated)" as Staff << Abstract >> #F1F5F9
+actor "System Administrator" as SystemAdmin #FEF2F2
+actor "Hotel Owner" as Owner #FEF3C7
+actor "Operations Manager" as Manager #F0FDF4
+actor "Front Desk Receptionist" as Receptionist #EFF6FF
+actor "Kitchen Cook" as Cooker #FFF7ED
+actor "Housekeeper / Cleaner" as Cleaner #F5F3FF
+actor "Hotel Guest" as Guest << External >> #F8FAFC
+
+' Role Inheritance & Specialization
+Staff <|-- SystemAdmin
+Staff <|-- Owner
+Staff <|-- Manager
+Staff <|-- Receptionist
+Staff <|-- Cooker
+Staff <|-- Cleaner
+
+' External Interaction
+Guest -- Receptionist : "requests stays, dining & bills"
+
+' ==============================================================================
+' SYSTEM BOUNDARY
+' ==============================================================================
+rectangle "Grand Plaza Hotel Management System (HMS)" {
+
+    ' --------------------------------------------------------------------------
+    ' PACKAGE 1: AUTHENTICATION, ATTENDANCE & INTERNAL MESSAGING
+    ' --------------------------------------------------------------------------
+    package "1. Authentication, Attendance & Messaging" {
+        usecase "Login via Credentials" as UC_Login
+        usecase "Record Automated Shift Clock-In" as UC_AutoClockIn
+        usecase "Reset Password via Secure Token" as UC_ResetPassword
+        usecase "Manual Shift Clock-Out" as UC_ClockOut
+        usecase "Exchange Internal Staff Messages" as UC_Messages
+        usecase "View Internal Notices & Bulletins" as UC_ViewNotices
+        usecase "Receive System Notifications" as UC_Notifications
+
+        Staff --> UC_Login
+        Staff --> UC_ClockOut
+        Staff --> UC_Messages
+        Staff --> UC_ViewNotices
+        Staff --> UC_Notifications
+
+        UC_Login ..> UC_AutoClockIn : <<include>>
+        UC_ResetPassword ..> UC_Login : <<extend>>
+    }
+
+    ' --------------------------------------------------------------------------
+    ' PACKAGE 2: FRONT DESK & GUEST STAY OPERATIONS
+    ' --------------------------------------------------------------------------
+    package "2. Front Desk & Guest Reservations" {
+        usecase "Monitor Room Matrix & Status Grid" as UC_RoomGrid
+        usecase "Create Reservation" as UC_CreateBooking
+        usecase "Resolve Dynamic Room Rates" as UC_ResolveRates
+        usecase "Lookup Guest Registry" as UC_LookupGuest
+        usecase "Register New Guest Profile" as UC_RegisterGuest
+        usecase "Upload Identification Document" as UC_UploadID
+        usecase "Process Advance Deposit" as UC_AdvanceDeposit
+        usecase "Check-In Guest" as UC_CheckIn
+        usecase "Verify Guest Identity" as UC_VerifyID
+        usecase "Manage Active Stay & Room Transfer" as UC_TransferRoom
+        usecase "Flag Urgent Cleaning Request" as UC_FlagUrgent
+
+        Receptionist --> UC_RoomGrid
+        Receptionist --> UC_CreateBooking
+        Receptionist --> UC_CheckIn
+        Receptionist --> UC_TransferRoom
+        Receptionist --> UC_FlagUrgent
+
+        Manager --> UC_RoomGrid
+
+        UC_CreateBooking ..> UC_ResolveRates : <<include>>
+        UC_CreateBooking ..> UC_LookupGuest : <<include>>
+        UC_RegisterGuest ..> UC_CreateBooking : <<extend>>
+        UC_UploadID ..> UC_RegisterGuest : <<extend>>
+        UC_AdvanceDeposit ..> UC_CreateBooking : <<extend>>
+
+        UC_CheckIn ..> UC_VerifyID : <<include>>
+        UC_FlagUrgent ..> UC_RoomGrid : <<extend>>
+    }
+
+    ' --------------------------------------------------------------------------
+    ' PACKAGE 3: BILLING, INVOICING & PAYMENTS
+    ' --------------------------------------------------------------------------
+    package "3. Folio Billing & Payment Settlement" {
+        usecase "Process Checkout & Folio Settlement" as UC_Checkout
+        usecase "Calculate Itemized Stay & Dining Charges" as UC_CalcCharges
+        usecase "Generate Formal PDF Receipt" as UC_GeneratePDF
+        usecase "Flag Room Status as Dirty" as UC_SetDirty
+        usecase "Auto-Assign Housekeeping Task" as UC_AutoAssignCleaner
+        usecase "Process Excess Deposit Refund" as UC_ProcessRefund
+        usecase "Apply Promotional / Discretionary Discount" as UC_ApplyDiscount
+        usecase "Record Miscellaneous Surcharges" as UC_AddOtherCharges
+
+        Receptionist --> UC_Checkout
+
+        UC_Checkout ..> UC_CalcCharges : <<include>>
+        UC_Checkout ..> UC_GeneratePDF : <<include>>
+        UC_Checkout ..> UC_SetDirty : <<include>>
+        UC_Checkout ..> UC_AutoAssignCleaner : <<include>>
+
+        UC_ProcessRefund ..> UC_Checkout : <<extend>>
+        UC_ApplyDiscount ..> UC_Checkout : <<extend>>
+        UC_AddOtherCharges ..> UC_Checkout : <<extend>>
+    }
+
+    ' --------------------------------------------------------------------------
+    ' PACKAGE 4: KITCHEN OPERATIONS & DINING
+    ' --------------------------------------------------------------------------
+    package "4. Kitchen & Restaurant Operations" {
+        usecase "Place Room Service Food Order" as UC_PlaceOrder
+        usecase "Validate Menu Item Availability" as UC_ValidateMenu
+        usecase "Add Dietary & Allergy Instructions" as UC_DietaryNotes
+        usecase "Track Orders on Kitchen Kanban" as UC_KitchenKanban
+        usecase "Update Food Preparation Status" as UC_UpdateFoodStatus
+        usecase "Toggle Menu Item Sold-Out / Available" as UC_ToggleMenu
+        usecase "Deduct Recipe Ingredients from Inventory" as UC_DeductInventory
+
+        Receptionist --> UC_PlaceOrder
+        Cooker --> UC_KitchenKanban
+        Cooker --> UC_UpdateFoodStatus
+        Cooker --> UC_ToggleMenu
+
+        UC_PlaceOrder ..> UC_ValidateMenu : <<include>>
+        UC_DietaryNotes ..> UC_PlaceOrder : <<extend>>
+        UC_UpdateFoodStatus ..> UC_DeductInventory : <<include>>
+    }
+
+    ' --------------------------------------------------------------------------
+    ' PACKAGE 5: HOUSEKEEPING & FACILITY MANAGEMENT
+    ' --------------------------------------------------------------------------
+    package "5. Housekeeping & Facility Management" {
+        usecase "View Assigned Cleaning Task Queue" as UC_CleanerTasks
+        usecase "Start Room Cleaning (In Progress)" as UC_StartCleaning
+        usecase "Finish Room Cleaning (Mark Cleaned)" as UC_FinishCleaning
+        usecase "Notify Receptionist Room is Ready" as UC_NotifyReady
+        usecase "Manually Reassign Cleaning Task" as UC_ReassignTask
+
+        Cleaner --> UC_CleanerTasks
+        Cleaner --> UC_StartCleaning
+        Cleaner --> UC_FinishCleaning
+        Manager --> UC_ReassignTask
+
+        UC_FinishCleaning ..> UC_NotifyReady : <<include>>
+    }
+
+    ' --------------------------------------------------------------------------
+    ' PACKAGE 6: INVENTORY & PROCUREMENT
+    ' --------------------------------------------------------------------------
+    package "6. Inventory & Supply Chain" {
+        usecase "Monitor Stock Quantities & Thresholds" as UC_ViewStock
+        usecase "Restock Inventory Item" as UC_Restock
+        usecase "Manage Suppliers & Vendor Contacts" as UC_ManageSuppliers
+        usecase "Trigger Automated Low-Stock Alert" as UC_LowStockAlert
+
+        Manager --> UC_ViewStock
+        Manager --> UC_Restock
+        Manager --> UC_ManageSuppliers
+        Receptionist --> UC_ViewStock
+
+        UC_Restock ..> UC_LowStockAlert : <<include>>
+    }
+
+    ' --------------------------------------------------------------------------
+    ' PACKAGE 7: MANAGEMENT, RATES & REPORTING
+    ' --------------------------------------------------------------------------
+    package "7. Hotel Administration, Rates & Analytics" {
+        usecase "Manage Physical Rooms & Amenities" as UC_ManageRooms
+        usecase "Configure Base & Seasonal Room Rates" as UC_ManageRates
+        usecase "Publish Internal Bulletin Notice" as UC_PublishNotice
+        usecase "Manage Staff Accounts & Role Assignments" as UC_ManageStaff
+        usecase "View Operational Dashboard & Analytics" as UC_ViewReports
+        usecase "Export Attendance Logs to Excel" as UC_ExportAttendance
+        usecase "Log General Operational Audit Trail" as UC_AuditLog
+
+        Manager --> UC_ManageRooms
+        Manager --> UC_ManageRates
+        Manager --> UC_PublishNotice
+        Manager --> UC_ManageStaff
+        Manager --> UC_ViewReports
+        Manager --> UC_ExportAttendance
+
+        Owner --> UC_ManageRates
+        Owner --> UC_ManageStaff
+        Owner --> UC_ViewReports
+        Owner --> UC_PublishNotice
+
+        UC_ManageRooms ..> UC_AuditLog : <<include>>
+        UC_ManageRates ..> UC_AuditLog : <<include>>
+        UC_ManageStaff ..> UC_AuditLog : <<include>>
+    }
+
+    ' --------------------------------------------------------------------------
+    ' PACKAGE 8: 90-DAY REGULATORY COMPLIANCE & LEGAL HOLDS (OWNER ONLY)
+    ' --------------------------------------------------------------------------
+    package "8. 90-Day Regulatory Compliance & Security" {
+        usecase "Access 90-Day Compliance Portal" as UC_CompliancePortal
+        usecase "Search & Filter Forensic Audit Events" as UC_SearchCompliance
+        usecase "Export Compliance Logs (CSV / JSONL)" as UC_ExportCompliance
+        usecase "Log Mandatory Access Audit Entry" as UC_LogComplianceAccess
+        usecase "Establish Legal Preservation Hold" as UC_CreateHold
+        usecase "Release Legal Preservation Hold" as UC_ReleaseHold
+        usecase "Verify Daily Cryptographic SHA-256 Hashes" as UC_VerifyArchive
+        usecase "Evaluate Automated Retention Deletions" as UC_EvalRetention
+
+        Owner --> UC_CompliancePortal
+        Owner --> UC_SearchCompliance
+        Owner --> UC_ExportCompliance
+        Owner --> UC_CreateHold
+        Owner --> UC_ReleaseHold
+        Owner --> UC_VerifyArchive
+        Owner --> UC_EvalRetention
+
+        UC_ExportCompliance ..> UC_LogComplianceAccess : <<include>>
+        UC_SearchCompliance ..> UC_LogComplianceAccess : <<include>>
+        UC_CreateHold ..> UC_LogComplianceAccess : <<include>>
+        UC_ReleaseHold ..> UC_LogComplianceAccess : <<include>>
+    }
+
+    ' --------------------------------------------------------------------------
+    ' PACKAGE 9: SYSTEM ADMINISTRATION & GOVERNANCE
+    ' --------------------------------------------------------------------------
+    package "9. System Administration & Infrastructure" {
+        usecase "Manage System Administrator Accounts" as UC_ManageAdmins
+        usecase "Execute System Emergency Unlock" as UC_EmergencyUnlock
+        usecase "Oversee Multi-Department Access Posture" as UC_OverseeAccess
+
+        SystemAdmin --> UC_ManageAdmins
+        SystemAdmin --> UC_EmergencyUnlock
+        SystemAdmin --> UC_OverseeAccess
+        SystemAdmin --> UC_CompliancePortal
+        SystemAdmin --> UC_ManageStaff
+        SystemAdmin --> UC_ViewReports
+    }
+
+}
+
+@enduml

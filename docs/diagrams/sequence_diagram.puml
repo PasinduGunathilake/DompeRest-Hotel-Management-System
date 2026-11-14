@@ -1,0 +1,252 @@
+@startuml
+title Grand Plaza Hotel Management System (HMS) - End-to-End Checkout & Folio Settlement Sequence
+autonumber "<b>[00]</b>"
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam BoxPadding 10
+skinparam ParticipantPadding 10
+
+' ==============================================================================
+' COLOR PALETTE & STYLES
+' ==============================================================================
+skinparam sequence {
+    ArrowColor #2563EB
+    ArrowThickness 1.2
+    ActorBorderColor #1E3A8A
+    LifeLineBorderColor #94A3B8
+    LifeLineBackgroundColor #F8FAFC
+    GroupBorderColor #64748B
+    GroupHeaderFontColor #0F172A
+    GroupBackgroundColor #F1F5F9
+}
+
+' ==============================================================================
+' PARTICIPANTS DECLARATION
+' ==============================================================================
+actor "Front Desk\nReceptionist" as User #EFF6FF
+
+box "1. Frontend Layer (Next.js Client)" #F8FAFC
+    participant "Receptionist Desk UI\n(app/(auth)/receptionist)" as UI #FFFFFF
+    participant "CheckoutFolioModal\n(Dialog Component)" as Modal #FFFFFF
+end box
+
+box "2. API Gateway & Middleware" #F1F5F9
+    participant "Next.js Middleware\n(middleware.ts)" as MW #FFFFFF
+    participant "Checkout API Route\n(POST /api/bookings/[id]/checkout)" as API #FFFFFF
+end box
+
+box "3. Business Logic & Services Layer (lib/)" #F0FDF4
+    participant "CheckoutService\n(checkout-service.ts)" as CS #FFFFFF
+    participant "InvoiceService\n(invoice-service.ts)" as IS #FFFFFF
+    participant "AuditLogger\n(audit.ts)" as AL #FFFFFF
+    participant "ComplianceLogger\n(compliance/logger.ts)" as CL #FFFFFF
+    participant "NotificationService\n(notifications.ts)" as NS #FFFFFF
+end box
+
+box "4. Data Persistence Layer (PostgreSQL & Prisma)" #FEF3C7
+    participant "PrismaClient\n(prisma.$transaction)" as Prisma #FFFFFF
+    database "PostgreSQL DB\n(Production Database)" as DB #FFFBEB
+end box
+
+actor "Assigned Housekeeper\n(Cleaner)" as Cleaner #FAF5FF
+
+' ==============================================================================
+' SEQUENCE INTERACTIONS
+' ==============================================================================
+
+== Phase 1: Folio Review & Checkout Trigger ==
+
+User -> UI: Clicks "Check Out" on Occupied Room Card
+activate UI
+UI -> Modal: Open Checkout Dialog for Booking ID
+activate Modal
+
+Modal -> API: GET /api/bookings/[id]/billing\n(Request current folio ledger)
+activate API
+API -> Prisma: Fetch booking, room rates, food orders, advance payments
+activate Prisma
+Prisma -> DB: SQL SELECT queries (Booking, FoodOrder, Payment)
+activate DB
+DB --> Prisma: Return stay nights, unpaid tabs, deposit records
+deactivate DB
+Prisma --> API: Booking folio data
+deactivate Prisma
+API --> Modal: JSON: Itemized Stay, Food Orders, Deposits Paid
+deactivate API
+
+Modal -> Modal: Display itemized room charges, kitchen tabs, & net balance
+User -> Modal: Selects payment method (e.g., Card), enters ref #, submits settlement
+Modal -> UI: Trigger checkout submission payload
+deactivate Modal
+
+== Phase 2: Request Dispatch & Route Authorization ==
+
+UI -> MW: HTTP POST /api/bookings/{id}/checkout\n{ room_charges, food_charges, discount, grand_total, payment_method, reference_no }
+activate MW
+MW -> MW: Validate NextAuth JWT Session Token\nVerify Role in ['Owner', 'Manager', 'Receptionist']
+MW -> API: Forward authenticated request with session context
+deactivate MW
+activate API
+
+API -> API: Extract session.user.staff_id & parse JSON payload
+API -> CS: processCheckoutTransaction(CheckoutPayload)
+activate CS
+
+== Phase 3: Core Transaction Execution (Atomic DB Operations) ==
+
+CS -> Prisma: prisma.booking.findUnique({ id, include: { guest, room, food_orders } })
+activate Prisma
+Prisma -> DB: SELECT * FROM Booking JOIN Guest JOIN Room WHERE booking_id = id
+activate DB
+DB --> Prisma: Return Active Booking Record
+deactivate DB
+Prisma --> CS: Booking details
+deactivate Prisma
+
+alt Booking Not Found or Not Checked_In
+    CS --> API: throw Error("Booking not found" | "Booking is not active")
+    API --> UI: HTTP 400/404 Error Response (Toast notification displayed)
+end
+
+CS -> Prisma: prisma.payment.findMany({ where: { booking_id } })
+activate Prisma
+Prisma -> DB: SELECT * FROM Payment WHERE booking_id = id
+activate DB
+DB --> Prisma: Advance payment records
+deactivate DB
+Prisma --> CS: Existing deposits
+deactivate Prisma
+
+CS -> CS: Calculate Financials:\n• advancePaid = sum(amount - refund_amount)\n• refundDue = (advancePaid > grandTotal) ? (advancePaid - grandTotal) : 0\n• balanceDue = max(0, grandTotal - advancePaid)
+
+CS -> Prisma: prisma.$transaction(async (tx) => { ... })
+activate Prisma
+note over CS, Prisma: Begin PostgreSQL ACID Database Transaction
+
+Prisma -> DB: BEGIN TRANSACTION
+
+' Step 1: Create Bill
+Prisma -> DB: INSERT INTO "Bill" (bill_id, booking_id, room_charges, food_charges,\nother_charges, discount, total_amount, status='paid', finalized_at=now())
+activate DB
+DB --> Prisma: Bill created (bill_id)
+deactivate DB
+
+' Step 2: Create Settlement Payment / Refund
+alt refundDue > 0
+    Prisma -> DB: INSERT INTO "Payment" (booking_id, amount=0, refund_amount=refundDue,\nstatus='refunded', method, refund_reason='Excess deposit refund', processed_by)
+    activate DB
+    DB --> Prisma: Refund Payment record created
+    deactivate DB
+else balanceDue >= 0
+    Prisma -> DB: INSERT INTO "Payment" (booking_id, amount=balanceDue, status='paid',\nmethod, reference_no, processed_by)
+    activate DB
+    DB --> Prisma: Settlement Payment record created
+    deactivate DB
+end
+
+' Step 3: Update Booking Status
+Prisma -> DB: UPDATE "Booking" SET status = 'Checked_Out' WHERE booking_id = id
+activate DB
+DB --> Prisma: Booking status updated
+deactivate DB
+
+' Step 4: Update Room Status
+Prisma -> DB: UPDATE "Room" SET status = 'Dirty' WHERE room_id = room_id
+activate DB
+DB --> Prisma: Room marked Dirty
+deactivate DB
+
+' Step 5: Automated Load-Balanced Cleaner Allocation
+Prisma -> DB: SELECT staff_id FROM "Staff" WHERE role = 'Cleaner' AND is_active = true
+activate DB
+DB --> Prisma: List of active cleaners [C1, C2, ...]
+deactivate DB
+
+loop For each active cleaner
+    Prisma -> DB: SELECT COUNT(*) FROM "CleaningTask" WHERE assigned_to = cleaner_id\nAND status IN ('assigned', 'in_progress')
+    activate DB
+    DB --> Prisma: Active task count
+    deactivate DB
+end
+
+CS -> CS: Sort cleaners by active workload (ascending)\nSelect least-burdened cleaner (assignedCleanerId = C1)
+
+Prisma -> DB: INSERT INTO "CleaningTask" (task_id, room_id, assigned_to=C1,\nstatus='assigned', priority=1, notes='Automated task created on checkout')
+activate DB
+DB --> Prisma: Cleaning task created
+deactivate DB
+
+Prisma -> DB: COMMIT TRANSACTION
+activate DB
+DB --> Prisma: Transaction committed successfully
+deactivate DB
+
+Prisma --> CS: Return { bill, payment, cleaningTask, assignedCleanerId }
+deactivate Prisma
+CS --> API: Return checkoutResult & settlement details
+deactivate CS
+
+== Phase 4: Async Dispatch, Invoice Generation & Audit Logging ==
+
+opt Cleaner Auto-Assigned (assignedCleanerId != null)
+    API -> NS: createNotification({\nrecipientId: assignedCleanerId,\ntype: 'CLEANING_ASSIGNED',\ntitle: 'New Cleaning Task',\nmessage: 'You have been assigned to clean Room 102'\n})
+    activate NS
+    NS -> Prisma: prisma.notification.create(...)
+    activate Prisma
+    Prisma -> DB: INSERT INTO "Notification"
+    activate DB
+    DB --> Prisma: Record persisted
+    deactivate DB
+    Prisma --> NS: Notification record
+    deactivate Prisma
+    NS --> API: Notification dispatched
+    deactivate NS
+    NS -->> Cleaner: Real-time UI notification / bell indicator update
+end
+
+API -> IS: generateInvoicePDF(InvoiceData)
+activate IS
+IS -> IS: Instantiate jsPDF instance\nAdd hotel branding header, booking & guest metadata\nFormat itemized table: Room Charges, Food Orders, Discounts\nRender net balance, payment channel, & receipt reference\nOutput base64 Data URI
+IS --> API: Return pdfBase64 (datauristring)
+deactivate IS
+
+API -> AL: logAction({\nstaffId: session.user.staff_id,\naction: 'PROCESS_CHECKOUT',\ntargetType: 'Booking',\ntargetId: id,\nnewValue: checkoutResult\n})
+activate AL
+AL -> Prisma: prisma.auditLog.create(...)
+activate Prisma
+Prisma -> DB: INSERT INTO "AuditLog"
+activate DB
+DB --> Prisma: Operational audit saved
+deactivate DB
+Prisma --> AL: AuditLog record
+deactivate Prisma
+
+AL -> CL: logComplianceEvent({\neventType: 'BOOKING_EVENT',\nseverity: 'INFO',\nactorUserId: staffId,\naction: 'PROCESS_CHECKOUT',\noutcome: 'success',\nretentionDays: 90\n})
+activate CL
+CL -> CL: Sanitize metadata & set expires_at = now() + 90 days
+CL -> Prisma: prisma.complianceLog.create(...)
+activate Prisma
+Prisma -> DB: INSERT INTO "ComplianceLog" (authoritative 90-day retention)
+activate DB
+DB --> Prisma: Compliance record created
+deactivate DB
+Prisma --> CL: ComplianceLog record
+deactivate Prisma
+CL --> AL: Completed
+deactivate CL
+AL --> API: Completed
+deactivate AL
+
+== Phase 5: Response Delivery & Client UI Transition ==
+
+API --> UI: HTTP 200 OK\n{\n  success: true,\n  bill: {...},\n  advancePaid: 150.00,\n  balanceDue: 350.00,\n  assignedCleanerId: 'STF-C1',\n  pdfBase64: 'data:application/pdf;base64,...'\n}
+deactivate API
+
+UI -> UI: Close CheckoutFolioModal\nTrigger Sonner Toast: "Checkout completed & room marked dirty"\nTrigger automatic PDF download/print in new browser tab
+UI -> UI: Optimistically update Room Matrix Grid:\nShift room card from [🔵 Occupied] to [🔴 Dirty (Cleaner: STF-C1)]
+UI --> User: Display updated floor plan & confirmation
+deactivate UI
+
+@enduml
