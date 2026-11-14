@@ -16,24 +16,49 @@ BASE_URL = os.getenv(
 )
 
 
+
 @pytest.fixture
 def driver():
-    """Create and close a Chrome browser for each test."""
+    """Create and safely close Chrome for each test."""
 
-    browser = webdriver.Chrome()
-    browser.maximize_window()
+    options = webdriver.ChromeOptions()
+    options.add_argument("--start-maximized")
 
-    yield browser
+    browser = webdriver.Chrome(options=options)
 
-    browser.quit()
+    try:
+        yield browser
+    finally:
+        try:
+            browser.quit()
+        except Exception:
+            pass
+
+@pytest.fixture
+def driver():
+    """Create and safely close Chrome for each test."""
+
+    options = webdriver.ChromeOptions()
+    options.add_argument("--start-maximized")
+
+    browser = webdriver.Chrome(options=options)
+
+    try:
+        yield browser
+    finally:
+        try:
+            browser.quit()
+        except Exception:
+            pass
+
 
 
 @pytest.fixture
 def logged_in_driver(driver):
     """Log in before running a test."""
 
-    username = os.environ["HMS_TEST_USERNAME"]
-    password = os.environ["HMS_TEST_PASSWORD"]
+    username = os.environ["HMS_ADMIN_USERNAME"]
+    password = os.environ["HMS_ADMIN_PASSWORD"]
 
     driver.get(f"{BASE_URL}/login")
 

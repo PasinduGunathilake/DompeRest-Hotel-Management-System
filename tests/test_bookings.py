@@ -1,67 +1,31 @@
 
-import os
+
 import uuid
 import pytest
 
-from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+# Shared fixtures are automatically loaded from conftest.py.
+# Do not redefine driver, login, or booking_page here.
+
+
+# TC_B01: Booking page loads successfully
+def test_booking_page_loads(booking_page):
+    driver = booking_page
+
+    assert "New Check-In Registration" in (
+        driver.find_element(By.TAG_NAME, "body").text
+    )
+
+    assert driver.find_element(
+        By.XPATH,
+        "//button[normalize-space()='Complete Check-In']"
+    ).is_displayed()
+
+
 BASE_URL = "http://localhost:3000"
-
-
-@pytest.fixture
-def driver():
-    browser = webdriver.Chrome()
-    browser.maximize_window()
-    yield browser
-    browser.quit()
-
-
-def login(driver):
-    username = os.environ["HMS_TEST_USERNAME"]
-    password = os.environ["HMS_TEST_PASSWORD"]
-
-    driver.get(f"{BASE_URL}/login")
-
-    wait = WebDriverWait(driver, 15)
-
-    wait.until(
-        EC.visibility_of_element_located(
-            (By.ID, "login-username")
-        )
-    ).send_keys(username)
-
-    driver.find_element(
-        By.ID, "login-password"
-    ).send_keys(password)
-
-    driver.find_element(
-        By.CSS_SELECTOR, "button[type='submit']"
-    ).click()
-
-    wait.until(
-        lambda d: "/dashboard" in d.current_url
-        or "/receptionist" in d.current_url
-    )
-
-
-@pytest.fixture
-def booking_page(driver):
-    login(driver)
-
-    driver.get(
-        f"{BASE_URL}/receptionist/bookings/new"
-    )
-
-    WebDriverWait(driver, 15).until(
-        EC.visibility_of_element_located(
-            (By.XPATH, "//h2[text()='New Check-In Registration']")
-        )
-    )
-
-    return driver
 
 
 # TC_B01: Booking page loads successfully
