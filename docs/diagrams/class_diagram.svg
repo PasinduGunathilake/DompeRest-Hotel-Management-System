@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1305px" preserveAspectRatio="none" style="width:10320px;height:1305px;" version="1.1" viewBox="0 0 10320 1305" width="10320px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="11" lengthAdjust="spacing" textLength="424" x="4941.5" y="11.4189">Grand Plaza Hotel Management System (HMS) - Comprehensive Backend Class Diagram</text><!--MD5=[99a49bf10cb9c8fa3d76e0f3f6572364]
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1305px" preserveAspectRatio="none" style="width:10320px;height:1305px;" version="1.1" viewBox="0 0 10320 1305" width="10320px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="11" lengthAdjust="spacing" textLength="420" x="4943.5" y="11.4189">DompeRest Hotel Management System (HMS) - Comprehensive Backend Class Diagram</text><!--MD5=[99a49bf10cb9c8fa3d76e0f3f6572364]
 cluster PkgEnums--><rect fill="#FAFAFA" height="691.5" style="stroke:#CBD5E1;stroke-width:1.5;" width="531" x="7" y="115.3359"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="95" x="225" y="130.8311">Domain Enums</text><!--MD5=[d0ae146fd87cdb18af0bb66c15f95996]
 cluster PkgModels--><rect fill="#FAFAFA" height="1278.5" style="stroke:#CBD5E1;stroke-width:1.5;" width="1769" x="8545" y="20.8359"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="282" x="9288.5" y="36.3311">Data Access &amp; Domain Entities (Prisma ORM)</text><!--MD5=[94e92e75bfa4532bb20e22ec9be01ddd]
 cluster PkgServices--><rect fill="#FAFAFA" height="404.5" style="stroke:#CBD5E1;stroke-width:1.5;" width="4027" x="4306" y="433.8359"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="227" x="6206" y="449.3311">Business Logic &amp; Core Services (lib)</text><!--MD5=[a1e1c272cc42548cde80eb8ba60689e5]
@@ -116,9 +116,9 @@ link ComplianceHoldStatus to ArchiveStatus--><!--MD5=[e331b3a4f1005010244e9fc33e
 link AuthController to GuestController--><!--MD5=[bdc019e980a6d3c896c2a17597d17289]
 link GuestController to KitchenController--><!--MD5=[89bfe29eb58d7dbf0e0feaeb12c8d32e]
 link AuthController to InventoryController--><!--MD5=[1686071c0a1dec97a69b5c832a863570]
-link InventoryController to MessagesController--><!--MD5=[c43c153c58298762c7e82c8c3c64e358]
+link InventoryController to MessagesController--><!--MD5=[0a579ea97c90dd09e228daeccb4ff2d5]
 @startuml
-title Grand Plaza Hotel Management System (HMS) - Comprehensive Backend Class Diagram
+title DompeRest Hotel Management System (HMS) - Comprehensive Backend Class Diagram
 skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam roundcorner 6
@@ -738,7 +738,7 @@ PkgControllers ..> RoleGuard : route authorization
 @enduml
 
 @startuml
-title Grand Plaza Hotel Management System (HMS) - Comprehensive Backend Class Diagram
+title DompeRest Hotel Management System (HMS) - Comprehensive Backend Class Diagram
 skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam roundcorner 6

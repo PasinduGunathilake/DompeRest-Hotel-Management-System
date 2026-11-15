@@ -1,5 +1,5 @@
 @startuml
-title Grand Plaza Hotel Management System (HMS) - Comprehensive Use Case Diagram
+title DompeRest Hotel Management System (HMS) - Comprehensive Use Case Diagram
 left to right direction
 
 ' ==============================================================================
@@ -65,7 +65,7 @@ Guest -- Receptionist : "requests stays, dining & bills"
 ' ==============================================================================
 ' SYSTEM BOUNDARY
 ' ==============================================================================
-rectangle "Grand Plaza Hotel Management System (HMS)" {
+rectangle "DompeRest Hotel Management System (HMS)" {
 
     ' --------------------------------------------------------------------------
     ' PACKAGE 1: AUTHENTICATION, ATTENDANCE & INTERNAL MESSAGING

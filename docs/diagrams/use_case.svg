@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="4259px" preserveAspectRatio="none" style="width:1967px;height:4259px;" version="1.1" viewBox="0 0 1967 4259" width="1967px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="463" x="745.5" y="12.457">Grand Plaza Hotel Management System (HMS) - Comprehensive Use Case Diagram</text><!--MD5=[77c1788508b1e6214da58b094efdc7a0]
-cluster Grand Plaza Hotel Management System (HMS)--><rect fill="#F8FAFC" height="3787" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1443" x="518" y="83.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="319" x="1080" y="99.947">Grand Plaza Hotel Management System (HMS)</text><!--MD5=[906379b3a21e2eaa07937849702c3f45]
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="4259px" preserveAspectRatio="none" style="width:1967px;height:4259px;" version="1.1" viewBox="0 0 1967 4259" width="1967px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="463" x="745.5" y="12.457">DompeRest Hotel Management System (HMS) - Comprehensive Use Case Diagram</text><!--MD5=[8231b93f14e579f129af83589285e23f]
+cluster DompeRest Hotel Management System (HMS)--><rect fill="#F8FAFC" height="3787" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1443" x="518" y="83.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="317" x="1081" y="99.947">DompeRest Hotel Management System (HMS)</text><!--MD5=[906379b3a21e2eaa07937849702c3f45]
 cluster 1. Authentication, Attendance & Messaging--><rect fill="#F8FAFC" height="418" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1027" x="566" y="127.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="301" x="929" y="143.947">1. Authentication, Attendance &amp; Messaging</text><!--MD5=[5d107ecf442074777172b8b25413a614]
 cluster 2. Front Desk & Guest Reservations--><rect fill="#F8FAFC" height="331" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1376.5" x="560.5" y="569.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="251" x="1123.25" y="585.947">2. Front Desk &amp; Guest Reservations</text><!--MD5=[9d47bf7a5fac45695b25fed3a541c01b]
 cluster 3. Folio Billing & Payment Settlement--><rect fill="#F8FAFC" height="345" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1071" x="546" y="2541.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="256" x="953.5" y="2557.947">3. Folio Billing &amp; Payment Settlement</text><!--MD5=[bf5f6dfa03f06e6f646dad64d2c0f18b]
@@ -98,9 +98,9 @@ link SystemAdmin to UC_EmergencyUnlock--><path d="M458.42,2647.7338 C463.27,2652
 link SystemAdmin to UC_OverseeAccess--><path d="M458.57,2647.6538 C463.4,2652.7738 467.68,2658.3738 471,2664.4138 C518.08,2750.0438 446.37,3028.2538 510,3102.4138 C524.48,3119.2938 544.17,3130.5138 565.24,3137.8938 " fill="none" id="SystemAdmin-to-UC_OverseeAccess" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="570.04,3139.4938,562.7728,3132.8464,565.298,3137.9083,560.2361,3140.4336,570.04,3139.4938" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[6ee9f0a3a5e071b97167383263c77c00]
 link SystemAdmin to UC_CompliancePortal--><path d="M458.68,2647.5938 C463.48,2652.7338 467.73,2658.3438 471,2664.4138 C527.03,2768.3738 442.04,3097.8338 510,3194.4138 C533.28,3227.5038 572.86,3248.0738 609.13,3260.6638 " fill="none" id="SystemAdmin-to-UC_CompliancePortal" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="613.99,3262.3138,606.765,3255.6205,609.2581,3260.6983,604.1803,3263.1915,613.99,3262.3138" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[fa8f846ecbb42f8e72c6f0d06c9a94c9]
 link SystemAdmin to UC_ManageStaff--><path d="M410.48,2569.3138 C427.45,2516.4538 456.68,2418.9538 471,2333.4138 C479.32,2283.7038 473.34,1916.0138 510,1881.4138 C525.78,1866.5238 545.64,1856.1938 566.4,1849.0738 " fill="none" id="SystemAdmin-to-UC_ManageStaff" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="571.41,1847.4238,561.6095,1846.4486,566.6623,1848.9921,564.1188,1854.0448,571.41,1847.4238" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[101e17116793a9162ee268878aa66340]
-link SystemAdmin to UC_ViewReports--><path d="M407.99,2569.2538 C422.27,2515.9238 448.62,2417.4638 471,2333.4138 C488.39,2268.0938 467.01,2238.5738 510,2186.4138 C535.15,2155.9038 573.43,2135.1838 608.37,2121.5538 " fill="none" id="SystemAdmin-to-UC_ViewReports" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="613.05,2119.7638,603.215,2119.241,608.3796,2121.5491,606.0715,2126.7136,613.05,2119.7638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[ca8a2c43441d1f63485d2ba606cfb229]
+link SystemAdmin to UC_ViewReports--><path d="M407.99,2569.2538 C422.27,2515.9238 448.62,2417.4638 471,2333.4138 C488.39,2268.0938 467.01,2238.5738 510,2186.4138 C535.15,2155.9038 573.43,2135.1838 608.37,2121.5538 " fill="none" id="SystemAdmin-to-UC_ViewReports" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="613.05,2119.7638,603.215,2119.241,608.3796,2121.5491,606.0715,2126.7136,613.05,2119.7638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[23101cda9a932ab8a657436b8bc053dd]
 @startuml
-title Grand Plaza Hotel Management System (HMS) - Comprehensive Use Case Diagram
+title DompeRest Hotel Management System (HMS) - Comprehensive Use Case Diagram
 left to right direction
 
 ' ==============================================================================
@@ -166,7 +166,7 @@ Guest - - Receptionist : "requests stays, dining & bills"
 ' ==============================================================================
 ' SYSTEM BOUNDARY
 ' ==============================================================================
-rectangle "Grand Plaza Hotel Management System (HMS)" {
+rectangle "DompeRest Hotel Management System (HMS)" {
 
     ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     ' PACKAGE 1: AUTHENTICATION, ATTENDANCE & INTERNAL MESSAGING
@@ -383,7 +383,7 @@ rectangle "Grand Plaza Hotel Management System (HMS)" {
 @enduml
 
 @startuml
-title Grand Plaza Hotel Management System (HMS) - Comprehensive Use Case Diagram
+title DompeRest Hotel Management System (HMS) - Comprehensive Use Case Diagram
 left to right direction
 
 skinparam packageStyle rectangle
@@ -438,7 +438,7 @@ Staff <|- - Cleaner
 
 Guest - - Receptionist : "requests stays, dining & bills"
 
-rectangle "Grand Plaza Hotel Management System (HMS)" {
+rectangle "DompeRest Hotel Management System (HMS)" {
 
     package "1. Authentication, Attendance & Messaging" {
         usecase "Login via Credentials" as UC_Login

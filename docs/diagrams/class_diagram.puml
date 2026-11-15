@@ -1,5 +1,5 @@
 @startuml
-title Grand Plaza Hotel Management System (HMS) - Comprehensive Backend Class Diagram
+title DompeRest Hotel Management System (HMS) - Comprehensive Backend Class Diagram
 skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam roundcorner 6
