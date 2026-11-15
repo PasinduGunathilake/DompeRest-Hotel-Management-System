@@ -4,7 +4,7 @@ import { logAction } from "@/lib/audit";
 import { requireRole } from "@/lib/auth";
 
 export async function GET() {
-  const { session, error } = await requireRole(["Owner", "Manager"]);
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
   if (error) return error;
 
   try {
@@ -27,7 +27,7 @@ export async function GET() {
 
 // POST /api/inventory/suppliers - Create a new supplier
 export async function POST(request: Request) {
-  const { session, error } = await requireRole(["Owner", "Manager"]);
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
   if (error) return error;
 
   try {
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
 // DELETE /api/inventory/suppliers - Remove a supplier
 // Query params: id (required), reassignTo (optional supplier_id), forceDelete (optional "true")
 export async function DELETE(request: Request) {
-  const { session, error } = await requireRole(["Owner", "Manager"]);
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
   if (error) return error;
 
   try {

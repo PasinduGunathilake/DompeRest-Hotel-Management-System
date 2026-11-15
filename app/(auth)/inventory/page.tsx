@@ -102,7 +102,8 @@ export default function InventoryDashboard() {
         const data = await res.json();
         setItems(data);
       } else {
-        setError("Failed to fetch inventory items.");
+        const errData = await res.json().catch(() => null);
+        setError(errData?.error || "Failed to fetch inventory items.");
       }
     } catch (err) {
       setError("Network error when loading inventory.");

@@ -2,7 +2,7 @@ import { tracksAttendance } from "@/lib/roles";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDatabaseRetry } from "@/lib/prisma";
 import DashboardLayoutClient from "@/components/dashboard-layout-client";
 
 export default async function AuthLayout({
@@ -23,12 +23,16 @@ export default async function AuthLayout({
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      const attendance = await prisma.attendance.findFirst({
-        where: {
-          staff_id: session.user.staff_id,
-          date: today,
-        },
-      });
+      const attendance = await withDatabaseRetry(
+        () =>
+          prisma.attendance.findFirst({
+            where: {
+              staff_id: session.user.staff_id,
+              date: today,
+            },
+          }),
+        { attempts: 3, delayMs: 150 }
+      );
 
       if (attendance) {
         clockInTime = new Date(attendance.clock_in).toLocaleTimeString([], {
@@ -38,7 +42,7 @@ export default async function AuthLayout({
       }
     }
   } catch (error) {
-    console.error("Failed to query layout clock-in time:", error);
+    console.warn("Attendance clock-in could not be queried (using fallback):", error instanceof Error ? error.message : error);
   }
 
   // Get user initials for avatar fallback

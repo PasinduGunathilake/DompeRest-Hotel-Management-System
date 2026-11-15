@@ -2,16 +2,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDatabaseRetry } from "@/lib/prisma";
 import { ShieldCheck, Users, Activity, LayoutDashboard } from "lucide-react";
 
 export default async function SystemAdminPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect("/login");
-  const account = await prisma.staff.findUnique({
-    where: { staff_id: session.user.staff_id },
-    select: { role: true, is_active: true },
-  });
+  const account = await withDatabaseRetry(() =>
+    prisma.staff.findUnique({
+      where: { staff_id: session.user.staff_id },
+      select: { role: true, is_active: true },
+    })
+  );
   if (!account?.is_active || account.role !== "SystemAdmin") redirect("/unassigned");
 
   const links = [

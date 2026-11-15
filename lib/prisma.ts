@@ -20,13 +20,21 @@ function getRuntimeDatabaseUrl() {
     if (!url.searchParams.has('pgbouncer')) {
       url.searchParams.set('pgbouncer', 'true');
     }
+    if (!url.searchParams.has('connect_timeout')) {
+      url.searchParams.set('connect_timeout', '15');
+    }
     return url.toString();
   } catch {
     // Keep a malformed value intact enough for Prisma to report the original
     // configuration error instead of hiding it behind URL parsing.
-    return databaseUrl.includes('?')
-      ? `${databaseUrl}&pgbouncer=true`
-      : `${databaseUrl}?pgbouncer=true`;
+    let urlStr = databaseUrl;
+    if (!urlStr.includes('pgbouncer=')) {
+      urlStr += urlStr.includes('?') ? '&pgbouncer=true' : '?pgbouncer=true';
+    }
+    if (!urlStr.includes('connect_timeout=')) {
+      urlStr += urlStr.includes('?') ? '&connect_timeout=15' : '?connect_timeout=15';
+    }
+    return urlStr;
   }
 }
 
@@ -60,7 +68,7 @@ function isTransientDatabaseError(error: unknown) {
 
   return Boolean(
     (candidate?.code && TRANSIENT_PRISMA_CODES.has(candidate.code)) ||
-      /connection|connect|timed out|timeout|closed|reset|econnreset|econnrefused|pool/.test(message)
+      /connection|connect|timed out|timeout|closed|reset|econnreset|econnrefused|pool|reach database/.test(message)
   );
 }
 
