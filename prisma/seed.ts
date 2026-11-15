@@ -49,12 +49,12 @@ async function main() {
       username: 'admin',
       password_hash: adminPasswordHash,
       role: Role.Owner,
-      first_name: 'John',
-      last_name: 'Doe',
+      first_name: 'Jayanthi',
+      last_name: 'Perera',
       department: 'Management',
-      contact_number: '1234567890',
-      email: 'owner@hotel.com',
-      salary: 5000.0,
+      contact_number: '0771234567',
+      email: 'jayanthiperera23@gmail.com',
+      salary: 250000.0,
     },
   });
 
@@ -64,12 +64,12 @@ async function main() {
       username: 'manager1',
       password_hash: managerPasswordHash,
       role: Role.Manager,
-      first_name: 'Jane',
-      last_name: 'Smith',
+      first_name: 'Kasun',
+      last_name: 'Fernando',
       department: 'Management',
-      contact_number: '0987654321',
-      email: 'manager@hotel.com',
-      salary: 3500.0,
+      contact_number: '0719876543',
+      email: 'kasun.fernando@hotel.lk',
+      salary: 145000.0,
     },
   });
 
@@ -79,12 +79,12 @@ async function main() {
       username: 'reception1',
       password_hash: receptionPasswordHash,
       role: Role.Receptionist,
-      first_name: 'Alice',
-      last_name: 'Brown',
+      first_name: 'Dilani',
+      last_name: 'Silva',
       department: 'Reception',
-      contact_number: '5551234567',
-      email: 'reception@hotel.com',
-      salary: 2000.0,
+      contact_number: '0765551234',
+      email: 'dilani.silva@hotel.lk',
+      salary: 65000.0,
     },
   });
 
@@ -94,12 +94,12 @@ async function main() {
       username: 'cook1',
       password_hash: cookPasswordHash,
       role: Role.Cooker,
-      first_name: 'Chef',
-      last_name: 'Gordon',
+      first_name: 'Ruwan',
+      last_name: 'Bandara',
       department: 'Kitchen',
-      contact_number: '5559876543',
-      email: 'cook@hotel.com',
-      salary: 2200.0,
+      contact_number: '0704321987',
+      email: 'ruwan.bandara@hotel.lk',
+      salary: 85000.0,
     },
   });
 
@@ -109,12 +109,12 @@ async function main() {
       username: 'cleaner1',
       password_hash: cleanerPasswordHash,
       role: Role.Cleaner,
-      first_name: 'Sarah',
-      last_name: 'Connor',
+      first_name: 'Nimali',
+      last_name: 'Rajapaksa',
       department: 'Cleaning',
-      contact_number: '5550001111',
-      email: 'cleaner@hotel.com',
-      salary: 1800.0,
+      contact_number: '0782223344',
+      email: 'nimali.rajapaksa@hotel.lk',
+      salary: 48000.0,
     },
   });
 
@@ -124,36 +124,37 @@ async function main() {
   const supplierA = await prisma.supplier.create({
     data: {
       supplier_id: 'SUP001',
-      name: 'Fresh Food Distributors',
-      contact: '+1 234 567 8901',
+      name: 'Lanka Fresh Foods & Distributors (Pvt) Ltd',
+      contact: '+94 11 234 5678',
     },
   });
 
   const supplierB = await prisma.supplier.create({
     data: {
       supplier_id: 'SUP002',
-      name: 'Linen & Cleaning Supplies Ltd',
-      contact: '+1 987 654 3210',
+      name: 'Ceylon Linen & Hospitality Supplies',
+      contact: '+94 11 287 6543',
     },
   });
 
   await prisma.inventory.createMany({
     data: [
-      { name: 'Coffee Beans (kg)', stock_qty: 50, reorder_level: 10, supplier_id: supplierA.supplier_id },
-      { name: 'Flour (kg)', stock_qty: 100, reorder_level: 20, supplier_id: supplierA.supplier_id },
-      { name: 'Bed Sheets (King)', stock_qty: 30, reorder_level: 5, supplier_id: supplierB.supplier_id },
-      { name: 'All-purpose Cleaner (L)', stock_qty: 15, reorder_level: 5, supplier_id: supplierB.supplier_id },
+      { name: 'Ceylon Tea & Coffee Beans (kg)', stock_qty: 50, reorder_level: 10, supplier_id: supplierA.supplier_id },
+      { name: 'Prima Wheat Flour (kg)', stock_qty: 100, reorder_level: 20, supplier_id: supplierA.supplier_id },
+      { name: 'Samba Rice (kg)', stock_qty: 150, reorder_level: 25, supplier_id: supplierA.supplier_id },
+      { name: 'Bed Sheets - King Size', stock_qty: 30, reorder_level: 5, supplier_id: supplierB.supplier_id },
+      { name: 'All-purpose Disinfectant Cleaner (L)', stock_qty: 15, reorder_level: 5, supplier_id: supplierB.supplier_id },
     ],
   });
 
   console.log('Suppliers & Inventory created successfully.');
 
-  // 4. Create Room Rates (Base Rates)
+  // 4. Create Room Rates (Base Rates in LKR)
   await prisma.roomRate.createMany({
     data: [
-      { room_type: 'Standard', rate_name: 'Base Standard Rate', price: 100.00, created_by: admin.staff_id },
-      { room_type: 'Deluxe', rate_name: 'Base Deluxe Rate', price: 180.00, created_by: admin.staff_id },
-      { room_type: 'Suite', rate_name: 'Base Suite Rate', price: 350.00, created_by: admin.staff_id },
+      { room_type: 'Standard', rate_name: 'Base Standard Rate', price: 15000.00, created_by: admin.staff_id },
+      { room_type: 'Deluxe', rate_name: 'Base Deluxe Rate', price: 28000.00, created_by: admin.staff_id },
+      { room_type: 'Suite', rate_name: 'Base Suite Rate', price: 55000.00, created_by: admin.staff_id },
     ],
   });
 
@@ -163,32 +164,36 @@ async function main() {
   await prisma.room.createMany({
     data: [
       // Floor 1
-      { room_number: '101', room_type: 'Standard', floor: 1, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning'] },
-      { room_number: '102', room_type: 'Standard', floor: 1, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning'] },
-      { room_number: '103', room_type: 'Standard', floor: 1, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning'] },
-      { room_number: '104', room_type: 'Deluxe', floor: 1, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning', 'Mini Fridge'] },
-      { room_number: '105', room_type: 'Deluxe', floor: 1, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning', 'Mini Fridge'] },
+      { room_number: '101', room_type: 'Standard', floor: 1, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Ceylon Tea/Coffee Maker'] },
+      { room_number: '102', room_type: 'Standard', floor: 1, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Ceylon Tea/Coffee Maker'] },
+      { room_number: '103', room_type: 'Standard', floor: 1, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Ceylon Tea/Coffee Maker'] },
+      { room_number: '104', room_type: 'Deluxe', floor: 1, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Mini Fridge', 'Ceylon Tea/Coffee Maker'] },
+      { room_number: '105', room_type: 'Deluxe', floor: 1, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Mini Fridge', 'Ceylon Tea/Coffee Maker'] },
       
       // Floor 2
-      { room_number: '201', room_type: 'Standard', floor: 2, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning'] },
-      { room_number: '202', room_type: 'Deluxe', floor: 2, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning', 'Mini Fridge', 'Balcony'] },
-      { room_number: '203', room_type: 'Deluxe', floor: 2, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning', 'Mini Fridge', 'Balcony'] },
-      { room_number: '204', room_type: 'Suite', floor: 2, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning', 'Mini Fridge', 'Balcony', 'Bathtub', 'Living Area'] },
-      { room_number: '205', room_type: 'Suite', floor: 2, status: RoomStatus.Available, amenities: ['TV', 'WiFi', 'Air Conditioning', 'Mini Fridge', 'Balcony', 'Bathtub', 'Living Area'] },
+      { room_number: '201', room_type: 'Standard', floor: 2, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Ceylon Tea/Coffee Maker'] },
+      { room_number: '202', room_type: 'Deluxe', floor: 2, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Mini Fridge', 'Private Balcony'] },
+      { room_number: '203', room_type: 'Deluxe', floor: 2, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Mini Fridge', 'Private Balcony'] },
+      { room_number: '204', room_type: 'Suite', floor: 2, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Mini Fridge', 'Sea/Garden View Balcony', 'Bathtub', 'Living Area'] },
+      { room_number: '205', room_type: 'Suite', floor: 2, status: RoomStatus.Available, amenities: ['PeoTV', 'SLT Fibre WiFi', 'Air Conditioning', 'Hot Water', 'Mini Fridge', 'Sea/Garden View Balcony', 'Bathtub', 'Living Area'] },
     ],
   });
 
   console.log('Rooms initialized.');
 
-  // 6. Create Menu Items
+  // 6. Create Menu Items (Prices in LKR)
   await prisma.menuItem.createMany({
     data: [
-      { name: 'House Blend Coffee', category: 'Beverages', price: 4.50 },
-      { name: 'Fresh Orange Juice', category: 'Beverages', price: 5.00 },
-      { name: 'Club Sandwich with Fries', category: 'Main Course', price: 14.00 },
-      { name: 'Penne Arrabbiata Pasta', category: 'Main Course', price: 16.50 },
-      { name: 'Classic Caesar Salad', category: 'Salads/Starters', price: 12.00 },
-      { name: 'Chocolate Fudge Cake', category: 'Desserts', price: 8.50 },
+      { name: 'Pot of Pure Ceylon Black Tea', category: 'Beverages', price: 650.00 },
+      { name: 'Fresh King Coconut (Thambili)', category: 'Beverages', price: 450.00 },
+      { name: 'Fresh Papaya & Lime Juice', category: 'Beverages', price: 850.00 },
+      { name: 'Sri Lankan Rice & Curry (Chicken/Fish)', category: 'Main Course', price: 2400.00 },
+      { name: 'Seafood Kottu Roti with Gravy', category: 'Main Course', price: 2800.00 },
+      { name: 'Club Sandwich with French Fries', category: 'Main Course', price: 2200.00 },
+      { name: 'Hot Butter Cuttlefish', category: 'Salads/Starters', price: 2600.00 },
+      { name: 'Classic Caesar Salad', category: 'Salads/Starters', price: 1850.00 },
+      { name: 'Traditional Sri Lankan Watalappan', category: 'Desserts', price: 1100.00 },
+      { name: 'Curd & Kithul Treacle', category: 'Desserts', price: 950.00 },
     ],
   });
 
