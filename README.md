@@ -1,9 +1,9 @@
 # Grand Plaza Hotel Management System (HMS) — Developer Manual & System Guide
 
 **Date:** 28 October 2026  
-**Team:** HMS Development Team  
-**Supervisor:** Dr. (Ms.) J. Samantha Tharani  
-**Mentor:** Ms. Nirupa Ariyarathnam  
+**Team:** Hotel Systems  
+**Supervisor:** Dr. (Mr.) S. Shripharen  
+**Mentor:** Ms. A. Nirupa, Ms. S. Thushan  
 
 ---
 
