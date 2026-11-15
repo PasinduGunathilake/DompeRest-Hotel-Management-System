@@ -27,6 +27,13 @@ import {
   Check,
   AlertCircle
 } from "lucide-react";
+import {
+  complianceExportSchema,
+  legalHoldSchema,
+  releaseHoldSchema,
+  validateData,
+} from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 interface ComplianceLogItem {
   id: string;
@@ -161,6 +168,7 @@ export default function ComplianceConsolePage() {
   const [exportReason, setExportReason] = useState("");
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState("");
+  const [exportErrors, setExportErrors] = useState<Record<string, string | undefined>>({});
 
   // Archive & Integrity state
   const [archives, setArchives] = useState<DailyArchive[]>([]);
@@ -179,11 +187,13 @@ export default function ComplianceConsolePage() {
   const [holdScopeActorId, setHoldScopeActorId] = useState("");
   const [creatingHold, setCreatingHold] = useState(false);
   const [holdActionError, setHoldActionError] = useState("");
+  const [createHoldErrors, setCreateHoldErrors] = useState<Record<string, string | undefined>>({});
 
   // Release Hold Modal
   const [releaseHoldTarget, setReleaseHoldTarget] = useState<ComplianceHold | null>(null);
   const [releaseReason, setReleaseReason] = useState("");
   const [releasingHold, setReleasingHold] = useState(false);
+  const [releaseHoldErrors, setReleaseHoldErrors] = useState<Record<string, string | undefined>>({});
 
   // Retention state
   const [retentionStatus, setRetentionStatus] = useState<any>(null);
@@ -422,10 +432,18 @@ export default function ComplianceConsolePage() {
   // Handle Export
   const handleTriggerExport = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!exportReason.trim() || exportReason.trim().length < 5) {
-      setExportError("Please provide a valid reason (at least 5 characters).");
+    const validation = validateData(complianceExportSchema, {
+      format: exportFormat,
+      startDate,
+      endDate,
+      reason: exportReason,
+    });
+    if (!validation.success) {
+      setExportErrors(validation.errors);
+      setExportError(validation.message);
       return;
     }
+    setExportErrors({});
 
     setIsExporting(true);
     setExportError("");
@@ -478,10 +496,16 @@ export default function ComplianceConsolePage() {
   // Handle Create Hold
   const handleCreateHold = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!holdName.trim() || !holdReason.trim()) {
-      setHoldActionError("Name and justification reason are required.");
+    const validation = validateData(legalHoldSchema, {
+      name: holdName,
+      reason: holdReason,
+    });
+    if (!validation.success) {
+      setCreateHoldErrors(validation.errors);
+      setHoldActionError(validation.message);
       return;
     }
+    setCreateHoldErrors({});
 
     setCreatingHold(true);
     setHoldActionError("");
@@ -524,10 +548,19 @@ export default function ComplianceConsolePage() {
   // Handle Release Hold
   const handleReleaseHold = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!releaseHoldTarget || !releaseReason.trim()) {
-      setReleaseHoldError("A valid justification (at least 5 characters) is required.");
+    if (!releaseHoldTarget) {
+      setReleaseHoldError("No legal hold selected.");
       return;
     }
+    const validation = validateData(releaseHoldSchema, {
+      releaseReason: releaseReason,
+    });
+    if (!validation.success) {
+      setReleaseHoldErrors(validation.errors);
+      setReleaseHoldError(validation.message);
+      return;
+    }
+    setReleaseHoldErrors({});
 
     setReleasingHold(true);
     setReleaseHoldError("");
@@ -1524,9 +1557,20 @@ export default function ComplianceConsolePage() {
                   rows={3}
                   placeholder="e.g. Q3 External Security Audit or Regulatory Inspection"
                   value={exportReason}
-                  onChange={(e) => setExportReason(e.target.value)}
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                  onChange={(e) => {
+                    setExportReason(e.target.value);
+                    if (exportErrors.reason) {
+                      setExportErrors((prev) => {
+                        const { reason, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
+                  className={`w-full p-2.5 bg-slate-950 border rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 ${
+                    exportErrors.reason ? "border-rose-500" : "border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={exportErrors.reason} />
                 <p className="text-[11px] text-slate-500 mt-1">
                   This reason will be preserved in the immutable Administrative Access Audit Log with your signature.
                 </p>
@@ -1582,9 +1626,20 @@ export default function ComplianceConsolePage() {
                   type="text"
                   placeholder="e.g. 2026 Financial Audit Hold"
                   value={holdName}
-                  onChange={(e) => setHoldName(e.target.value)}
-                  className="w-full p-2 bg-slate-950 border border-slate-800 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                  onChange={(e) => {
+                    setHoldName(e.target.value);
+                    if (createHoldErrors.name) {
+                      setCreateHoldErrors((prev) => {
+                        const { name, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
+                  className={`w-full p-2 bg-slate-950 border rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 ${
+                    createHoldErrors.name ? "border-rose-500" : "border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={createHoldErrors.name} />
               </div>
 
               <div>
@@ -1593,9 +1648,20 @@ export default function ComplianceConsolePage() {
                   rows={2}
                   placeholder="e.g. Investigation regarding payment chargebacks in Room 304"
                   value={holdReason}
-                  onChange={(e) => setHoldReason(e.target.value)}
-                  className="w-full p-2 bg-slate-950 border border-slate-800 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                  onChange={(e) => {
+                    setHoldReason(e.target.value);
+                    if (createHoldErrors.reason) {
+                      setCreateHoldErrors((prev) => {
+                        const { reason, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
+                  className={`w-full p-2 bg-slate-950 border rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 ${
+                    createHoldErrors.reason ? "border-rose-500" : "border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={createHoldErrors.reason} />
               </div>
 
               <div>
@@ -1676,9 +1742,20 @@ export default function ComplianceConsolePage() {
                   rows={3}
                   placeholder="e.g. Investigation completed and documented by legal counsel."
                   value={releaseReason}
-                  onChange={(e) => setReleaseReason(e.target.value)}
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
+                  onChange={(e) => {
+                    setReleaseReason(e.target.value);
+                    if (releaseHoldErrors.releaseReason) {
+                      setReleaseHoldErrors((prev) => {
+                        const { releaseReason, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
+                  className={`w-full p-2.5 bg-slate-950 border rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 ${
+                    releaseHoldErrors.releaseReason ? "border-rose-500" : "border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={releaseHoldErrors.releaseReason} />
               </div>
 
               {releaseHoldError && (

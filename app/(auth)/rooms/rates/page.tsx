@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Edit, Save, X, PlusCircle, Check, DollarSign, Calendar } from "lucide-react";
+import { roomRateSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 interface RoomRate {
   rate_id: string;
@@ -25,6 +27,7 @@ export default function RoomRatesPage() {
   const [price, setPrice] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
   // Editing state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -34,6 +37,7 @@ export default function RoomRatesPage() {
   const [editStartDate, setEditStartDate] = useState("");
   const [editEndDate, setEditEndDate] = useState("");
   const [editActive, setEditActive] = useState(true);
+  const [editErrors, setEditErrors] = useState<Record<string, string | undefined>>({});
 
   useEffect(() => {
     fetchRates();
@@ -61,21 +65,33 @@ export default function RoomRatesPage() {
     setError("");
     setSuccess("");
 
-    if (!rateName.trim() || !price) {
-      setError("Please enter a rate name and price.");
+    const validation = validateData(roomRateSchema, {
+      room_type: roomType,
+      rate_name: rateName,
+      price,
+      start_date: startDate || undefined,
+      end_date: endDate || undefined,
+      is_active: true,
+    });
+
+    if (!validation.success) {
+      setFieldErrors(validation.errors);
+      setError(validation.message);
       return;
     }
+
+    setFieldErrors({});
 
     try {
       const res = await fetch("/api/rates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          room_type: roomType,
-          rate_name: rateName.trim(),
-          price: parseFloat(price),
-          start_date: startDate || null,
-          end_date: endDate || null,
+          room_type: validation.data.room_type,
+          rate_name: validation.data.rate_name,
+          price: validation.data.price,
+          start_date: validation.data.start_date || null,
+          end_date: validation.data.end_date || null,
         }),
       });
 
@@ -85,6 +101,7 @@ export default function RoomRatesPage() {
         setPrice("");
         setStartDate("");
         setEndDate("");
+        setFieldErrors({});
         fetchRates();
       } else {
         const data = await res.json();
@@ -103,33 +120,53 @@ export default function RoomRatesPage() {
     setEditStartDate(rate.start_date ? rate.start_date.split("T")[0] : "");
     setEditEndDate(rate.end_date ? rate.end_date.split("T")[0] : "");
     setEditActive(rate.is_active);
+    setEditErrors({});
   };
 
   const cancelEdit = () => {
     setEditingId(null);
+    setEditErrors({});
   };
 
   const handleUpdateRate = async (id: string) => {
     setError("");
     setSuccess("");
 
+    const validation = validateData(roomRateSchema, {
+      room_type: editType,
+      rate_name: editName,
+      price: editPrice,
+      start_date: editStartDate || undefined,
+      end_date: editEndDate || undefined,
+      is_active: editActive,
+    });
+
+    if (!validation.success) {
+      setEditErrors(validation.errors);
+      setError(validation.message);
+      return;
+    }
+
+    setEditErrors({});
+
     try {
       const res = await fetch(`/api/rates/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          room_type: editType,
-          rate_name: editName.trim(),
-          price: parseFloat(editPrice),
-          start_date: editStartDate || null,
-          end_date: editEndDate || null,
-          is_active: editActive,
+          room_type: validation.data.room_type,
+          rate_name: validation.data.rate_name,
+          price: validation.data.price,
+          start_date: validation.data.start_date || null,
+          end_date: validation.data.end_date || null,
+          is_active: validation.data.is_active,
         }),
       });
 
       if (res.ok) {
         setSuccess("Pricing rate updated successfully!");
         setEditingId(null);
+        setEditErrors({});
         fetchRates();
       } else {
         const data = await res.json();
@@ -200,7 +237,7 @@ export default function RoomRatesPage() {
             Add New Room Rate
           </h3>
 
-          <form onSubmit={handleCreateRate} className="space-y-4">
+          <form onSubmit={handleCreateRate} noValidate className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Room Type</label>
               <select
@@ -220,10 +257,15 @@ export default function RoomRatesPage() {
                 type="text"
                 placeholder="e.g. Summer Special"
                 value={rateName}
-                onChange={(e) => setRateName(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
-                required
+                onChange={(e) => {
+                  setRateName(e.target.value);
+                  if (fieldErrors.rate_name) setFieldErrors(prev => ({ ...prev, rate_name: undefined }));
+                }}
+                className={`w-full px-3 py-2 border rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm ${
+                  fieldErrors.rate_name ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                }`}
               />
+              <FormFieldError error={fieldErrors.rate_name} />
             </div>
 
             <div>
@@ -236,11 +278,16 @@ export default function RoomRatesPage() {
                   min="0"
                   placeholder="0.00"
                   value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
-                  required
+                  onChange={(e) => {
+                    setPrice(e.target.value);
+                    if (fieldErrors.price) setFieldErrors(prev => ({ ...prev, price: undefined }));
+                  }}
+                  className={`w-full pl-9 pr-3 py-2 border rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm ${
+                    fieldErrors.price ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                  }`}
                 />
               </div>
+              <FormFieldError error={fieldErrors.price} />
             </div>
 
             <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
@@ -251,7 +298,10 @@ export default function RoomRatesPage() {
                   <input
                     type="date"
                     value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
+                    onChange={(e) => {
+                      setStartDate(e.target.value);
+                      if (fieldErrors.end_date) setFieldErrors(prev => ({ ...prev, end_date: undefined }));
+                    }}
                     className="w-full px-2 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg bg-transparent outline-none text-xs"
                   />
                 </div>
@@ -260,11 +310,17 @@ export default function RoomRatesPage() {
                   <input
                     type="date"
                     value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-2 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg bg-transparent outline-none text-xs"
+                    onChange={(e) => {
+                      setEndDate(e.target.value);
+                      if (fieldErrors.end_date) setFieldErrors(prev => ({ ...prev, end_date: undefined }));
+                    }}
+                    className={`w-full px-2 py-1.5 border rounded-lg bg-transparent outline-none text-xs ${
+                      fieldErrors.end_date ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
                 </div>
               </div>
+              <FormFieldError error={fieldErrors.end_date} />
             </div>
 
             <button
@@ -308,12 +364,20 @@ export default function RoomRatesPage() {
                       <tr key={rate.rate_id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/20">
                         <td className="p-4 font-semibold text-slate-950 dark:text-slate-100">
                           {isEditing ? (
-                            <input
-                              type="text"
-                              value={editName}
-                              onChange={(e) => setEditName(e.target.value)}
-                              className="w-full px-2 py-1 border border-slate-200 dark:border-slate-800 rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm font-semibold"
-                            />
+                            <div>
+                              <input
+                                type="text"
+                                value={editName}
+                                onChange={(e) => {
+                                  setEditName(e.target.value);
+                                  if (editErrors.rate_name) setEditErrors(prev => ({ ...prev, rate_name: undefined }));
+                                }}
+                                className={`w-full px-2 py-1 border rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm font-semibold ${
+                                  editErrors.rate_name ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                                }`}
+                              />
+                              <FormFieldError error={editErrors.rate_name} />
+                            </div>
                           ) : (
                             rate.rate_name
                           )}
@@ -335,15 +399,23 @@ export default function RoomRatesPage() {
                         </td>
                         <td className="p-4 font-medium">
                           {isEditing ? (
-                            <div className="relative">
-                              <span className="absolute left-1.5 top-1.5 text-xs text-slate-400">Rs.</span>
-                              <input
-                                type="number"
-                                step="0.01"
-                                value={editPrice}
-                                onChange={(e) => setEditPrice(e.target.value)}
-                                className="w-24 pl-7 pr-1 py-1 border border-slate-200 dark:border-slate-800 rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm"
-                              />
+                            <div>
+                              <div className="relative">
+                                <span className="absolute left-1.5 top-1.5 text-xs text-slate-400">Rs.</span>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  value={editPrice}
+                                  onChange={(e) => {
+                                    setEditPrice(e.target.value);
+                                    if (editErrors.price) setEditErrors(prev => ({ ...prev, price: undefined }));
+                                  }}
+                                  className={`w-28 pl-7 pr-1 py-1 border rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm ${
+                                    editErrors.price ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                                  }`}
+                                />
+                              </div>
+                              <FormFieldError error={editErrors.price} />
                             </div>
                           ) : (
                             `Rs. ${Number(rate.price || 0).toFixed(2)}`
@@ -351,20 +423,31 @@ export default function RoomRatesPage() {
                         </td>
                         <td className="p-4 text-xs text-slate-600 dark:text-slate-400">
                           {isEditing ? (
-                            <div className="flex gap-1 items-center">
-                              <input
-                                type="date"
-                                value={editStartDate}
-                                onChange={(e) => setEditStartDate(e.target.value)}
-                                className="px-1 py-0.5 border border-slate-200 dark:border-slate-800 rounded bg-transparent text-xs"
-                              />
-                              <span>to</span>
-                              <input
-                                type="date"
-                                value={editEndDate}
-                                onChange={(e) => setEditEndDate(e.target.value)}
-                                className="px-1 py-0.5 border border-slate-200 dark:border-slate-800 rounded bg-transparent text-xs"
-                              />
+                            <div>
+                              <div className="flex gap-1 items-center">
+                                <input
+                                  type="date"
+                                  value={editStartDate}
+                                  onChange={(e) => {
+                                    setEditStartDate(e.target.value);
+                                    if (editErrors.end_date) setEditErrors(prev => ({ ...prev, end_date: undefined }));
+                                  }}
+                                  className="px-1 py-0.5 border border-slate-200 dark:border-slate-800 rounded bg-transparent text-xs"
+                                />
+                                <span>to</span>
+                                <input
+                                  type="date"
+                                  value={editEndDate}
+                                  onChange={(e) => {
+                                    setEditEndDate(e.target.value);
+                                    if (editErrors.end_date) setEditErrors(prev => ({ ...prev, end_date: undefined }));
+                                  }}
+                                  className={`px-1 py-0.5 border rounded bg-transparent text-xs ${
+                                    editErrors.end_date ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                                  }`}
+                                />
+                              </div>
+                              <FormFieldError error={editErrors.end_date} />
                             </div>
                           ) : rate.start_date || rate.end_date ? (
                             <div className="flex items-center gap-1">

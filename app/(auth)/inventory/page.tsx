@@ -24,6 +24,13 @@ import {
   ShieldAlert
 } from "lucide-react";
 import Link from "next/link";
+import {
+  createInventoryItemSchema,
+  stockAdjustSchema,
+  createSupplierSchema,
+  validateData,
+} from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 
 interface Supplier {
@@ -77,6 +84,9 @@ export default function InventoryDashboard() {
     contact: ""
   });
   const [supplierSubmitting, setSupplierSubmitting] = useState(false);
+  const [supplierErrors, setSupplierErrors] = useState<Record<string, string | undefined>>({});
+  const [createItemErrors, setCreateItemErrors] = useState<Record<string, string | undefined>>({});
+  const [restockError, setRestockError] = useState("");
 
   // Delete supplier conflict resolution state
   const [deleteConflict, setDeleteConflict] = useState<{
@@ -176,17 +186,24 @@ export default function InventoryDashboard() {
   // Create new inventory item execution
   const handleCreateItemSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const qty = parseInt(newItemData.stock_qty);
-    const reorder = parseInt(newItemData.reorder_level);
+    setError("");
+    setSuccess("");
 
-    if (!newItemData.name.trim() || isNaN(qty) || qty < 0 || isNaN(reorder) || reorder < 0 || !newItemData.supplier_id) {
-      setError("Please fill in all required fields with non-negative numbers.");
+    const validation = validateData(createInventoryItemSchema, {
+      name: newItemData.name,
+      stock_qty: newItemData.stock_qty,
+      reorder_level: newItemData.reorder_level,
+      supplier_id: newItemData.supplier_id,
+    });
+
+    if (!validation.success) {
+      setCreateItemErrors(validation.errors);
+      setError(validation.message);
       return;
     }
 
+    setCreateItemErrors({});
     setSubmitting(true);
-    setError("");
-    setSuccess("");
 
     try {
       const res = await fetch("/api/inventory", {
@@ -194,10 +211,10 @@ export default function InventoryDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "create",
-          name: newItemData.name,
-          stock_qty: qty,
-          reorder_level: reorder,
-          supplier_id: newItemData.supplier_id
+          name: validation.data.name,
+          stock_qty: validation.data.stock_qty,
+          reorder_level: validation.data.reorder_level,
+          supplier_id: validation.data.supplier_id
         })
       });
 
@@ -205,6 +222,7 @@ export default function InventoryDashboard() {
         const created = await res.json();
         setSuccess(`Successfully added inventory item: "${created.name}"`);
         setIsCreateModalOpen(false);
+        setCreateItemErrors({});
         setNewItemData({
           name: "",
           stock_qty: "",
@@ -227,31 +245,39 @@ export default function InventoryDashboard() {
   const handleRestockEntrySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedItem) return;
-    const qty = parseInt(restockQty);
-    await handleQuickAdjust(selectedItem.item_id, "restock", qty);
+    const validation = validateData(stockAdjustSchema, { quantity: restockQty });
+    if (!validation.success) {
+      setRestockError(validation.message);
+      return;
+    }
+    setRestockError("");
+    await handleQuickAdjust(selectedItem.item_id, "restock", validation.data.quantity);
     setIsRestockModalOpen(false);
   };
 
   // Create new supplier
   const handleCreateSupplierSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    setSuccess("");
 
-    if (!newSupplierData.name.trim() || !newSupplierData.contact.trim()) {
-      setError("Please fill in both supplier name and contact number.");
+    const validation = validateData(createSupplierSchema, newSupplierData);
+    if (!validation.success) {
+      setSupplierErrors(validation.errors);
+      setError(validation.message);
       return;
     }
 
+    setSupplierErrors({});
     setSupplierSubmitting(true);
-    setError("");
-    setSuccess("");
 
     try {
       const res = await fetch("/api/inventory/suppliers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: newSupplierData.name,
-          contact: newSupplierData.contact
+          name: validation.data.name,
+          contact: validation.data.contact
         })
       });
 
@@ -259,6 +285,7 @@ export default function InventoryDashboard() {
         const created = await res.json();
         setSuccess(`Supplier "${created.name}" added successfully!`);
         setIsSupplierModalOpen(false);
+        setSupplierErrors({});
         setNewSupplierData({ name: "", contact: "" });
         // Refresh suppliers and auto-select the new one
         const suppRes = await fetch("/api/inventory/suppliers");
@@ -697,10 +724,15 @@ export default function InventoryDashboard() {
                   min="1"
                   placeholder="e.g. 20"
                   value={restockQty}
-                  onChange={(e) => setRestockQty(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
-                  required
+                  onChange={(e) => {
+                    setRestockQty(e.target.value);
+                    if (restockError) setRestockError("");
+                  }}
+                  className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                    restockError ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={restockError} />
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
@@ -742,7 +774,7 @@ export default function InventoryDashboard() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleCreateItemSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleCreateItemSubmit} noValidate className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                   Item Name <span className="text-rose-500">*</span>
@@ -751,10 +783,15 @@ export default function InventoryDashboard() {
                   type="text"
                   placeholder="e.g. Toiletries Kits"
                   value={newItemData.name}
-                  onChange={(e) => setNewItemData({ ...newItemData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
-                  required
+                  onChange={(e) => {
+                    setNewItemData({ ...newItemData, name: e.target.value });
+                    if (createItemErrors.name) setCreateItemErrors(prev => ({ ...prev, name: undefined }));
+                  }}
+                  className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                    createItemErrors.name ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={createItemErrors.name} />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -767,10 +804,15 @@ export default function InventoryDashboard() {
                     min="0"
                     placeholder="100"
                     value={newItemData.stock_qty}
-                    onChange={(e) => setNewItemData({ ...newItemData, stock_qty: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
-                    required
+                    onChange={(e) => {
+                      setNewItemData({ ...newItemData, stock_qty: e.target.value });
+                      if (createItemErrors.stock_qty) setCreateItemErrors(prev => ({ ...prev, stock_qty: undefined }));
+                    }}
+                    className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                      createItemErrors.stock_qty ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={createItemErrors.stock_qty} />
                 </div>
 
                 <div>
@@ -782,10 +824,15 @@ export default function InventoryDashboard() {
                     min="0"
                     placeholder="15"
                     value={newItemData.reorder_level}
-                    onChange={(e) => setNewItemData({ ...newItemData, reorder_level: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
-                    required
+                    onChange={(e) => {
+                      setNewItemData({ ...newItemData, reorder_level: e.target.value });
+                      if (createItemErrors.reorder_level) setCreateItemErrors(prev => ({ ...prev, reorder_level: undefined }));
+                    }}
+                    className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                      createItemErrors.reorder_level ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={createItemErrors.reorder_level} />
                 </div>
               </div>
 
@@ -806,24 +853,32 @@ export default function InventoryDashboard() {
                     </button>
                   </div>
                 ) : (
-                  <div className="flex gap-2">
-                    <select
-                      value={newItemData.supplier_id}
-                      onChange={(e) => setNewItemData({ ...newItemData, supplier_id: e.target.value })}
-                      className="flex-1 px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-white dark:bg-slate-950 focus:ring-2 focus:ring-blue-500 outline-none"
-                    >
-                      {suppliers.map((s) => (
-                        <option key={s.supplier_id} value={s.supplier_id}>{s.name} ({s.contact})</option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => setIsSupplierModalOpen(true)}
-                      className="px-2.5 py-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-lg text-indigo-600 dark:text-indigo-400 transition-colors cursor-pointer"
-                      title="Add new supplier"
-                    >
-                      <UserPlus className="h-4 w-4" />
-                    </button>
+                  <div className="space-y-1">
+                    <div className="flex gap-2">
+                      <select
+                        value={newItemData.supplier_id}
+                        onChange={(e) => {
+                          setNewItemData({ ...newItemData, supplier_id: e.target.value });
+                          if (createItemErrors.supplier_id) setCreateItemErrors(prev => ({ ...prev, supplier_id: undefined }));
+                        }}
+                        className={`flex-1 px-3 py-2 border rounded-lg text-sm bg-white dark:bg-slate-950 focus:ring-2 focus:ring-blue-500 outline-none ${
+                          createItemErrors.supplier_id ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                        }`}
+                      >
+                        {suppliers.map((s) => (
+                          <option key={s.supplier_id} value={s.supplier_id}>{s.name} ({s.contact})</option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => setIsSupplierModalOpen(true)}
+                        className="px-2.5 py-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-lg text-indigo-600 dark:text-indigo-400 transition-colors cursor-pointer"
+                        title="Add new supplier"
+                      >
+                        <UserPlus className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <FormFieldError error={createItemErrors.supplier_id} />
                   </div>
                 )}
               </div>
@@ -875,7 +930,7 @@ export default function InventoryDashboard() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleCreateSupplierSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleCreateSupplierSubmit} noValidate className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                   Supplier / Company Name <span className="text-rose-500">*</span>
@@ -884,11 +939,16 @@ export default function InventoryDashboard() {
                   type="text"
                   placeholder="e.g. Fresh Food Distributors"
                   value={newSupplierData.name}
-                  onChange={(e) => setNewSupplierData({ ...newSupplierData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500"
-                  required
+                  onChange={(e) => {
+                    setNewSupplierData({ ...newSupplierData, name: e.target.value });
+                    if (supplierErrors.name) setSupplierErrors(prev => ({ ...prev, name: undefined }));
+                  }}
+                  className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500 ${
+                    supplierErrors.name ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                  }`}
                   autoFocus
                 />
+                <FormFieldError error={supplierErrors.name} />
               </div>
 
               <div>
@@ -901,11 +961,16 @@ export default function InventoryDashboard() {
                     type="tel"
                     placeholder="e.g. +1 234 567 8901"
                     value={newSupplierData.contact}
-                    onChange={(e) => setNewSupplierData({ ...newSupplierData, contact: e.target.value })}
-                    className="w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500"
-                    required
+                    onChange={(e) => {
+                      setNewSupplierData({ ...newSupplierData, contact: e.target.value });
+                      if (supplierErrors.contact) setSupplierErrors(prev => ({ ...prev, contact: undefined }));
+                    }}
+                    className={`w-full pl-9 pr-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500 ${
+                      supplierErrors.contact ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
                 </div>
+                <FormFieldError error={supplierErrors.contact} />
               </div>
 
               {/* Existing suppliers list with delete */}

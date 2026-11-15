@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, Filter, Bed, Sparkles, AlertCircle, ShoppingCart, LogOut, CheckCircle2, MoreVertical, ArrowRightLeft, X, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { roomTransferSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 interface Guest {
   guest_id: string;
@@ -52,6 +54,7 @@ export default function ReceptionistDashboard() {
   const [transferNewRoomId, setTransferNewRoomId] = useState("");
   const [transferReason, setTransferReason] = useState("");
   const [transferSubmitting, setTransferSubmitting] = useState(false);
+  const [transferErrors, setTransferErrors] = useState<Record<string, string | undefined>>({});
 
   useEffect(() => {
     fetchRoomsData();
@@ -149,16 +152,27 @@ export default function ReceptionistDashboard() {
     setTransferGuestName(booking.guest.name);
     setTransferNewRoomId("");
     setTransferReason("");
+    setTransferErrors({});
     setTransferModalOpen(true);
   };
 
   const handleExecuteTransfer = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!transferBookingId || !transferNewRoomId) {
-      toast.error("Please select a new target room.");
+
+    const currentRoom = rooms.find(r => r.room_number === transferCurrentRoomNumber);
+    const validation = validateData(roomTransferSchema, {
+      current_room_id: currentRoom?.room_id || "current",
+      new_room_id: transferNewRoomId,
+      reason: transferReason,
+    });
+
+    if (!validation.success) {
+      setTransferErrors(validation.errors);
+      toast.error(validation.message);
       return;
     }
 
+    setTransferErrors({});
     setTransferSubmitting(true);
     setError("");
     setSuccessMsg("");
@@ -168,8 +182,8 @@ export default function ReceptionistDashboard() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          new_room_id: transferNewRoomId,
-          reason: transferReason.trim() || undefined,
+          new_room_id: validation.data.new_room_id,
+          reason: validation.data.reason || undefined,
         }),
       });
 
@@ -179,6 +193,7 @@ export default function ReceptionistDashboard() {
         setSuccessMsg(msg);
         toast.success(msg);
         setTransferModalOpen(false);
+        setTransferErrors({});
         fetchRoomsData();
       } else {
         const errData = await res.json();
@@ -657,7 +672,7 @@ export default function ReceptionistDashboard() {
               </button>
             </div>
 
-            <form onSubmit={handleExecuteTransfer} className="space-y-4">
+            <form onSubmit={handleExecuteTransfer} noValidate className="space-y-4">
               <div className="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-100 dark:border-slate-800 space-y-1 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-400">Current Room:</span>
@@ -675,9 +690,13 @@ export default function ReceptionistDashboard() {
                 </label>
                 <select
                   value={transferNewRoomId}
-                  onChange={(e) => setTransferNewRoomId(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-xs font-medium focus:ring-2 focus:ring-indigo-500 outline-none"
-                  required
+                  onChange={(e) => {
+                    setTransferNewRoomId(e.target.value);
+                    if (transferErrors.new_room_id) setTransferErrors(prev => ({ ...prev, new_room_id: undefined }));
+                  }}
+                  className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-slate-950 text-xs font-medium focus:ring-2 focus:ring-indigo-500 outline-none ${
+                    transferErrors.new_room_id ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                  }`}
                 >
                   <option value="">-- Choose Target Room --</option>
                   {rooms
@@ -688,6 +707,7 @@ export default function ReceptionistDashboard() {
                       </option>
                     ))}
                 </select>
+                <FormFieldError error={transferErrors.new_room_id} />
               </div>
 
               <div>
@@ -698,9 +718,15 @@ export default function ReceptionistDashboard() {
                   type="text"
                   placeholder="e.g. Guest request, maintenance, room upgrade"
                   value={transferReason}
-                  onChange={(e) => setTransferReason(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-transparent outline-none focus:ring-2 focus:ring-indigo-500"
+                  onChange={(e) => {
+                    setTransferReason(e.target.value);
+                    if (transferErrors.reason) setTransferErrors(prev => ({ ...prev, reason: undefined }));
+                  }}
+                  className={`w-full px-3 py-2 border rounded-xl text-xs bg-transparent outline-none focus:ring-2 focus:ring-indigo-500 ${
+                    transferErrors.reason ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={transferErrors.reason} />
               </div>
 
               <div className="flex gap-2 justify-end pt-2">

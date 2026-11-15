@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { foodOrderFormSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 interface MenuItem {
   item_id: string;
@@ -44,6 +46,7 @@ function NewOrderForm() {
   // Basket state: record mapping item_id to quantity
   const [basket, setBasket] = useState<Record<string, number>>({});
   const [dietaryNotes, setDietaryNotes] = useState("");
+  const [orderErrors, setOrderErrors] = useState<Record<string, string | undefined>>({});
 
   useEffect(() => {
     fetchMenu();
@@ -82,11 +85,6 @@ function NewOrderForm() {
   };
 
   const handlePlaceOrder = async () => {
-    if (!bookingId) {
-      toast.error("Missing active booking reference.");
-      return;
-    }
-
     const orderItems = Object.entries(basket).map(([itemId, qty]) => {
       const itemDetails = menuItems.find((i) => i.item_id === itemId);
       return {
@@ -96,10 +94,18 @@ function NewOrderForm() {
       };
     });
 
-    if (orderItems.length === 0) {
-      toast.error("Please add at least one item to your basket.");
+    const validation = validateData(foodOrderFormSchema, {
+      booking_id: bookingId || "",
+      items: orderItems,
+      dietary_notes: dietaryNotes,
+    });
+
+    if (!validation.success) {
+      setOrderErrors(validation.errors);
+      toast.error(validation.message);
       return;
     }
+    setOrderErrors({});
 
     setSubmitting(true);
     setError("");
@@ -296,6 +302,11 @@ function NewOrderForm() {
           {basketItemsCount === 0 ? (
             <div className="text-center py-8 text-xs text-slate-400 italic">
               Basket is empty. Select items from the menu to build the room service order.
+              {orderErrors.items && (
+                <div className="mt-2">
+                  <FormFieldError error={orderErrors.items} />
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
@@ -330,9 +341,20 @@ function NewOrderForm() {
                   rows={2}
                   placeholder="e.g. Nut allergy, gluten-free, extra spicy..."
                   value={dietaryNotes}
-                  onChange={(e) => setDietaryNotes(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none resize-none focus:ring-2 focus:ring-blue-500"
+                  onChange={(e) => {
+                    setDietaryNotes(e.target.value);
+                    if (orderErrors.dietary_notes) {
+                      setOrderErrors(prev => {
+                        const { dietary_notes, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
+                  className={`w-full px-3 py-2 border rounded-lg text-xs bg-transparent outline-none resize-none focus:ring-2 focus:ring-blue-500 ${
+                    orderErrors.dietary_notes ? "border-rose-500 ring-rose-500/20" : "border-slate-200 dark:border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={orderErrors.dietary_notes} />
               </div>
 
               <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex justify-between items-center text-base font-bold text-slate-850 dark:text-slate-100">
