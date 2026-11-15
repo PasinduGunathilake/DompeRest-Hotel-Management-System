@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, Filter, Bed, Sparkles, AlertCircle, ShoppingCart, LogOut, CheckCircle2, MoreVertical, ArrowRightLeft, X } from "lucide-react";
+import { Search, Filter, Bed, Sparkles, AlertCircle, ShoppingCart, LogOut, CheckCircle2, MoreVertical, ArrowRightLeft, X, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
 
 interface Guest {
   guest_id: string;
@@ -39,6 +40,9 @@ export default function ReceptionistDashboard() {
   const [selectedFloor, setSelectedFloor] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [selectedType, setSelectedType] = useState("all");
+
+  // Dropdown open states
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
 
   // Transfer Room Modal State
   const [transferModalOpen, setTransferModalOpen] = useState(false);
@@ -235,6 +239,23 @@ export default function ReceptionistDashboard() {
     setSelectedType("all");
   };
 
+  const getStatusColor = (status: Room["status"]) => {
+    switch (status) {
+      case "Available":
+        return "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900";
+      case "Occupied":
+        return "bg-blue-50 text-blue-700 dark:bg-blue-950/20 dark:text-blue-400 border-blue-200 dark:border-blue-900";
+      case "Dirty":
+        return "bg-rose-50 text-rose-700 dark:bg-rose-950/20 dark:text-rose-400 border-rose-200 dark:border-rose-900";
+      case "Cleaning_In_Progress":
+        return "bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400 border-amber-200 dark:border-amber-900";
+      case "Cleaned":
+        return "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/20 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900";
+      default:
+        return "bg-slate-50 text-slate-700 border-slate-200";
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Top Header & Fast Action Bar */}
@@ -391,6 +412,10 @@ export default function ReceptionistDashboard() {
             const activeBooking = room.bookings?.[0];
             const dropdownId = `dropdown-${room.room_id}`;
             const isDropdownOpen = openDropdownId === dropdownId;
+            const isAvailable = room.status === "Available";
+            const isDirty = room.status === "Dirty";
+            const isCleaning = room.status === "Cleaning_In_Progress";
+            const isCleaned = room.status === "Cleaned";
 
             return (
               <div
@@ -500,29 +525,35 @@ export default function ReceptionistDashboard() {
                           </button>
                         )}
                       </div>
-                    ) : isAvailable ? (
-                      <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                        <span>Ready for immediate guest check-in</span>
-                      </div>
-                    ) : isDirty ? (
-                      <div className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5">
-                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                        <span>Checked out • Awaiting cleaning</span>
-                      </div>
-                    ) : isCleaning ? (
-                      <div className="text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 shrink-0 animate-pulse" />
-                        <span>Housekeeping currently underway</span>
-                      </div>
-                    ) : isCleaned ? (
-                      <div className="text-xs text-violet-600 dark:text-violet-400 font-medium flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                        <span>Cleaned — pending release inspection</span>
-                      </div>
-                    ) : null}
+                    )}
                   </div>
                 </div>
+
+                {/* Status Indicator Under Header */}
+                <div className="mt-2">
+                  {isAvailable ? (
+                    <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                      <span>Ready for immediate guest check-in</span>
+                    </div>
+                  ) : isDirty ? (
+                    <div className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>Checked out • Awaiting cleaning</span>
+                    </div>
+                  ) : isCleaning ? (
+                    <div className="text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 animate-pulse" />
+                      <span>Housekeeping currently underway</span>
+                    </div>
+                  ) : isCleaned ? (
+                    <div className="text-xs text-violet-600 dark:text-violet-400 font-medium flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                      <span>Cleaned — pending release inspection</span>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
 
                 {/* Body Content */}
                 <div className="flex-1 flex flex-col justify-end mt-2">
@@ -564,7 +595,7 @@ export default function ReceptionistDashboard() {
                         Inspect & Release
                       </button>
                     </div>
-                  )}
+                  ) : null}
 
                   {isDirty && (
                     <button
