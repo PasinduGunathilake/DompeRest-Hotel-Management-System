@@ -190,7 +190,7 @@ function LoginForm() {
               </div>
               <div>
                 <span className="text-base font-bold tracking-tight text-white">
-                  GrandPlaza
+                  DompeRest HMS
                 </span>
               </div>
             </div>
@@ -316,7 +316,7 @@ function LoginForm() {
               <ShieldCheck className="h-4 w-4" />
               <span>Encrypted Role Portal</span>
             </div>
-            <span>© 2026 GrandPlaza Hotel Management ERP</span>
+            <span>© 2026 DompeRest HMS</span>
           </div>
         </div>
 
@@ -358,7 +358,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#0a0f1d] text-slate-400">
-          Loading Grand Horizon Portal...
+          Loading DompeRest HMS Portal...
         </div>
       }
     >

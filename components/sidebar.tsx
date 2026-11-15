@@ -133,9 +133,9 @@ export default function Sidebar({ user, isMobileOpen, setIsMobileOpen }: Sidebar
       {/* Sidebar Header */}
       <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800 shrink-0">
         {!isCollapsed ? (
-          <span className="text-lg font-bold tracking-wider text-blue-400">GRAND PLAZA</span>
+          <span className="text-lg font-bold tracking-wider text-blue-400">DompeRest HMS</span>
         ) : (
-          <span className="text-lg font-bold text-blue-400 mx-auto lg:block hidden">G</span>
+          <span className="text-lg font-bold text-blue-400 mx-auto lg:block hidden">D</span>
         )}
 
         {/* Mobile Close Button */}
