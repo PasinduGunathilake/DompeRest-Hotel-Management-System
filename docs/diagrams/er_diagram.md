@@ -1,6 +1,6 @@
-# Grand Plaza Hotel Management System - Entity Relationship Diagram
+# DompeRest Hotel Management System - Entity Relationship Diagram
 
-This document contains the complete Entity Relationship (ER) specification for the **Grand Plaza Hotel Management System (HMS)**. All schemas, entities, data types, constraints, and cardinalities are strictly derived from the production PostgreSQL database schema defined via Prisma (`prisma/schema.prisma`), database migrations (`supabase/migrations`), application controllers, and service layers.
+This document contains the complete Entity Relationship (ER) specification for the **DompeRest Hotel Management System (HMS)**. All schemas, entities, data types, constraints, and cardinalities are strictly derived from the production PostgreSQL database schema defined via Prisma (`prisma/schema.prisma`), database migrations (`supabase/migrations`), application controllers, and service layers.
 
 ---
 

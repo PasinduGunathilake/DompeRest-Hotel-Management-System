@@ -51,7 +51,7 @@ describe("Compliance Sanitizer & Cryptographic Security", () => {
   });
 
   it("should compute deterministic SHA-256 digests and safe session hashes", () => {
-    const sampleText = "Grand Plaza Hotel Compliance Event 2026-08-23";
+    const sampleText = "DompeRest Hotel Compliance Event 2026-08-23";
     const hash1 = computeSha256(sampleText);
     const hash2 = computeSha256(sampleText);
 

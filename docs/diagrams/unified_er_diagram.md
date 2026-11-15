@@ -1,6 +1,6 @@
-# Grand Plaza Hotel Management System — Unified Entity Relationship Diagram
+# DompeRest Hotel Management System — Unified Entity Relationship Diagram
 
-This document contains the **single, unified Entity Relationship (ER) Diagram** for the entire Grand Plaza Hotel Management System (HMS). It brings together every database entity, table, and schema file across all application modules into one comprehensive, interconnected model.
+This document contains the **single, unified Entity Relationship (ER) Diagram** for the entire DompeRest Hotel Management System (HMS). It brings together every database entity, table, and schema file across all application modules into one comprehensive, interconnected model.
 
 All entities, data types, primary keys, foreign keys, and cardinalities are strictly derived from the production schema (`prisma/schema.prisma`), database migrations (`supabase/migrations`), and backend service logic.
 

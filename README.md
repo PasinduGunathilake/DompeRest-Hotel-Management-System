@@ -1,4 +1,4 @@
-# Grand Plaza Hotel Management System (HMS) — Developer Manual & System Guide
+# DompeRest Hotel Management System (HMS) — Developer Manual & System Guide
 
 **Date:** 28 October 2026  
 **Team:** Hotel Systems  
@@ -36,12 +36,12 @@
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document serves as an exhaustive technical guide and developer reference for the **Grand Plaza Hotel Management System (HMS)**, an enterprise web application designed to streamline, synchronize, and digitize core hospitality operations within boutique and luxury hotels.
+This document serves as an exhaustive technical guide and developer reference for the **DompeRest Hotel Management System (HMS)**, an enterprise web application designed to streamline, synchronize, and digitize core hospitality operations within boutique and luxury hotels.
 
-The manual provides an in-depth architectural breakdown, database relational design specifications, role-based access control (RBAC) definitions, critical domain transaction lifecycles, and testing methodologies for incoming software engineers, systems analysts, and technical evaluators. By centralizing guest reservations, dynamic multi-rate billing folios, room transfers, room-service culinary orders, and automated housekeeping dispatches, Grand Plaza HMS eliminates fragmented paperwork, prevents billing leakage, and ensures regulatory compliance.
+The manual provides an in-depth architectural breakdown, database relational design specifications, role-based access control (RBAC) definitions, critical domain transaction lifecycles, and testing methodologies for incoming software engineers, systems analysts, and technical evaluators. By centralizing guest reservations, dynamic multi-rate billing folios, room transfers, room-service culinary orders, and automated housekeeping dispatches, DompeRest HMS eliminates fragmented paperwork, prevents billing leakage, and ensures regulatory compliance.
 
 ### 1.2 About the Software
-Grand Plaza HMS is an internal, staff-facing web platform developed using a modern full-stack TypeScript architecture on the **Next.js (App Router)** and **React 19** framework. It establishes a real-time operational bridge across six distinct hotel staff roles: **System Administrator**, **Hotel Owner**, **General Manager**, **Front Desk Receptionist**, **Kitchen Cook**, and **Housekeeping Cleaner**.
+DompeRest HMS is an internal, staff-facing web platform developed using a modern full-stack TypeScript architecture on the **Next.js (App Router)** and **React 19** framework. It establishes a real-time operational bridge across six distinct hotel staff roles: **System Administrator**, **Hotel Owner**, **General Manager**, **Front Desk Receptionist**, **Kitchen Cook**, and **Housekeeping Cleaner**.
 
 Backend operations leverage Next.js Server Actions and Route Handlers coupled with **Prisma ORM (v6.19)** and **PostgreSQL**. The platform features:
 * **Interactive Room Matrix Grid:** Color-coded room tracking (`Available`, `Occupied`, `Dirty`, `Cleaning_In_Progress`, `Cleaned`) with immediate check-in and future booking scheduling.
@@ -287,7 +287,7 @@ The relational database architecture is defined in `prisma/schema.prisma` and co
 
 ## 4. Getting Started & Local Setup
 
-Follow these steps to run the Grand Plaza Hotel Management System locally:
+Follow these steps to run the DompeRest Hotel Management System locally:
 
 ### Prerequisites & Installation Steps
 

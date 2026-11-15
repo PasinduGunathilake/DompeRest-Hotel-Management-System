@@ -392,7 +392,7 @@ export default function GuestDirectory() {
       doc.setFont("helvetica", "bold");
       doc.setFontSize(16);
       doc.setTextColor(255, 255, 255);
-      doc.text("GRAND PLAZA HOTEL & RESORTS", 14, 15);
+      doc.text("DompeRest HOTEL & RESORTS", 14, 15);
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
@@ -550,7 +550,7 @@ export default function GuestDirectory() {
       doc.text("Guest Signature / Acceptance", pageWidth - 70, footerY + 5);
 
       doc.setFontSize(6.5);
-      doc.text("Grand Plaza Hotel Management System — Confidential Official Guest Ledger", pageWidth / 2, pageHeight - 8, { align: "center" });
+      doc.text("DompeRest Hotel Management System — Confidential Official Guest Ledger", pageWidth / 2, pageHeight - 8, { align: "center" });
 
       // Save and download PDF
       const cleanGuestName = (selectedGuest.name || "Guest").replace(/[^a-zA-Z0-9_-]/g, "_");

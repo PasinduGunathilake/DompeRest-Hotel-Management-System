@@ -1,6 +1,6 @@
-# Grand Plaza Hotel Management System (HMS) — Comprehensive End-to-End Sequence Diagram
+# DompeRest Hotel Management System (HMS) — Comprehensive End-to-End Sequence Diagram
 
-This document contains the complete enterprise UML Sequence Diagram for the **Grand Plaza Hotel Management System (HMS)**, incorporating all system roles and architectural tiers.
+This document contains the complete enterprise UML Sequence Diagram for the **DompeRest Hotel Management System (HMS)**, incorporating all system roles and architectural tiers.
 
 ---
 

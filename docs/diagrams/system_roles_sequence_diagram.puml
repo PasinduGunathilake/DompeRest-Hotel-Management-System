@@ -1,5 +1,5 @@
 @startuml
-title Grand Plaza Hotel Management System (HMS) - End-to-End Enterprise Sequence Diagram (All Roles)
+title DompeRest Hotel Management System (HMS) - End-to-End Enterprise Sequence Diagram (All Roles)
 autonumber "<b>[00]</b>"
 skinparam roundcorner 6
 skinparam shadowing false

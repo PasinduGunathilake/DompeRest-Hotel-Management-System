@@ -1,6 +1,6 @@
-# Grand Plaza Hotel Management System (HMS) — System Architecture Overview
+# DompeRest Hotel Management System (HMS) — System Architecture Overview
 
-This document provides a comprehensive architectural specification of the **Grand Plaza Hotel Management System (HMS)**. The system is built on a multi-tier, decoupled enterprise architecture designed for luxury boutique hotel operations. It leverages Next.js (App Router with React 19), NextAuth.js authentication, Prisma ORM, a PostgreSQL relational database on Supabase, Cloudinary media storage, and an append-only cryptographic compliance archiving subsystem.
+This document provides a comprehensive architectural specification of the **DompeRest Hotel Management System (HMS)**. The system is built on a multi-tier, decoupled enterprise architecture designed for luxury boutique hotel operations. It leverages Next.js (App Router with React 19), NextAuth.js authentication, Prisma ORM, a PostgreSQL relational database on Supabase, Cloudinary media storage, and an append-only cryptographic compliance archiving subsystem.
 
 ---
 
