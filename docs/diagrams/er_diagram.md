@@ -19,7 +19,7 @@ erDiagram
     Staff ||--o{ Attendance : "logs_attendance"
     Staff ||--o{ Payment : "processes_payments"
     Staff |o--o{ Guest : "verifies_guest"
-    Staff |o--o{ CleaningTask : "assigned_task"
+    Staff |o--o{ CleaningTask : " _task"
     Staff ||--o{ RoomRate : "creates_rate"
     Staff ||--o{ Notice : "posts_notice"
     Staff ||--o{ AuditLog : "triggers_audit"
@@ -113,7 +113,6 @@ erDiagram
         string address "Residential address"
         string id_type "Official document type"
         string id_number "Government document ID"
-        string id_doc_url "Cloud storage document URL"
         boolean id_verified "Default false"
         string verified_by FK "References Staff"
     }
