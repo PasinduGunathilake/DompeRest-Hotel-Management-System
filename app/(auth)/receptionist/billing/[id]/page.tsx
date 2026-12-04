@@ -3,6 +3,8 @@
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, DollarSign, ArrowLeft, CreditCard, ShieldAlert, CheckCircle, Receipt, Download } from "lucide-react";
+import { billingCheckoutSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 interface Guest {
   name: string;
@@ -77,6 +79,7 @@ export default function CheckoutBillingPage({
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [referenceNumber, setReferenceNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [checkoutErrors, setCheckoutErrors] = useState<Record<string, string | undefined>>({});
 
   useEffect(() => {
     fetchBillingData();
@@ -132,6 +135,24 @@ export default function CheckoutBillingPage({
 
   const handleCheckout = async () => {
     setError("");
+
+    const validation = validateData(billingCheckoutSchema, {
+      room_charges,
+      food_charges: totalFoodCharges,
+      other_charges: otherCharges,
+      discount: discount,
+      grand_total: grandTotal,
+      payment_method: paymentMethod,
+      reference_number: referenceNumber,
+    });
+
+    if (!validation.success) {
+      setCheckoutErrors(validation.errors);
+      setError(validation.message);
+      return;
+    }
+    setCheckoutErrors({});
+
     setSubmitting(true);
 
     try {
@@ -383,10 +404,21 @@ export default function CheckoutBillingPage({
                     min="0"
                     step="0.01"
                     value={otherCharges}
-                    onChange={(e) => setOtherCharges(e.target.value)}
-                    className="w-full pl-9 pr-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={(e) => {
+                      setOtherCharges(e.target.value);
+                      if (checkoutErrors.other_charges) {
+                        setCheckoutErrors((prev) => {
+                          const { other_charges, ...rest } = prev;
+                          return rest;
+                        });
+                      }
+                    }}
+                    className={`w-full pl-9 pr-3 py-1.5 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                      checkoutErrors.other_charges ? "border-rose-500 ring-rose-500/20" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
                 </div>
+                <FormFieldError error={checkoutErrors.other_charges} />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Adjustments Notes</label>
@@ -409,10 +441,21 @@ export default function CheckoutBillingPage({
                   min="0"
                   step="0.01"
                   value={discount}
-                  onChange={(e) => setDiscount(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={(e) => {
+                    setDiscount(e.target.value);
+                    if (checkoutErrors.discount) {
+                      setCheckoutErrors((prev) => {
+                        const { discount, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
+                  className={`w-full pl-9 pr-3 py-1.5 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                    checkoutErrors.discount ? "border-rose-500 ring-rose-500/20" : "border-slate-200 dark:border-slate-800"
+                  }`}
                 />
               </div>
+              <FormFieldError error={checkoutErrors.discount} />
             </div>
           </div>
         </div>
@@ -488,9 +531,20 @@ export default function CheckoutBillingPage({
                 type="text"
                 placeholder="e.g. TXN99827161"
                 value={referenceNumber}
-                onChange={(e) => setReferenceNumber(e.target.value)}
-                className="w-full px-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
+                onChange={(e) => {
+                  setReferenceNumber(e.target.value);
+                  if (checkoutErrors.reference_number) {
+                    setCheckoutErrors((prev) => {
+                      const { reference_number, ...rest } = prev;
+                      return rest;
+                    });
+                  }
+                }}
+                className={`w-full px-3 py-1.5 border rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                  checkoutErrors.reference_number ? "border-rose-500 ring-rose-500/20" : "border-slate-200 dark:border-slate-800"
+                }`}
               />
+              <FormFieldError error={checkoutErrors.reference_number} />
             </div>
           </div>
 

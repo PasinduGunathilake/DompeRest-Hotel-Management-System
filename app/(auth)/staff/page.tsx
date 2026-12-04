@@ -4,6 +4,8 @@ import { canManageStaff, hasRole, roleLabel, STAFF_ROLES } from "@/lib/roles";
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
+import { createStaffSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 import {
   Users,
   Plus,
@@ -62,6 +64,7 @@ export default function StaffManagement() {
   const [contactNumber, setContactNumber] = useState("");
   const [email, setEmail] = useState("");
   const [salary, setSalary] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
   // Attendance History Modal State
   const [showHistoryModal, setShowHistoryModal] = useState(false);
@@ -157,6 +160,26 @@ export default function StaffManagement() {
   const handleCreateStaff = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
+
+    const validation = validateData(createStaffSchema, {
+      username,
+      password,
+      role,
+      first_name: firstName,
+      last_name: lastName,
+      department,
+      contact_number: contactNumber,
+      email,
+      salary,
+    });
+
+    if (!validation.success) {
+      setFieldErrors(validation.errors);
+      setFormError(validation.message);
+      return;
+    }
+
+    setFieldErrors({});
     setSubmitting(true);
 
     try {
@@ -164,15 +187,15 @@ export default function StaffManagement() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          username,
-          password,
-          role,
-          first_name: firstName,
-          last_name: lastName,
-          department,
-          contact_number: contactNumber,
-          email,
-          salary: parseFloat(salary),
+          username: validation.data.username,
+          password: validation.data.password,
+          role: validation.data.role,
+          first_name: validation.data.first_name,
+          last_name: validation.data.last_name,
+          department: validation.data.department,
+          contact_number: validation.data.contact_number,
+          email: validation.data.email,
+          salary: validation.data.salary,
         }),
       });
 
@@ -188,6 +211,7 @@ export default function StaffManagement() {
         setContactNumber("");
         setEmail("");
         setSalary("");
+        setFieldErrors({});
         fetchStaff();
       } else {
         const data = await res.json();
@@ -413,7 +437,7 @@ export default function StaffManagement() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateStaff} className="p-6 space-y-4">
+            <form onSubmit={handleCreateStaff} noValidate className="p-6 space-y-4">
               {formError && (
                 <div className="flex items-center gap-2 p-3 bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 text-xs border border-rose-100 dark:border-rose-950 rounded-lg">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -424,57 +448,77 @@ export default function StaffManagement() {
               {/* Grid 2-col */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-500">First Name</label>
+                  <label className="text-xs font-semibold text-slate-500">First Name *</label>
                   <input
                     type="text"
-                    required
                     value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    onChange={(e) => {
+                      setFirstName(e.target.value);
+                      if (fieldErrors.first_name) setFieldErrors(prev => ({ ...prev, first_name: undefined }));
+                    }}
                     placeholder="e.g. John"
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
+                    className={`w-full px-3 py-2 border rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs ${
+                      fieldErrors.first_name ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.first_name} />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-500">Last Name</label>
+                  <label className="text-xs font-semibold text-slate-500">Last Name *</label>
                   <input
                     type="text"
-                    required
                     value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
+                    onChange={(e) => {
+                      setLastName(e.target.value);
+                      if (fieldErrors.last_name) setFieldErrors(prev => ({ ...prev, last_name: undefined }));
+                    }}
                     placeholder="e.g. Doe"
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
+                    className={`w-full px-3 py-2 border rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs ${
+                      fieldErrors.last_name ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.last_name} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-500">Username</label>
+                  <label className="text-xs font-semibold text-slate-500">Username *</label>
                   <input
                     type="text"
-                    required
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      if (fieldErrors.username) setFieldErrors(prev => ({ ...prev, username: undefined }));
+                    }}
                     placeholder="Username for login"
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
+                    className={`w-full px-3 py-2 border rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs ${
+                      fieldErrors.username ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.username} />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-500">Password</label>
+                  <label className="text-xs font-semibold text-slate-500">Password *</label>
                   <input
                     type="password"
-                    required
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: undefined }));
+                    }}
                     placeholder="Password for login"
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
+                    className={`w-full px-3 py-2 border rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs ${
+                      fieldErrors.password ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.password} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-500">Role</label>
+                  <label className="text-xs font-semibold text-slate-500">Role *</label>
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
@@ -488,57 +532,78 @@ export default function StaffManagement() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-500">Department</label>
+                  <label className="text-xs font-semibold text-slate-500">Department *</label>
                   <input
                     type="text"
-                    required
                     value={department}
-                    onChange={(e) => setDepartment(e.target.value)}
+                    onChange={(e) => {
+                      setDepartment(e.target.value);
+                      if (fieldErrors.department) setFieldErrors(prev => ({ ...prev, department: undefined }));
+                    }}
                     placeholder="e.g. Management, Kitchen"
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
+                    className={`w-full px-3 py-2 border rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs ${
+                      fieldErrors.department ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.department} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-500">Email Address</label>
+                  <label className="text-xs font-semibold text-slate-500">Email Address *</label>
                   <input
                     type="email"
-                    required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: undefined }));
+                    }}
                     placeholder="e.g. john@hotel.com"
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
+                    className={`w-full px-3 py-2 border rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs ${
+                      fieldErrors.email ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.email} />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-500">Contact Number</label>
+                  <label className="text-xs font-semibold text-slate-500">Contact Number *</label>
                   <input
                     type="text"
-                    required
                     value={contactNumber}
-                    onChange={(e) => setContactNumber(e.target.value)}
+                    onChange={(e) => {
+                      setContactNumber(e.target.value);
+                      if (fieldErrors.contact_number) setFieldErrors(prev => ({ ...prev, contact_number: undefined }));
+                    }}
                     placeholder="Contact digits"
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
+                    className={`w-full px-3 py-2 border rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs ${
+                      fieldErrors.contact_number ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.contact_number} />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-500">Salary (Monthly Rs.)</label>
+                <label className="text-xs font-semibold text-slate-500">Salary (Monthly Rs.) *</label>
                 <div className="relative">
                   <span className="absolute left-3 top-2.5 text-xs text-slate-400 font-semibold">Rs.</span>
                   <input
                     type="number"
                     step="0.01"
-                    required
+                    min="0"
                     value={salary}
-                    onChange={(e) => setSalary(e.target.value)}
+                    onChange={(e) => {
+                      setSalary(e.target.value);
+                      if (fieldErrors.salary) setFieldErrors(prev => ({ ...prev, salary: undefined }));
+                    }}
                     placeholder="3500.00"
-                    className="w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs"
+                    className={`w-full pl-9 pr-3 py-2 border rounded-xl bg-slate-50 dark:bg-slate-900/50 focus:outline-none text-xs ${
+                      fieldErrors.salary ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
                 </div>
+                <FormFieldError error={fieldErrors.salary} />
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-900 mt-6">

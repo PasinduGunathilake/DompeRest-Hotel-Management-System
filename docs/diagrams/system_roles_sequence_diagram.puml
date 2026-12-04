@@ -1,0 +1,583 @@
+@startuml
+title DompeRest Hotel Management System (HMS) - End-to-End Enterprise Sequence Diagram (All Roles)
+autonumber "<b>[00]</b>"
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam BoxPadding 8
+skinparam ParticipantPadding 8
+
+' ==============================================================================
+' COLOR PALETTE & STYLING
+' ==============================================================================
+skinparam sequence {
+    ArrowColor #2563EB
+    ArrowThickness 1.2
+    ActorBorderColor #1E3A8A
+    LifeLineBorderColor #94A3B8
+    LifeLineBackgroundColor #F8FAFC
+    GroupBorderColor #475569
+    GroupHeaderFontColor #0F172A
+    GroupBackgroundColor #F1F5F9
+}
+
+' ==============================================================================
+' ACTORS (ALL ROLES)
+' ==============================================================================
+actor "Hotel Guest\n(External)" as Guest #F8FAFC
+actor "Front Desk\nReceptionist" as Receptionist #EFF6FF
+actor "Kitchen Cook\n(Cooker)" as Cooker #FFF7ED
+actor "Housekeeper\n(Cleaner)" as Cleaner #FAF5FF
+actor "Operations\nManager" as Manager #F0FDF4
+actor "Hotel Owner /\nSystem Admin" as Owner #FEF3C7
+
+' ==============================================================================
+' PARTICIPANTS / SYSTEM LAYERS
+' ==============================================================================
+box "1. Presentation Layer (Role-Tailored Client Portals)" #F8FAFC
+    participant "Front Desk UI\n(/receptionist)" as RecUI #FFFFFF
+    participant "Kitchen Display (KDS)\n(/kitchen)" as KitchenUI #FFFFFF
+    participant "Housekeeper Mobile\n(/cleaner)" as CleanerUI #FFFFFF
+    participant "Operations Portal\n(/dashboard, /inventory)" as ManagerUI #FFFFFF
+    participant "Compliance Portal\n(/compliance)" as OwnerUI #FFFFFF
+end box
+
+box "2. API Gateway & Security Layer" #F1F5F9
+    participant "Route Middleware\n(middleware.ts)" as MW #FFFFFF
+    participant "NextAuth Handler\n(/api/auth/[...nextauth])" as AuthAPI #FFFFFF
+    participant "Core REST APIs\n(/api/*)" as API #FFFFFF
+end box
+
+box "3. Domain Services & Business Logic Layer (lib/)" #F0FDF4
+    participant "PricingEngine\n(billing-logic.ts)" as PricingSvc #FFFFFF
+    participant "CheckoutService\n(checkout-service.ts)" as CheckoutSvc #FFFFFF
+    participant "TaskDispatcher\n(Load Balancer)" as TaskSvc #FFFFFF
+    participant "InvoiceService\n(invoice-service.ts)" as InvoiceSvc #FFFFFF
+    participant "NotificationService\n(notifications.ts)" as NotifSvc #FFFFFF
+    participant "ComplianceLogger\n(compliance/logger.ts)" as CompSvc #FFFFFF
+end box
+
+box "4. Data & Storage Layer" #FEF3C7
+    participant "PrismaClient\n(prisma.$transaction)" as Prisma #FFFFFF
+    database "PostgreSQL DB\n(Supabase Store)" as DB #FFFBEB
+    participant "Cloudinary CDN\n(Document Storage)" as CloudCDN #FFFFFF
+    database "Cold Compliance Storage\n(SHA-256 JSONL Archives)" as ArchiveStore #FFFFFF
+end box
+
+' ==============================================================================
+' LIFELINES & INTERACTIONS
+' ==============================================================================
+
+== Phase 1: Authentication & Automated Shift Clock-In (All Roles) ==
+
+note over Receptionist, Owner: Applicable to all staff roles upon shift entry (Owner, Manager, Receptionist, Cooker, Cleaner)
+Receptionist -> RecUI: Enters username & password, clicks "Sign In"
+activate RecUI
+
+RecUI -> MW: HTTP POST /api/auth/callback/credentials
+activate MW
+MW -> AuthAPI: Forward credentials payload
+activate AuthAPI
+
+AuthAPI -> Prisma: prisma.staff.findUnique({ where: { username } })
+activate Prisma
+Prisma -> DB: SELECT * FROM "Staff" WHERE username = ? AND is_active = true
+activate DB
+DB --> Prisma: Return staff account record with password_hash & role
+deactivate DB
+Prisma --> AuthAPI: Staff record
+deactivate Prisma
+
+AuthAPI -> AuthAPI: Verify Bcrypt salted hash (Self Message)
+
+alt Invalid Credentials or Inactive Account
+    AuthAPI --> RecUI: Return 401 Unauthorized (Invalid credentials)
+    RecUI --> Receptionist: Display error toast: "Invalid username or password"
+else Valid Credentials Authenticated
+    AuthAPI -> Prisma: Check today's clock-in: prisma.attendance.findFirst(...)
+    activate Prisma
+    Prisma -> DB: SELECT * FROM "Attendance" WHERE staff_id = ? AND date = CURRENT_DATE
+    activate DB
+    DB --> Prisma: null (No shift record for today)
+    deactivate DB
+    Prisma --> AuthAPI: Attendance null
+    deactivate Prisma
+
+    opt Automated Shift Clock-In Triggered
+        AuthAPI -> Prisma: prisma.attendance.create(status='present', clock_in=now())
+        activate Prisma
+        Prisma -> DB: INSERT INTO "Attendance" (staff_id, date, status, clock_in)
+        activate DB
+        DB --> Prisma: Record created
+        deactivate DB
+        Prisma --> AuthAPI: Attendance created
+        deactivate Prisma
+
+        AuthAPI ->> NotifSvc: notifyShiftClockIn(staff_id, role, department)
+        activate NotifSvc
+        NotifSvc ->> ManagerUI: Broadcast attendance notification to Manager header bell
+        deactivate NotifSvc
+    end
+
+    AuthAPI -> AuthAPI: Issue stateless signed JWT (with staff_id, role, department)
+    AuthAPI --> MW: JWT Session Token
+    deactivate AuthAPI
+    MW --> RecUI: HTTP 200 OK (Set-Cookie: session-token)
+    deactivate MW
+    RecUI --> Receptionist: Redirect to Role Portal (/receptionist)
+    deactivate RecUI
+end
+
+== Phase 2: Guest Reservation, ID Verification & Dynamic Rate Calculation ==
+
+Guest -> Receptionist: Requests room reservation & provides physical ID / Passport
+activate Receptionist
+Receptionist -> RecUI: Clicks "Available" Room 102 on Room Matrix Grid
+activate RecUI
+RecUI --> Receptionist: Displays Reservation & Guest Onboarding Modal
+
+Receptionist -> RecUI: Enters Guest info & selects ID Document scan
+RecUI -> API: POST /api/upload (multipart/form-data: passport_scan.pdf)
+activate API
+API -> CloudCDN: uploadToCloudinary(file, folder="hotel_guest_documents")
+activate CloudCDN
+CloudCDN --> API: Return secure_url ("https://res.cloudinary.com/.../doc.pdf")
+deactivate CloudCDN
+API --> RecUI: Document URL & validation response
+deactivate API
+
+Receptionist -> RecUI: Selects stay dates (Check-in, Check-out)
+RecUI -> API: GET /api/rates/resolve?room_type=Deluxe&dates=...
+activate API
+API -> PricingSvc: calculateStayPricing(roomType, checkIn, checkOut)
+activate PricingSvc
+
+PricingSvc -> Prisma: prisma.roomRate.findMany(active seasonal multipliers)
+activate Prisma
+Prisma -> DB: SELECT * FROM "RoomRate" WHERE is_active = true
+activate DB
+DB --> Prisma: Active promo / holiday rate multipliers
+deactivate DB
+Prisma --> PricingSvc: RoomRate records
+deactivate Prisma
+
+PricingSvc -> PricingSvc: Resolve dynamic pricing tier (base rate + seasonal multiplier) (Self Message)
+PricingSvc --> API: Computed stay financial breakdown
+deactivate PricingSvc
+API --> RecUI: Itemized stay quote (Rate/night, subtotal, tax)
+deactivate API
+
+Receptionist -> RecUI: Collects advance deposit & clicks "Confirm Check-In"
+RecUI -> API: POST /api/bookings { guest_data, room_id, dates, advance_deposit, id_url }
+activate API
+
+API -> Prisma: prisma.$transaction(...)
+activate Prisma
+Prisma -> DB: INSERT INTO "Guest", INSERT INTO "Booking" (status='Checked_In'),\nINSERT INTO "Payment" (status='paid', type='deposit'),\nUPDATE "Room" SET status='Occupied' WHERE room_id = '102'
+activate DB
+DB --> Prisma: Transaction committed successfully
+deactivate DB
+Prisma --> API: Booking & Check-In confirmed
+deactivate Prisma
+
+API --> RecUI: HTTP 201 Created (Booking details)
+deactivate API
+RecUI -> RecUI: Optimistically update Room Matrix (Shift Room 102 to 🔵 Occupied)
+RecUI --> Receptionist: Displays Confirmation & Keycard Issued prompt
+Receptionist --> Guest: Hands over room keycard & reservation welcome packet
+deactivate Receptionist
+
+== Phase 3: Room Service Order, Kitchen Kanban & Inventory Deduction ==
+
+Guest -> Receptionist: Calls front desk to place room service order (e.g., 2x Ribeye Steak)
+activate Receptionist
+Receptionist -> RecUI: Opens Room Service Tab for Occupied Room 102
+activate RecUI
+RecUI -> API: POST /api/kitchen/orders { booking_id, room_number: 102, items: [...] }
+activate API
+
+API -> Prisma: Validate menu item availability & stock
+activate Prisma
+Prisma -> DB: SELECT * FROM "MenuItem" WHERE id IN (...) AND is_available = true
+activate DB
+DB --> Prisma: Menu items confirmed available
+deactivate DB
+Prisma --> API: Items valid
+deactivate Prisma
+
+API -> Prisma: INSERT INTO "FoodOrder" (status='placed'), INSERT INTO "OrderItem"
+activate Prisma
+Prisma -> DB: Persist FoodOrder & OrderItems
+activate DB
+DB --> Prisma: Order persisted (order_id)
+deactivate DB
+Prisma --> API: FoodOrder record
+deactivate Prisma
+
+API ->> NotifSvc: dispatchNewKitchenOrder(order_id, room_102)
+activate NotifSvc
+NotifSvc ->> KitchenUI: Real-time alert: "New Order for Room 102" (Asynchronous Push)
+deactivate NotifSvc
+API --> RecUI: HTTP 200 OK (Order queued)
+deactivate API
+RecUI --> Receptionist: Toast: "Food order sent to kitchen"
+deactivate RecUI
+deactivate Receptionist
+
+Cooker -> KitchenUI: Observes new order card in "New Orders" column
+activate Cooker
+activate KitchenUI
+Cooker -> KitchenUI: Clicks "Start Preparing"
+KitchenUI -> API: PATCH /api/kitchen/orders/[id] { status: 'preparing' }
+activate API
+API -> Prisma: UPDATE "FoodOrder" SET status = 'preparing'
+activate Prisma
+Prisma -> DB: Update status
+activate DB
+DB --> Prisma: Updated
+deactivate DB
+Prisma --> API: Status updated
+deactivate Prisma
+API --> KitchenUI: HTTP 200 OK
+deactivate API
+KitchenUI -> KitchenUI: Move order card to "Preparing" Kanban column
+
+Cooker -> Cooker: Prepares meal on stove / grill (Self Message)
+
+Cooker -> KitchenUI: Clicks "Mark Served" (Food dispatched to Room 102)
+KitchenUI -> API: PATCH /api/kitchen/orders/[id] { status: 'served' }
+activate API
+
+API -> Prisma: prisma.$transaction(update order status + deduct inventory)
+activate Prisma
+Prisma -> DB: UPDATE "FoodOrder" SET status = 'served'
+activate DB
+DB --> Prisma: FoodOrder updated
+deactivate DB
+
+loop For each ingredient in recipe
+    Prisma -> DB: UPDATE "Inventory" SET current_stock = current_stock - required_qty WHERE id = ingredient_id
+    activate DB
+    DB --> Prisma: Stock updated
+    deactivate DB
+end
+
+Prisma --> API: Inventory deducted & order served
+deactivate Prisma
+
+opt Ingredient stock drops below min_threshold
+    API ->> NotifSvc: sendLowStockAlert(inventory_id, current_stock)
+    activate NotifSvc
+    NotifSvc ->> ManagerUI: Asynchronous Low-Stock Alert badge displayed on Manager portal
+    deactivate NotifSvc
+end
+
+API --> KitchenUI: HTTP 200 OK (Served confirmed)
+deactivate API
+KitchenUI -> KitchenUI: Move card to "Served" archive column
+deactivate KitchenUI
+deactivate Cooker
+
+== Phase 4: Folio Checkout Settlement & Load-Balanced Cleaning Assignment ==
+
+Guest -> Receptionist: Approaches front desk to check out & settle bill
+activate Receptionist
+Receptionist -> RecUI: Clicks "Check Out" on Room 102 card
+activate RecUI
+RecUI -> API: GET /api/bookings/[id]/billing
+activate API
+API -> Prisma: Fetch booking stay nights, unpaid food tabs, & advance deposits
+activate Prisma
+Prisma -> DB: SQL SELECT queries (Booking, FoodOrder, Payment)
+activate DB
+DB --> Prisma: Folio ledger data
+deactivate DB
+Prisma --> API: Booking folio data
+deactivate Prisma
+API --> RecUI: JSON: Itemized Stay, Restaurant Orders ($65), Deposit ($100), Balance Due ($150)
+deactivate API
+
+Receptionist -> RecUI: Selects Payment Method (Card), enters ref #, clicks "Finalize Checkout"
+RecUI -> MW: POST /api/bookings/[id]/checkout { payment_method, ref_no, amount }
+activate MW
+MW -> API: Forward verified request
+deactivate MW
+activate API
+
+API -> CheckoutSvc: processCheckoutTransaction(checkoutPayload)
+activate CheckoutSvc
+
+CheckoutSvc -> CheckoutSvc: Calculate Financials: balanceDue, refundDue, netSettlement (Self Message)
+
+CheckoutSvc -> Prisma: prisma.$transaction(async (tx) => { ... })
+activate Prisma
+note over CheckoutSvc, Prisma: ACID Transaction: Bill, Settlement, Status Shifts, Cleaning Allocation
+
+Prisma -> DB: INSERT INTO "Bill" (booking_id, room_charges, food_charges, total_amount, status='paid')
+activate DB
+DB --> Prisma: Bill created
+deactivate DB
+
+alt refundDue > 0
+    Prisma -> DB: INSERT INTO "Payment" (refund_amount=refundDue, status='refunded')
+    activate DB
+    DB --> Prisma: Refund recorded
+    deactivate DB
+else balanceDue >= 0
+    Prisma -> DB: INSERT INTO "Payment" (amount=balanceDue, status='paid', method='card')
+    activate DB
+    DB --> Prisma: Payment recorded
+    deactivate DB
+end
+
+Prisma -> DB: UPDATE "Booking" SET status = 'Checked_Out' WHERE id = booking_id
+activate DB
+DB --> Prisma: Booking marked Checked_Out
+deactivate DB
+
+Prisma -> DB: UPDATE "Room" SET status = 'Dirty' WHERE room_id = '102'
+activate DB
+DB --> Prisma: Room marked Dirty
+deactivate DB
+
+' Load-Balanced Cleaner Allocation
+CheckoutSvc -> TaskSvc: determineOptimalCleanerAssignment('102')
+activate TaskSvc
+TaskSvc -> Prisma: Find active cleaners clocked in today
+activate Prisma
+Prisma -> DB: SELECT staff_id FROM "Staff" WHERE role = 'Cleaner' AND is_active = true
+activate DB
+DB --> Prisma: Active cleaners list [Cleaner_A, Cleaner_B]
+deactivate DB
+Prisma --> TaskSvc: Cleaners list
+deactivate Prisma
+
+loop For each clocked-in cleaner
+    TaskSvc -> Prisma: Count active tasks: prisma.cleaningTask.count(...)
+    activate Prisma
+    Prisma -> DB: SELECT COUNT(*) FROM "CleaningTask" WHERE assigned_to = cleaner_id AND status IN ('assigned', 'in_progress')
+    activate DB
+    DB --> Prisma: Active task count (Cleaner_A: 1, Cleaner_B: 3)
+    deactivate DB
+    Prisma --> TaskSvc: Task count
+    deactivate Prisma
+end
+
+TaskSvc -> TaskSvc: Select least-burdened cleaner -> Cleaner_A (Self Message)
+TaskSvc --> CheckoutSvc: Return assignedCleanerId = 'Cleaner_A'
+deactivate TaskSvc
+
+Prisma -> DB: INSERT INTO "CleaningTask" (room_id='102', assigned_to='Cleaner_A', status='assigned', priority=1)
+activate DB
+DB --> Prisma: Cleaning task created
+deactivate DB
+
+Prisma --> CheckoutSvc: Transaction committed successfully
+deactivate Prisma
+CheckoutSvc --> API: Checkout result (Bill, Payment, CleaningTask, Cleaner_A)
+deactivate CheckoutSvc
+
+par Parallel Post-Checkout Async Tasks
+    API -> InvoiceSvc: generateInvoicePDF(billData, guestData, stayData)
+    activate InvoiceSvc
+    InvoiceSvc -> InvoiceSvc: Instantiate jsPDF, render header, itemized charges, & tax (Self Message)
+    InvoiceSvc --> API: Return pdfBase64 Data URI
+    deactivate InvoiceSvc
+and
+    API ->> NotifSvc: notifyCleaningAssigned(cleanerId='Cleaner_A', room='102')
+    activate NotifSvc
+    NotifSvc ->> CleanerUI: Push real-time notification to Cleaner's mobile device (Asynchronous Message)
+    deactivate NotifSvc
+and
+    API -> CompSvc: logComplianceEvent(BOOKING_EVENT, "CHECKOUT_SETTLED", staff_id, 90_DAYS)
+    activate CompSvc
+    CompSvc -> Prisma: prisma.complianceLog.create({ expires_at: now() + 90 days, ... })
+    activate Prisma
+    Prisma -> DB: INSERT INTO "ComplianceLog" (authoritative 90-day retention)
+    activate DB
+    DB --> Prisma: Record persisted
+    deactivate DB
+    Prisma --> CompSvc: Compliance record saved
+    deactivate Prisma
+    CompSvc --> API: Compliance logged
+    deactivate CompSvc
+end
+
+API --> RecUI: HTTP 200 OK { success: true, pdfBase64, bill, balanceDue }
+deactivate API
+RecUI -> RecUI: Open PDF receipt in browser print dialog & update room card to 🔴 Dirty
+RecUI --> Receptionist: Displays Checkout Completed dialog
+Receptionist --> Guest: Hands over printed formal invoice receipt & bids farewell
+deactivate Receptionist
+
+== Phase 5: Housekeeping Task Execution & Room Turnaround (Cleaner) ==
+
+Cleaner -> CleanerUI: Cleaner hears push alert vibration, opens Task Queue
+activate Cleaner
+activate CleanerUI
+CleanerUI --> Cleaner: Displays "Room 102 - Check-out Cleaning (Priority 1)"
+
+Cleaner -> CleanerUI: Arrives at Room 102, clicks "Start Cleaning"
+CleanerUI -> API: PATCH /api/cleaner/tasks/[id] { status: 'in_progress' }
+activate API
+API -> Prisma: Update task & room status atomically
+activate Prisma
+Prisma -> DB: UPDATE "CleaningTask" SET status='in_progress', started_at=now();\nUPDATE "Room" SET status='Cleaning_In_Progress' WHERE room_id='102'
+activate DB
+DB --> Prisma: Updated
+deactivate DB
+Prisma --> API: Task & room updated
+deactivate Prisma
+API --> CleanerUI: HTTP 200 OK (Timer started)
+deactivate API
+CleanerUI -> CleanerUI: Update task card badge to 🟡 In Progress
+RecUI -> RecUI: Room matrix updates Room 102 badge to 🟡 Cleaning
+
+Cleaner -> Cleaner: Cleans room, changes linens, sanitizes bathroom, restocks amenities (Self Message)
+
+Cleaner -> CleanerUI: Completes room, clicks "Finish Cleaning"
+CleanerUI -> API: PATCH /api/cleaner/tasks/[id] { status: 'done' }
+activate API
+API -> Prisma: Update task & room status atomically
+activate Prisma
+Prisma -> DB: UPDATE "CleaningTask" SET status='done', completed_at=now();\nUPDATE "Room" SET status='Cleaned' WHERE room_id='102'
+activate DB
+DB --> Prisma: Updated
+deactivate DB
+Prisma --> API: Task completed & room marked Cleaned
+deactivate Prisma
+
+API ->> NotifSvc: notifyRoomCleaned(room='102', cleaner='Cleaner_A')
+activate NotifSvc
+NotifSvc ->> RecUI: Asynchronous alert to Front Desk: "Room 102 is Cleaned & Ready"
+deactivate NotifSvc
+
+API --> CleanerUI: HTTP 200 OK (Task closed)
+deactivate API
+CleanerUI -> CleanerUI: Remove task from active queue
+deactivate CleanerUI
+deactivate Cleaner
+
+RecUI -> RecUI: Shift Room 102 card from 🟡 Cleaning to 🟢 Available / Cleaned
+RecUI --> Receptionist: Room 102 is immediately available for next guest onboarding!
+
+== Phase 6: Manager Operations, Inventory Replenishment & Dynamic Rates ==
+
+Manager -> ManagerUI: Opens Operations Dashboard (/inventory, /rates)
+activate Manager
+activate ManagerUI
+ManagerUI --> Manager: Displays Low-Stock Alert banner (Ribeye Steak: 3 units remaining)
+
+Manager -> ManagerUI: Clicks "Restock Item", enters quantity = 50 & supplier details
+ManagerUI -> API: POST /api/inventory/restock { item_id, quantity: 50, supplier_id }
+activate API
+API -> Prisma: INSERT INTO "RestockOrder", UPDATE "Inventory" SET current_stock = current_stock + 50
+activate Prisma
+Prisma -> DB: Update stock levels & record supplier restock log
+activate DB
+DB --> Prisma: Stock incremented
+deactivate DB
+Prisma --> API: Stock record updated
+deactivate Prisma
+API --> ManagerUI: HTTP 200 OK (Inventory restocked)
+deactivate API
+ManagerUI -> ManagerUI: Clear low-stock warning badge
+
+Manager -> ManagerUI: Navigates to /rates, configures "Weekend Peak Multiplier (+25%)"
+ManagerUI -> API: POST /api/rates { room_type: 'Deluxe', multiplier: 1.25, start_date, end_date }
+activate API
+API -> Prisma: INSERT INTO "RoomRate" (room_type, multiplier, is_active=true)
+activate Prisma
+Prisma -> DB: Persist seasonal rate modifier
+activate DB
+DB --> Prisma: RoomRate created
+deactivate DB
+Prisma --> API: Rate modifier saved
+deactivate Prisma
+API --> ManagerUI: HTTP 201 Created
+deactivate API
+ManagerUI --> Manager: Displays "Rate modifier active for upcoming weekend"
+deactivate ManagerUI
+deactivate Manager
+
+== Phase 7: Owner Forensic Audit, 90-Day Regulatory Compliance & Legal Hold ==
+
+Owner -> OwnerUI: Navigates to restricted Forensic Compliance Portal (/compliance)
+activate Owner
+activate OwnerUI
+
+OwnerUI -> MW: HTTP GET /compliance (with Owner session JWT)
+activate MW
+MW -> MW: Evaluate Role in ['Owner', 'SystemAdmin'] (Self Message)
+MW -> API: Forward authorized compliance request
+deactivate MW
+activate API
+
+API -> Prisma: Log mandatory inspection: prisma.complianceAccessAudit.create(...)
+activate Prisma
+Prisma -> DB: INSERT INTO "ComplianceAccessAudit" (actor_id=Owner, target='/compliance', timestamp=now())
+activate DB
+DB --> Prisma: Mandatory audit access logged
+deactivate DB
+Prisma --> API: Access audit confirmed
+deactivate Prisma
+
+API --> OwnerUI: HTTP 200 OK (Render Forensic Portal Interface)
+deactivate API
+
+Owner -> OwnerUI: Searches audit trail (Date Range, Action="PROCESS_CHECKOUT", Actor="Receptionist")
+OwnerUI -> API: GET /api/compliance/events?action=PROCESS_CHECKOUT&from=...&to=...
+activate API
+API -> Prisma: Query immutable compliance events with retention metadata
+activate Prisma
+Prisma -> DB: SELECT * FROM "ComplianceLog" WHERE action='PROCESS_CHECKOUT' ORDER BY created_at DESC
+activate DB
+DB --> Prisma: Forensic events log dataset
+deactivate DB
+Prisma --> API: Events dataset
+deactivate Prisma
+API --> OwnerUI: JSON forensic log records
+deactivate API
+OwnerUI --> Owner: Renders tabular audit events with payload diffs & actor IP addresses
+
+opt Regulatory Legal Investigation Triggered
+    Owner -> OwnerUI: Clicks "Establish Legal Preservation Hold" (Prevent 90-day auto-purge)
+    OwnerUI -> API: POST /api/compliance/holds { name: "Audit-Case-2026", criteria: {...} }
+    activate API
+    API -> Prisma: INSERT INTO "ComplianceHold" (hold_id, reason, is_active=true, created_by=Owner)
+    activate Prisma
+    Prisma -> DB: Persist legal hold lock
+    activate DB
+    DB --> Prisma: Hold established
+    deactivate DB
+    Prisma --> API: Legal hold active
+    deactivate Prisma
+    API --> OwnerUI: HTTP 201 Created (Hold active badge displayed)
+    deactivate API
+    OwnerUI --> Owner: Legal hold locks targeted events from automated purge
+end
+
+Owner -> OwnerUI: Clicks "Verify Cold Storage Cryptographic Integrity"
+OwnerUI -> API: POST /api/compliance/verify-archives
+activate API
+API -> ArchiveStore: Read daily sealed .jsonl cold archives from storage/compliance/archives/
+activate ArchiveStore
+ArchiveStore --> API: Return daily archive stream & stored SHA-256 digests
+deactivate ArchiveStore
+
+API -> API: Compute cryptographic SHA-256 hash across JSONL records (Self Message)
+API -> API: Compare computed hash against tamper-evident chain digest (Self Message)
+
+alt Hash Mismatch Detected (Tampering Attempt)
+    API --> OwnerUI: HTTP 409 Conflict: "INTEGRITY VIOLATION DETECTED in Archive Chain!"
+    OwnerUI --> Owner: Displays Critical Security Alert banner
+else Hash Verified Successfully
+    API --> OwnerUI: HTTP 200 OK: { verified: true, chainValid: true, algorithm: "SHA-256" }
+    OwnerUI --> Owner: Displays green badge: "All historical compliance archives verified authentic"
+end
+deactivate API
+deactivate OwnerUI
+deactivate Owner
+
+@enduml

@@ -1,6 +1,6 @@
-# 🏨 Grand Plaza Hotel Management System (HMS) — Comprehensive System Documentation & Developer Guide
+# 🏨 DompeRest Hotel Management System (HMS) — Comprehensive System Documentation & Developer Guide
 
-Welcome to the official documentation for the **Grand Plaza Hotel Management System (HMS)**. This document provides an in-depth architectural overview, database design specification, access control policy, portal-by-portal walkthrough, and step-by-step developer guides for this Next.js-based enterprise application.
+Welcome to the official documentation for the **DompeRest Hotel Management System (HMS)**. This document provides an in-depth architectural overview, database design specification, access control policy, portal-by-portal walkthrough, and step-by-step developer guides for this Next.js-based enterprise application.
 
 ---
 
@@ -26,7 +26,7 @@ Welcome to the official documentation for the **Grand Plaza Hotel Management Sys
 
 ## 1. Executive System Overview
 
-The **Grand Plaza HMS** is an internal, staff-only web portal designed to streamline all operational aspects of a boutique luxury hotel. The system enables real-time collaboration between hotel management, front desk receptionists, culinary staff, and the cleaning team. 
+The **DompeRest HMS** is an internal, staff-only web portal designed to streamline all operational aspects of a boutique luxury hotel. The system enables real-time collaboration between hotel management, front desk receptionists, culinary staff, and the cleaning team. 
 
 Key benefits of the system include:
 * **Operational Efficiency**: Automated cleaner task assignments on guest checkout ensure minimal room turnaround times.
@@ -249,7 +249,7 @@ Rather than relying on hardcoded room rates, room stay price calculation is hand
 
 ## 7. Getting Started & Setup Guide
 
-To run the Grand Plaza HMS locally, follow these steps:
+To run the DompeRest HMS locally, follow these steps:
 
 ### 1. Install Dependencies
 Ensure you have Node.js 18+ and npm installed:

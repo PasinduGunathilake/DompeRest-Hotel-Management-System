@@ -1,9 +1,9 @@
-# Grand Plaza Hotel Management System (HMS) — Developer Manual & System Guide
+# DompeRest Hotel Management System (HMS) — Developer Manual & System Guide
 
 **Date:** 28 October 2026  
-**Team:** HMS Development Team  
-**Supervisor:** Dr. (Ms.) J. Samantha Tharani  
-**Mentor:** Ms. Nirupa Ariyarathnam  
+**Team:** Hotel Systems  
+**Supervisor:** Dr. (Mr.) S. Shripharen  
+**Mentor:** Ms. A. Nirupa, Ms. S. Thushan  
 
 ---
 
@@ -36,12 +36,12 @@
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document serves as an exhaustive technical guide and developer reference for the **Grand Plaza Hotel Management System (HMS)**, an enterprise web application designed to streamline, synchronize, and digitize core hospitality operations within boutique and luxury hotels.
+This document serves as an exhaustive technical guide and developer reference for the **DompeRest Hotel Management System (HMS)**, an enterprise web application designed to streamline, synchronize, and digitize core hospitality operations within boutique and luxury hotels.
 
-The manual provides an in-depth architectural breakdown, database relational design specifications, role-based access control (RBAC) definitions, critical domain transaction lifecycles, and testing methodologies for incoming software engineers, systems analysts, and technical evaluators. By centralizing guest reservations, dynamic multi-rate billing folios, room transfers, room-service culinary orders, and automated housekeeping dispatches, Grand Plaza HMS eliminates fragmented paperwork, prevents billing leakage, and ensures regulatory compliance.
+The manual provides an in-depth architectural breakdown, database relational design specifications, role-based access control (RBAC) definitions, critical domain transaction lifecycles, and testing methodologies for incoming software engineers, systems analysts, and technical evaluators. By centralizing guest reservations, dynamic multi-rate billing folios, room transfers, room-service culinary orders, and automated housekeeping dispatches, DompeRest HMS eliminates fragmented paperwork, prevents billing leakage, and ensures regulatory compliance.
 
 ### 1.2 About the Software
-Grand Plaza HMS is an internal, staff-facing web platform developed using a modern full-stack TypeScript architecture on the **Next.js (App Router)** and **React 19** framework. It establishes a real-time operational bridge across six distinct hotel staff roles: **System Administrator**, **Hotel Owner**, **General Manager**, **Front Desk Receptionist**, **Kitchen Cook**, and **Housekeeping Cleaner**.
+DompeRest HMS is an internal, staff-facing web platform developed using a modern full-stack TypeScript architecture on the **Next.js (App Router)** and **React 19** framework. It establishes a real-time operational bridge across six distinct hotel staff roles: **System Administrator**, **Hotel Owner**, **General Manager**, **Front Desk Receptionist**, **Kitchen Cook**, and **Housekeeping Cleaner**.
 
 Backend operations leverage Next.js Server Actions and Route Handlers coupled with **Prisma ORM (v6.19)** and **PostgreSQL**. The platform features:
 * **Interactive Room Matrix Grid:** Color-coded room tracking (`Available`, `Occupied`, `Dirty`, `Cleaning_In_Progress`, `Cleaned`) with immediate check-in and future booking scheduling.
@@ -82,55 +82,10 @@ Backend operations leverage Next.js Server Actions and Route Handlers coupled wi
 ## 2. System Architecture Overview
 
 The system is constructed using a multi-tiered, modular enterprise web architecture optimized for type safety, transactional integrity, and low latency.
+![High Level Architecture](./docs/newDiagrams/High-Level%20Architecture%20-%20Dompe%20Rest%20Hotel%20management%20System.svg)
 
-```
-+-----------------------------------------------------------------------------------+
-|                            1. PRESENTATION LAYER                                  |
-|   Next.js App Router (React 19) | Tailwind CSS | Framer Motion | Recharts | jsPDF |
-|  - Admin Dashboard (/dashboard, /system-admin, /reports, /staff)                  |
-|  - Front Desk Matrix (/receptionist, /receptionist/billing)                       |
-|  - Kitchen Kanban (/kitchen, /kitchen/menu)                                       |
-|  - Housekeeping Portal (/cleaner)                                                 |
-|  - Compliance & Legal Holds (/compliance)                                         |
-+-----------------------------------------------------------------------------------+
-                                         │  (HTTPS / REST / JSON)
-                                         ▼
-+-----------------------------------------------------------------------------------+
-|                            2. API & ROUTING LAYER                                 |
-|  - Edge Security & RBAC Middleware (middleware.ts)                                |
-|  - REST API Gateway (app/api/**/route.ts)                                         |
-|  - NextAuth Credentials & JWT Provider (app/api/auth/[...nextauth])               |
-|  - Multipart File Upload Controller (app/api/upload)                              |
-|  - Notification Dispatch Service (lib/notifications.ts)                           |
-+-----------------------------------------------------------------------------------+
-                                         │
-                                         ▼
-+-----------------------------------------------------------------------------------+
-|                    3. BUSINESS LOGIC & DOMAIN SERVICES LAYER                      |
-|  - Stay Pricing Resolver (lib/billing-logic.ts)                                   |
-|  - Folio Checkout Engine (lib/checkout-service.ts)                                |
-|  - Housekeeping Load Balancer (lib/checkout-service.ts, app/api/cleaner/tasks)   |
-|  - Room Transfer & Urgent Escalation Services                                     |
-|  - Recipe-Driven Stock Depletion Engine                                           |
-|  - PDF Folio Generation Service (lib/invoice-service.ts)                          |
-|  - 90-Day Retention, Chaining & Sanitization Engine (lib/compliance/*)            |
-+-----------------------------------------------------------------------------------+
-                                         │
-                                         ▼
-+-----------------------------------------------------------------------------------+
-|                         4. DATA ACCESS & ORM LAYER                                |
-|  - Prisma Client with Resilience & Retry Wrapper (lib/prisma.ts)                  |
-|  - Relational Schema: 25 Models, 10 Custom Enums (prisma/schema.prisma)           |
-+-----------------------------------------------------------------------------------+
-                                         │
-                                         ▼
-+-----------------------------------------------------------------------------------+
-|                        5. STORAGE & DATABASE LAYER                                |
-|  - PostgreSQL Relational Database (Bookings, Folios, Orders, Accounts)            |
-|  - Sealed JSONL Compliance Archives with SHA-256 Chaining (storage/compliance/*)  |
-|  - Cloudinary Object Storage with Local Disk Fallback (public/uploads)            |
-+-----------------------------------------------------------------------------------+
-```
+
+
 
 ### 1. Presentation Layer
 Encapsulates all client-side surfaces rendered using Next.js App Router, Tailwind CSS, Framer Motion, and Recharts.
@@ -236,95 +191,11 @@ Stores persistent structured records, audit logs, and media assets.
 ## 3. System Diagrams & Specifications
 
 ### 3.1 High-Level Architecture Diagram
-
-```mermaid
-flowchart TD
-    subgraph Client ["Presentation Layer (React 19 / Next.js App Router)"]
-        UI_Admin["Admin & Reports Dashboards (/dashboard, /system-admin, /reports)"]
-        UI_Front["Front Desk Receptionist Grid (/receptionist, /billing)"]
-        UI_Kitchen["Kitchen Kanban Board (/kitchen)"]
-        UI_Cleaner["Housekeeping Cleaner Portal (/cleaner)"]
-        UI_Comp["Compliance & Legal Holds Portal (/compliance)"]
-    end
-
-    subgraph API ["API & Routing Layer"]
-        MW["Security Middleware (middleware.ts)"]
-        AuthRoute["NextAuth Provider (/api/auth)"]
-        Gateway["REST API Handlers (/api/**)"]
-        Upload["File Upload Controller (/api/upload)"]
-    end
-
-    subgraph Services ["Business Logic & Domain Services"]
-        BillingSvc["Billing & Stay Calculator (billing-logic.ts)"]
-        CheckoutSvc["Checkout & Folio Engine (checkout-service.ts)"]
-        CleanerBalancer["Housekeeping Auto-Balancer"]
-        InventoryEng["Recipe Inventory Decrementer"]
-        PDFSvc["jsPDF Folio Generator (invoice-service.ts)"]
-        CompEngine["90-Day Compliance & Retention Engine"]
-    end
-
-    subgraph DataAccess ["Data Access & Storage"]
-        PrismaClient["Prisma ORM Client (lib/prisma.ts)"]
-        PostgresDB[("PostgreSQL Database (25 Models)")]
-        DailyArchives[("Daily Chained JSONL Archives (SHA-256)")]
-        CloudStorage[("Cloudinary / Local File Storage")]
-    end
-
-    Client -->|HTTPS / JWT| MW
-    MW --> Gateway
-    MW --> AuthRoute
-    Gateway --> Services
-    Upload --> CloudStorage
-    Services --> PrismaClient
-    CompEngine --> DailyArchives
-    PrismaClient --> PostgresDB
-```
-
----
+![High Level Architecture](./docs/newDiagrams/High-Level%20Architecture%20-%20Dompe%20Rest%20Hotel%20management%20System.svg)
 
 ### 3.2 Use Case Diagram Specification
 
-```mermaid
-flowchart LR
-    subgraph Actors
-        SA["System Admin"]
-        OW["Hotel Owner"]
-        MG["General Manager"]
-        RC["Receptionist"]
-        CK["Cooker"]
-        CL["Cleaner"]
-        SYS(("System Engine"))
-    end
-
-    subgraph UseCases ["Core Hospitality Use Cases"]
-        UC01["UC-01: Authenticate Staff & Auto-Clock Shift"]
-        UC02["UC-02: Monitor Room Status Matrix"]
-        UC03["UC-03: Register Guest & Upload ID Document"]
-        UC04["UC-04: Book Room & Verify Date Availability"]
-        UC05["UC-05: Record Advance Deposit & Payments"]
-        UC06["UC-06: Transfer Guest Room & Flag Dirty"]
-        UC07["UC-07: Escalate Urgent Cleaning Request"]
-        UC08["UC-08: Place Room-Service Dining Order"]
-        UC09["UC-09: Process Order & Deduct Recipe Stock"]
-        UC10["UC-10: Toggle Menu Item Availability"]
-        UC11["UC-11: Finalize Checkout & Generate PDF Folio"]
-        UC12["UC-12: Auto Housekeeping Load Balancing"]
-        UC13["UC-13: Update Cleaning Task & Room State"]
-        UC14["UC-14: Configure Dynamic Seasonal Rates"]
-        UC15["UC-15: Manage Staff Directory & Export Attendance"]
-        UC16["UC-16: Search Compliance Logs & Enforce Legal Holds"]
-        UC17["UC-17: Send Peer / Departmental Staff Message"]
-        UC18["UC-18: Manage System Administrator Accounts"]
-    end
-
-    SA --> UC01 & UC15 & UC16 & UC17 & UC18
-    OW --> UC01 & UC02 & UC04 & UC11 & UC14 & UC15 & UC16 & UC17
-    MG --> UC01 & UC02 & UC04 & UC07 & UC14 & UC15 & UC17
-    RC --> UC01 & UC02 & UC03 & UC04 & UC05 & UC06 & UC07 & UC08 & UC11 & UC17
-    CK --> UC01 & UC09 & UC10 & UC17
-    CL --> UC01 & UC13 & UC17
-    SYS --> UC12
-```
+![Use Case](./docs/newDiagrams/Use%20Case%20Diagram%20(1).svg)
 
 #### Actor Definitions:
 * **System Administrator (`SystemAdmin`):** Privileged technical administrator with exclusive ability to manage all roles (including other System Administrators), configure hotel parameters, inspect compliance logs, and oversee system operations.
@@ -358,40 +229,8 @@ flowchart LR
 
 ### 3.3 Entity Relationship Diagram & Relational Model
 
-The relational database architecture is defined in `prisma/schema.prisma` and consists of **25 relational models** and **10 custom enums**:
-
-```mermaid
-erDiagram
-    Staff ||--o{ PasswordResetToken : "has tokens"
-    Staff ||--o{ Attendance : "logs shift"
-    Staff ||--o{ Payment : "processes"
-    Staff ||--o{ Guest : "verifies ID"
-    Staff ||--o{ CleaningTask : "assigned to"
-    Staff ||--o{ RoomRate : "creates"
-    Staff ||--o{ Notice : "authors"
-    Staff ||--o{ AuditLog : "records actions"
-    Staff ||--o{ Notification : "receives"
-    Staff ||--o{ StaffMessage : "sends / receives"
-
-    Room ||--o{ Booking : "allocated to"
-    Room ||--o{ CleaningTask : "target room"
-
-    Guest ||--o{ Booking : "reserves"
-
-    Booking ||--o{ Bill : "generates folio"
-    Booking ||--o{ Payment : "records payments"
-    Booking ||--o{ FoodOrder : "charges orders"
-
-    FoodOrder ||--|{ OrderItem : "contains"
-    MenuItem ||--o{ OrderItem : "catalog item"
-    MenuItem ||--o{ MenuItemIngredient : "requires recipe"
-    Inventory ||--o{ MenuItemIngredient : "depleted by"
-    Supplier ||--o{ Inventory : "supplies"
-
-    ComplianceLog }o--o{ ComplianceHold : "protected by"
-    ComplianceHold ||--|{ ComplianceHoldLog : "junction"
-    ComplianceLog ||--|{ ComplianceHoldLog : "junction"
-```
+The relational database architecture is defined in `prisma/schema.prisma` and consists of **24 relational models** and **10 custom enums**:
+![ER](./docs/newDiagrams/ER-Hotel%20Management%20System.svg)
 
 #### Entity Relationships Specification:
 * **`Staff` (1) $\longleftrightarrow$ ($0..N$) `Attendance`:** Tracks daily clock-in/out timestamps per employee.
@@ -422,6 +261,8 @@ erDiagram
 
 ### 3.4 Class & Domain Service Architecture Specification
 
+![Architecture](./docs/newDiagrams/Class%20Diagram%20-%20Dompe%20Rest%20Hotel%20management%20System.svg)
+
 * **`BillingLogicService` (`lib/billing-logic.ts`):**
   * `calculateStayPricing(checkIn: Date, checkOut: Date, baseRate: number, seasonalRates: RoomRateItem[]): StayPricingResult`
   * `calculateBillGrandTotal(params: BillParams): { subtotal: number; taxAmount: number; grandTotal: number }`
@@ -446,7 +287,7 @@ erDiagram
 
 ## 4. Getting Started & Local Setup
 
-Follow these steps to run the Grand Plaza Hotel Management System locally:
+Follow these steps to run the DompeRest Hotel Management System locally:
 
 ### Prerequisites & Installation Steps
 

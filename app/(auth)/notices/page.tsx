@@ -26,6 +26,8 @@ import {
   Check,
   Filter
 } from "lucide-react";
+import { noticeSchema, staffMessageSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 interface Creator {
   first_name: string;
@@ -91,6 +93,7 @@ export default function NoticeBoard() {
   const [noticeTitle, setNoticeTitle] = useState("");
   const [noticeBody, setNoticeBody] = useState("");
   const [publishingNotice, setPublishingNotice] = useState(false);
+  const [noticeErrors, setNoticeErrors] = useState<Record<string, string | undefined>>({});
 
   // Post Staff Message form states (All Staff)
   const [msgContent, setMsgContent] = useState("");
@@ -99,6 +102,7 @@ export default function NoticeBoard() {
   const [msgRecipientId, setMsgRecipientId] = useState("");
   const [msgIsUrgent, setMsgIsUrgent] = useState(false);
   const [sendingMsg, setSendingMsg] = useState(false);
+  const [msgErrors, setMsgErrors] = useState<Record<string, string | undefined>>({});
 
   // Auto-refresh interval ref
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
@@ -168,26 +172,31 @@ export default function NoticeBoard() {
 
   const handlePublishNotice = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!noticeTitle.trim() || !noticeBody.trim()) {
-      setError("Please fill out both the title and body of the notice.");
+    setError("");
+    setSuccess("");
+
+    const validation = validateData(noticeSchema, { title: noticeTitle, body: noticeBody });
+    if (!validation.success) {
+      setNoticeErrors(validation.errors);
+      setError(validation.message);
       return;
     }
 
+    setNoticeErrors({});
     setPublishingNotice(true);
-    setError("");
-    setSuccess("");
 
     try {
       const res = await fetch("/api/notices", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: noticeTitle, body: noticeBody }),
+        body: JSON.stringify({ title: validation.data.title, body: validation.data.body }),
       });
 
       if (res.ok) {
         setSuccess(`Official notice "${noticeTitle}" published successfully!`);
         setNoticeTitle("");
         setNoticeBody("");
+        setNoticeErrors({});
         fetchNotices();
       } else {
         const data = await res.json();
@@ -202,29 +211,35 @@ export default function NoticeBoard() {
 
   const handleSendStaffMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!msgContent.trim()) {
-      setError("Please enter a message before sending.");
-      return;
-    }
-
-    if (msgTargetType === "DIRECT" && !msgRecipientId) {
-      setError("Please choose a staff member recipient for the direct message.");
-      return;
-    }
-
-    setSendingMsg(true);
     setError("");
     setSuccess("");
+
+    const validation = validateData(staffMessageSchema, {
+      content: msgContent,
+      targetType: msgTargetType,
+      department: msgTargetType === "DEPT" ? msgDepartment : undefined,
+      recipient_id: msgTargetType === "DIRECT" ? msgRecipientId : undefined,
+      is_urgent: msgIsUrgent,
+    });
+
+    if (!validation.success) {
+      setMsgErrors(validation.errors);
+      setError(validation.message);
+      return;
+    }
+
+    setMsgErrors({});
+    setSendingMsg(true);
 
     try {
       const res = await fetch("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          content: msgContent,
-          department: msgTargetType === "DEPT" ? msgDepartment : null,
-          recipient_id: msgTargetType === "DIRECT" ? msgRecipientId : null,
-          is_urgent: msgIsUrgent,
+          content: validation.data.content,
+          department: validation.data.targetType === "DEPT" ? validation.data.department : null,
+          recipient_id: validation.data.targetType === "DIRECT" ? validation.data.recipient_id : null,
+          is_urgent: validation.data.is_urgent,
         }),
       });
 
@@ -232,6 +247,7 @@ export default function NoticeBoard() {
         setSuccess(msgIsUrgent ? "🚨 Urgent alert dispatched to team!" : "Internal message sent successfully!");
         setMsgContent("");
         setMsgIsUrgent(false);
+        setMsgErrors({});
         fetchMessages(false);
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent("notification-refresh"));
@@ -523,7 +539,7 @@ export default function NoticeBoard() {
                 </h3>
               </div>
 
-              <form onSubmit={handleSendStaffMessage} className="space-y-3">
+              <form onSubmit={handleSendStaffMessage} noValidate className="space-y-3">
                 {/* Target Type Toggle */}
                 <div className="space-y-1">
                   <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -563,7 +579,10 @@ export default function NoticeBoard() {
                     </label>
                     <select
                       value={msgDepartment}
-                      onChange={(e) => setMsgDepartment(e.target.value)}
+                      onChange={(e) => {
+                        setMsgDepartment(e.target.value);
+                        if (msgErrors.department) setMsgErrors(prev => ({ ...prev, department: undefined }));
+                      }}
                       className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/50 outline-none focus:ring-2 focus:ring-blue-500 font-semibold"
                     >
                       <option value="ALL">👥 All Staff (General Announcement)</option>
@@ -572,17 +591,22 @@ export default function NoticeBoard() {
                       <option value="FRONT_DESK">🛎️ Front Desk (Receptionists)</option>
                       <option value="MANAGEMENT">👔 Management & Administration</option>
                     </select>
+                    <FormFieldError error={msgErrors.department} />
                   </div>
                 ) : (
                   <div className="space-y-1">
                     <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      Choose Staff Member
+                      Choose Staff Member *
                     </label>
                     <select
                       value={msgRecipientId}
-                      onChange={(e) => setMsgRecipientId(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/50 outline-none focus:ring-2 focus:ring-blue-500 font-semibold"
-                      required={msgTargetType === "DIRECT"}
+                      onChange={(e) => {
+                        setMsgRecipientId(e.target.value);
+                        if (msgErrors.recipient_id) setMsgErrors(prev => ({ ...prev, recipient_id: undefined }));
+                      }}
+                      className={`w-full px-3 py-2 border rounded-xl text-xs bg-slate-50 dark:bg-slate-900/50 outline-none focus:ring-2 focus:ring-blue-500 font-semibold ${
+                        msgErrors.recipient_id ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                      }`}
                     >
                       <option value="">Select recipient...</option>
                       {staffList
@@ -593,22 +617,28 @@ export default function NoticeBoard() {
                           </option>
                         ))}
                     </select>
+                    <FormFieldError error={msgErrors.recipient_id} />
                   </div>
                 )}
 
                 {/* Message Content */}
                 <div className="space-y-1">
                   <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Message
+                    Message *
                   </label>
                   <textarea
                     rows={4}
                     placeholder="Type message, request, or operational update..."
                     value={msgContent}
-                    onChange={(e) => setMsgContent(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/50 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                    required
+                    onChange={(e) => {
+                      setMsgContent(e.target.value);
+                      if (msgErrors.content) setMsgErrors(prev => ({ ...prev, content: undefined }));
+                    }}
+                    className={`w-full px-3 py-2 border rounded-xl text-xs bg-slate-50 dark:bg-slate-900/50 outline-none focus:ring-2 focus:ring-blue-500 resize-none ${
+                      msgErrors.content ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={msgErrors.content} />
                 </div>
 
                 {/* Urgent Alert Switch */}
@@ -736,7 +766,7 @@ export default function NoticeBoard() {
                   Publish Announcement
                 </h3>
 
-                <form onSubmit={handlePublishNotice} className="space-y-4">
+                <form onSubmit={handlePublishNotice} noValidate className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                       Notice Title <span className="text-rose-500">*</span>
@@ -745,10 +775,15 @@ export default function NoticeBoard() {
                       type="text"
                       placeholder="e.g. Schedule Maintenance"
                       value={noticeTitle}
-                      onChange={(e) => setNoticeTitle(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500"
-                      required
+                      onChange={(e) => {
+                        setNoticeTitle(e.target.value);
+                        if (noticeErrors.title) setNoticeErrors(prev => ({ ...prev, title: undefined }));
+                      }}
+                      className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500 ${
+                        noticeErrors.title ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                      }`}
                     />
+                    <FormFieldError error={noticeErrors.title} />
                   </div>
 
                   <div>
@@ -759,10 +794,15 @@ export default function NoticeBoard() {
                       rows={6}
                       placeholder="Provide details about the announcement..."
                       value={noticeBody}
-                      onChange={(e) => setNoticeBody(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
-                      required
+                      onChange={(e) => {
+                        setNoticeBody(e.target.value);
+                        if (noticeErrors.body) setNoticeErrors(prev => ({ ...prev, body: undefined }));
+                      }}
+                      className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-indigo-500 resize-none ${
+                        noticeErrors.body ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                      }`}
                     ></textarea>
+                    <FormFieldError error={noticeErrors.body} />
                   </div>
 
                   <button

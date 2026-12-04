@@ -14,6 +14,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { loginSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 function LoginForm() {
   const router = useRouter();
@@ -25,6 +27,7 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string }>({});
   const [loading, setLoading] = useState(false);
   const [greeting, setGreeting] = useState("Welcome");
 
@@ -38,6 +41,15 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    const validation = validateData(loginSchema, { username, password });
+    if (!validation.success) {
+      setFieldErrors(validation.errors);
+      setError(validation.message);
+      return;
+    }
+
+    setFieldErrors({});
     setLoading(true);
 
     try {
@@ -190,7 +202,7 @@ function LoginForm() {
               </div>
               <div>
                 <span className="text-base font-bold tracking-tight text-white">
-                  GrandPlaza
+                  DompeRest HMS
                 </span>
               </div>
             </div>
@@ -215,7 +227,7 @@ function LoginForm() {
             )}
 
             {/* Login Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div>
                 <label
                   htmlFor="login-username"
@@ -223,19 +235,26 @@ function LoginForm() {
                 >
                   Username
                 </label>
-                <div className="relative flex items-center bg-[#1a2333] border border-[#2b3952] rounded-xl focus-within:border-[#2563eb] focus-within:ring-2 focus-within:ring-[#2563eb]/25 transition-all">
+                <div className={`relative flex items-center bg-[#1a2333] border rounded-xl transition-all ${
+                  fieldErrors.username
+                    ? "border-rose-500 ring-2 ring-rose-500/25"
+                    : "border-[#2b3952] focus-within:border-[#2563eb] focus-within:ring-2 focus-within:ring-[#2563eb]/25"
+                }`}>
                   <User className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     id="login-username"
                     type="text"
-                    required
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      if (fieldErrors.username) setFieldErrors((prev) => ({ ...prev, username: undefined }));
+                    }}
                     placeholder="Enter your username"
                     className="w-full bg-transparent pl-10 pr-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none font-normal"
                     autoComplete="username"
                   />
                 </div>
+                <FormFieldError error={fieldErrors.username} />
               </div>
 
               <div>
@@ -245,14 +264,20 @@ function LoginForm() {
                 >
                   Password
                 </label>
-                <div className="relative flex items-center bg-[#1a2333] border border-[#2b3952] rounded-xl focus-within:border-[#2563eb] focus-within:ring-2 focus-within:ring-[#2563eb]/25 transition-all">
+                <div className={`relative flex items-center bg-[#1a2333] border rounded-xl transition-all ${
+                  fieldErrors.password
+                    ? "border-rose-500 ring-2 ring-rose-500/25"
+                    : "border-[#2b3952] focus-within:border-[#2563eb] focus-within:ring-2 focus-within:ring-[#2563eb]/25"
+                }`}>
                   <Lock className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     id="login-password"
                     type={showPassword ? "text" : "password"}
-                    required
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                    }}
                     placeholder="••••••••"
                     className="w-full bg-transparent pl-10 pr-10 py-3 text-sm text-white placeholder-slate-500 focus:outline-none font-normal"
                     autoComplete="current-password"
@@ -271,6 +296,7 @@ function LoginForm() {
                     )}
                   </button>
                 </div>
+                <FormFieldError error={fieldErrors.password} />
               </div>
 
               {/* Vibrant Blue Primary Button */}
@@ -316,7 +342,7 @@ function LoginForm() {
               <ShieldCheck className="h-4 w-4" />
               <span>Encrypted Role Portal</span>
             </div>
-            <span>© 2026 GrandPlaza Hotel Management ERP</span>
+            <span>© 2026 DompeRest HMS</span>
           </div>
         </div>
 
@@ -358,7 +384,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#0a0f1d] text-slate-400">
-          Loading Grand Horizon Portal...
+          Loading DompeRest HMS Portal...
         </div>
       }
     >

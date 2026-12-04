@@ -26,6 +26,8 @@ import {
   FileText
 } from "lucide-react";
 import { jsPDF } from "jspdf";
+import { guestDirectorySchema, validateData } from "@/lib/validations";
+import { FormFieldError, getFieldStatusClass } from "@/components/ui/form-error";
 
 interface Booking {
   booking_id: string;
@@ -83,6 +85,7 @@ export default function GuestDirectory() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingGuest, setEditingGuest] = useState<Guest | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
   // Form states
   const [formData, setFormData] = useState({
@@ -140,11 +143,19 @@ export default function GuestDirectory() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors(prev => {
+        const updated = { ...prev };
+        delete updated[name];
+        return updated;
+      });
+    }
   };
 
   const handleCloseModal = () => {
     setIsAddModalOpen(false);
     setEditingGuest(null);
+    setFieldErrors({});
     setFormData({
       firstName: "",
       lastName: "",
@@ -163,6 +174,7 @@ export default function GuestDirectory() {
 
   const handleEditClick = (guest: Guest) => {
     setEditingGuest(guest);
+    setFieldErrors({});
     const nameParts = guest.name.trim().split(" ");
     const firstName = nameParts[0] || "";
     const lastName = nameParts.slice(1).join(" ") || "";
@@ -187,13 +199,17 @@ export default function GuestDirectory() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.phone.trim()) {
-      setError("First Name, Last Name, and Phone Number are required.");
+    setError("");
+
+    const validation = validateData(guestDirectorySchema, formData);
+    if (!validation.success) {
+      setFieldErrors(validation.errors);
+      setError(validation.message);
       return;
     }
 
+    setFieldErrors({});
     setSubmitting(true);
-    setError("");
     setSuccess("");
 
     // Combine address fields into a single string for storage
@@ -392,7 +408,7 @@ export default function GuestDirectory() {
       doc.setFont("helvetica", "bold");
       doc.setFontSize(16);
       doc.setTextColor(255, 255, 255);
-      doc.text("GRAND PLAZA HOTEL & RESORTS", 14, 15);
+      doc.text("DompeRest HOTEL & RESORTS", 14, 15);
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
@@ -550,7 +566,7 @@ export default function GuestDirectory() {
       doc.text("Guest Signature / Acceptance", pageWidth - 70, footerY + 5);
 
       doc.setFontSize(6.5);
-      doc.text("Grand Plaza Hotel Management System — Confidential Official Guest Ledger", pageWidth / 2, pageHeight - 8, { align: "center" });
+      doc.text("DompeRest Hotel Management System — Confidential Official Guest Ledger", pageWidth / 2, pageHeight - 8, { align: "center" });
 
       // Save and download PDF
       const cleanGuestName = (selectedGuest.name || "Guest").replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -981,7 +997,7 @@ export default function GuestDirectory() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+            <form onSubmit={handleSubmit} noValidate className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
@@ -993,9 +1009,13 @@ export default function GuestDirectory() {
                     placeholder="e.g. John"
                     value={formData.firstName}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
-                    required
+                    className={`w-full px-3 py-2 border rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                      fieldErrors.firstName
+                        ? "border-rose-500 ring-1 ring-rose-500/25"
+                        : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.firstName} />
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
@@ -1007,9 +1027,13 @@ export default function GuestDirectory() {
                     placeholder="e.g. Doe"
                     value={formData.lastName}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
-                    required
+                    className={`w-full px-3 py-2 border rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                      fieldErrors.lastName
+                        ? "border-rose-500 ring-1 ring-rose-500/25"
+                        : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.lastName} />
                 </div>
               </div>
 
@@ -1023,8 +1047,13 @@ export default function GuestDirectory() {
                   placeholder="john.doe@example.com"
                   value={formData.email}
                   onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
+                  className={`w-full px-3 py-2 border rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                    fieldErrors.email
+                      ? "border-rose-500 ring-1 ring-rose-500/25"
+                      : "border-slate-200 dark:border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={fieldErrors.email} />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -1038,9 +1067,13 @@ export default function GuestDirectory() {
                     placeholder="+1 (555) 000-0000"
                     value={formData.phone}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
-                    required
+                    className={`w-full px-3 py-2 border rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                      fieldErrors.phone
+                        ? "border-rose-500 ring-1 ring-rose-500/25"
+                        : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.phone} />
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
@@ -1083,8 +1116,13 @@ export default function GuestDirectory() {
                     placeholder="Enter identification number"
                     value={formData.idNumber}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full px-3 py-2 border rounded-lg text-xs bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                      fieldErrors.idNumber
+                        ? "border-rose-500 ring-1 ring-rose-500/25"
+                        : "border-slate-200 dark:border-slate-800"
+                    }`}
                   />
+                  <FormFieldError error={fieldErrors.idNumber} />
                 </div>
               </div>
 

@@ -1,6 +1,6 @@
-# Database Structure - Grand Plaza HMS
+# Database Structure - DompeRest HMS
 
-This document details the database schema, models, enums, and relationships implemented in the Grand Plaza Hotel Management System, powered by PostgreSQL and Prisma.
+This document details the database schema, models, enums, and relationships implemented in the DompeRest Hotel Management System, powered by PostgreSQL and Prisma.
 
 ## Entity Relationship (ER) Diagram
 
