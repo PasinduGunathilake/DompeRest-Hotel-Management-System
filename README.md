@@ -1,9 +1,32 @@
-# DompeRest Hotel Management System (HMS) — Developer Manual & System Guide
+# DompeRest Hotel Management System (HMS) - Developer Manual & System Guide
 
-**Date:** 28 October 2026  
+**Year:** 2026  
 **Team:** Hotel Systems  
 **Supervisor:** Dr. (Mr.) S. Shripharen  
-**Mentor:** Ms. A. Nirupa, Ms. S. Thushan  
+**Mentor:** Ms. A. Nirupa, Ms. S. Thushan
+
+**Course Code:** CSC304S3 - Team Software Project
+
+**Team Members:**
+1. L. D. S. D. J. Edirisinghe.
+* Registration No: 2022/CSC/041  
+* Email: iamdanirujayangana@gmail.com
+
+2. H. M. D. D. K. Heenatiyangala.
+* Registration No: 2022/CSC/022  
+* Email: dinushakasun1234@gmail.com
+
+3. A. P. P. N. Gunathilake.
+* Registration No: 2022/CSC/011  
+* Email: pasindugunathilake144@gmail.com 
+
+4. D. M. U. S. K. Dissanayake.
+* Registration No: 2022/CSC/096  
+* Email: du6290191@gmail.com
+
+5. M. D. T. C. Sandamal.
+* Registration No: 2022/CSC/088  
+* Email: taridutaridu637@gmail.com
 
 ---
 
@@ -11,8 +34,9 @@
 1. [Introduction](#1-introduction)
    - [1.1 Purpose](#11-purpose)
    - [1.2 About the Software](#12-about-the-software)
-   - [1.3 Objectives and Impact](#13-objectives-and-impact)
-   - [1.4 Solved Challenges](#14-solved-challenges)
+   - [1.3 Technology Stack Overview](#13-technology-stack-overview)
+   - [1.4 Objectives and Impact](#14-objectives-and-impact)
+   - [1.5 Solved Challenges](#15-solved-challenges)
 2. [System Architecture Overview](#2-system-architecture-overview)
    - [Layer 1: Presentation Layer](#1-presentation-layer)
    - [Layer 2: API & Routing Layer](#2-api--routing-layer)
@@ -24,12 +48,23 @@
    - [3.2 Use Case Diagram Specification](#32-use-case-diagram-specification)
    - [3.3 Entity Relationship Diagram & Relational Model](#33-entity-relationship-diagram--relational-model)
    - [3.4 Class & Domain Service Architecture Specification](#34-class--domain-service-architecture-specification)
+   - [3.5 Sequence Diagram](#35-sequence-diagram)
 4. [Getting Started & Local Setup](#4-getting-started--local-setup)
    - [Prerequisites & Installation Steps](#prerequisites--installation-steps)
    - [Separate System Administrator Access](#separate-system-administrator-access)
    - [Login Credentials Directory](#login-credentials-directory)
    - [Seeded Database Context](#seeded-database-context)
-5. [Deployment & Learn More](#5-deployment--learn-more)
+5. [Application Deployment](#5-application-deployment)
+6. [Testing Overview](#6-testing-overview)
+   - [Testing Methodology & Tools](#testing-methodology--tools)
+   - [Test Scenarios and Results](#test-scenarios-and-results)
+   - [Testing Summary](#testing-summary)
+7. [Future Development and Known Issues](#7-future-development-and-known-issues)
+   - [Limitations](#limitations)
+   - [Future Developments & Enhancements](#future-developments--enhancements)
+8. [Team Details & Project Links](#8-team-details--project-links)
+
+> **Full Documentation:** See the [Developer Manual PDF](./docs/DompeRest%20Hotel%20Management%20System%20Developer%20Manual.pdf) and [User Documentation](./docs/USER_DOCUMENTATION.md) in the `docs/` folder.
 
 ---
 
@@ -51,7 +86,19 @@ Backend operations leverage Next.js Server Actions and Route Handlers coupled wi
 * **Inventory-Integrated Culinary Kanban:** Recipe ingredient tracking (`MenuItemIngredient`) with atomic stock deduction upon order progression to preparation.
 * **Authoritative 90-Day Compliance Retention Engine:** System Administrator and Owner access controls, automated PII sanitization, active legal hold preservation, and daily SHA-256 chained JSONL archives.
 
-### 1.3 Objectives and Impact
+### 1.3 Technology Stack Overview
+* **Frontend Framework:** Next.js 16 (App Router) & React 19
+* **Language:** TypeScript 5
+* **Styling & UI:** Tailwind CSS v4
+* **UI Components & Icons:** Lucide React & Framer Motion
+* **Backend & APIs:** Next.js Server Actions & API Routes
+* **Database:** PostgreSQL (Hosted on Supabase)
+* **ORM / Data Access:** Prisma ORM
+* **Authentication & RBAC:** NextAuth.js (v4) & Bcrypt.js
+* **Document Exporting:** jsPDF, SheetJS (XLSX)
+* **Testing Framework:** Selenium & PyTest (E2E), Vitest (Unit/Integration)
+
+### 1.4 Objectives and Impact
 
 #### Primary Objectives
 * **Eliminate Paperwork & Communication Delays:** Replace manual registers, paper dockets, and telephone calls with real-time digital state machines.
@@ -69,7 +116,7 @@ Backend operations leverage Next.js Server Actions and Route Handlers coupled wi
 * **For Housekeeping Cleaners:** Mobile-friendly personal queues, priority indicators (VIP/Urgent), and one-click status transitions that instantly inform the front desk.
 * **For Hotel Guests:** Accelerated check-in and checkout, accurate itemized billing, prompt room service, and spotless room preparation.
 
-### 1.4 Solved Challenges
+### 1.5 Solved Challenges
 * **Lost Restaurant Tabs & Uncollected Invoices:** Room-service dockets frequently failed to reach reception before guest departure. HMS directly links `FoodOrder` and `OrderItem` models to the active `Booking`, automatically consolidating them into the final `Bill`.
 * **Room Turnaround Bottlenecks:** Vacated rooms often sat unattended for hours. HMS triggers an auto-cleaner allocator upon checkout that queries active task loads across all clocked-in cleaners and dispatches the task immediately.
 * **Overlapping Reservations:** Ledger-based bookings frequently created double-booking conflicts during peak periods. HMS executes atomic database transactions verifying date intervals prior to booking confirmation.
@@ -82,7 +129,7 @@ Backend operations leverage Next.js Server Actions and Route Handlers coupled wi
 ## 2. System Architecture Overview
 
 The system is constructed using a multi-tiered, modular enterprise web architecture optimized for type safety, transactional integrity, and low latency.
-![High Level Architecture](./docs/newDiagrams/High-Level%20Architecture%20-%20Dompe%20Rest%20Hotel%20management%20System.svg)
+![High Level Architecture](./docs/System%20Diagrams/High-Level%20Architecture%20-%20Dompe%20Rest%20Hotel%20management%20System.svg)
 
 
 
@@ -191,11 +238,11 @@ Stores persistent structured records, audit logs, and media assets.
 ## 3. System Diagrams & Specifications
 
 ### 3.1 High-Level Architecture Diagram
-![High Level Architecture](./docs/newDiagrams/High-Level%20Architecture%20-%20Dompe%20Rest%20Hotel%20management%20System.svg)
+![High Level Architecture](./docs/System%20Diagrams/High-Level%20Architecture%20-%20Dompe%20Rest%20Hotel%20management%20System.svg)
 
 ### 3.2 Use Case Diagram Specification
 
-![Use Case](./docs/newDiagrams/Use%20Case%20Diagram%20(1).svg)
+![Use Case](./docs/System%20Diagrams/Use%20Case%20Diagram%20(1).svg)
 
 #### Actor Definitions:
 * **System Administrator (`SystemAdmin`):** Privileged technical administrator with exclusive ability to manage all roles (including other System Administrators), configure hotel parameters, inspect compliance logs, and oversee system operations.
@@ -230,7 +277,7 @@ Stores persistent structured records, audit logs, and media assets.
 ### 3.3 Entity Relationship Diagram & Relational Model
 
 The relational database architecture is defined in `prisma/schema.prisma` and consists of **24 relational models** and **10 custom enums**:
-![ER](./docs/newDiagrams/ER-Hotel%20Management%20System.svg)
+![ER](./docs/System%20Diagrams/ER-Hotel%20Management%20System.svg)
 
 #### Entity Relationships Specification:
 * **`Staff` (1) $\longleftrightarrow$ ($0..N$) `Attendance`:** Tracks daily clock-in/out timestamps per employee.
@@ -261,7 +308,7 @@ The relational database architecture is defined in `prisma/schema.prisma` and co
 
 ### 3.4 Class & Domain Service Architecture Specification
 
-![Architecture](./docs/newDiagrams/Class%20Diagram%20-%20Dompe%20Rest%20Hotel%20management%20System.svg)
+![Architecture](./docs/System%20Diagrams/Class%20Diagram%20-%20Dompe%20Rest%20Hotel%20management%20System.svg)
 
 * **`BillingLogicService` (`lib/billing-logic.ts`):**
   * `calculateStayPricing(checkIn: Date, checkOut: Date, baseRate: number, seasonalRates: RoomRateItem[]): StayPricingResult`
@@ -283,11 +330,14 @@ The relational database architecture is defined in `prisma/schema.prisma` and co
   * `sanitizeCompliancePayload<T>(data: T): T` (Strips passwords, secrets, and raw authentication tokens)
   * `computeSha256(content: string): string`
 
+### 3.5 Sequence Diagram
+* **Sequence Diagram (Google Drive):** [View Sequence Diagram](https://drive.google.com/file/d/14-lC53TbSZ6CR7upCMiGspk9jzB7AwI2/view?usp=drive_link)
+
 ---
 
 ## 4. Getting Started & Local Setup
 
-Follow these steps to run the DompeRest Hotel Management System locally:
+Follow these steps to run the DompeRest Hotel Management System **locally**:
 
 ### Prerequisites & Installation Steps
 
@@ -354,7 +404,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to access 
 
 ### Login Credentials Directory
 
-The credentials below correspond to the default development seeding configuration:
+The credentials below correspond to the **default development** seeding configuration:
 
 | Role | Username | Password | Access / Portal Features |
 |---|---|---|---|
@@ -370,30 +420,119 @@ The credentials below correspond to the default development seeding configuratio
 ### Seeded Database Context
 
 * **Rooms Registry:**
-  - **Standard Rooms** (`$100.00`/night): `101`, `102`, `103` (Floor 1), `201` (Floor 2)
-  - **Deluxe Rooms** (`$180.00`/night): `104`, `105` (Floor 1), `202`, `203` (Floor 2)
-  - **Suite Rooms** (`$350.00`/night): `204`, `205` (Floor 2)
+  - **Standard Rooms** 
+  - **Deluxe Rooms**
+  - **Suite Rooms** 
 * **Kitchen Menu Catalog:**
-  - **Beverages:** House Blend Coffee (`$4.50`), Fresh Orange Juice (`$5.00`)
-  - **Main Course:** Club Sandwich with Fries (`$14.00`), Penne Arrabbiata Pasta (`$16.50`)
-  - **Salads & Starters:** Classic Caesar Salad (`$12.00`)
-  - **Desserts:** Chocolate Fudge Cake (`$8.50`)
+  - **Beverages:**
+  - **Main Course:**
+  - **Salads & Starters:**
+  - **Desserts:**
 * **Suppliers & Inventory Stock:**
-  - **Fresh Food Distributors** (`+1 234 567 8901`): Coffee Beans (kg) [Stock: 50, Reorder: 10], Flour (kg) [Stock: 100, Reorder: 20]
-  - **Linen & Cleaning Supplies Ltd** (`+1 987 654 3210`): Bed Sheets (King) [Stock: 30, Reorder: 5], All-purpose Cleaner (L) [Stock: 15, Reorder: 5]
+  - **Fresh Food Distributors**
+  - **Linen & Cleaning Supplies Ltd**
 
 ---
 
-## 5. Deployment & Learn More
+## 5. Application Deployment
+
+This application is deployed live using cloud platforms:
+
+* **Frontend & Backend - Hosted on Vercel:**
+  * Both the user interface and the backend API run on Vercel as serverless functions.
+  * Connects directly to our GitHub repository for automatic updates whenever code is pushed.
+  * Fast global loading with built-in SSL security.
+* **Database - Hosted on Supabase (PostgreSQL):**
+  * A fully managed cloud PostgreSQL database.
+  * Uses Supabase connection pooling (port `6543`) to handle traffic smoothly without crashing the database.
 
 * **Production Build:**
   ```bash
   npm run build
   npm start
   ```
-* **Testing:**
+* **Unit Testing (Vitest):**
   ```bash
   npm run test
   ```
 * **Next.js Documentation:** Visit the [Next.js Documentation](https://nextjs.org/docs) to learn more about App Router features and API routes.
 * **Vercel Platform:** Learn about continuous deployment via the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying).
+
+---
+
+## 6. Testing Overview
+
+The E2E testing process mainly used **Selenium WebDriver** with **Python** and **PyTest**. Test cases were organized into separate Python files based on the system's functional modules (`tests/`). Test execution results were recorded using PyTest HTML reports and documented in Google Sheets.
+
+### Testing Methodology & Tools
+
+* **Test Case Preparation:** Each test case tracks Test Case ID, Test Feature, Test Description, Test Data / Steps, Expected Result, Actual Result, Status (`Passed`, `Failed`, `Skipped`, or `Unconfirmed`), Severity (`Critical`, `Major`, or `Minor`), Tested By, Tested Date, and Assigned To.
+* **Tools Used for Testing:**
+  * **Python:** Developed automated test scripts.
+  * **PyTest:** Executed test cases and evaluated assertions.
+  * **pytest-html:** Generated HTML reports containing execution results.
+  * **Google Sheets:** Documented test cases, descriptions, and execution status.
+  * **Selenium WebDriver:** Automated browser interactions and verified web application functionality.
+
+### Test Scenarios and Results
+
+1. **User Login Authentication (`tests/test_login.py`):** Verified authorized login, invalid password rejection, empty required field validation, and password visibility toggle. - **Passed (4 test cases)**
+2. **Guest Registration and Management (`tests/test_guests.py`):** Verified guest creation, searching, detail display, and missing required field validation. - **Passed (9 test cases)**
+3. **Room Management (`tests/test_rooms.py`):** Verified room management interface, create room form, new room creation, and missing room number/floor validation. - **Passed (6 test cases)**
+4. **Room Booking and Guest Check-In (`tests/test_bookings.py`):** Verified guest/room selection, booking duration and total calculation, advance deposit payment methods, check-in completion, and invalid date rejection. - **Passed (12 test executions)**
+5. **Housekeeping Management (`tests/test_cleaning.py`, `tests/test_cleaning_checkout.py`):** Verified cleaning tasks, room status changes, and automatic dirty/cleaning task creation on checkout. - **9 documented cases (7 previously reported passed)**
+6. **Inventory Management:** Verified inventory statistics, refresh, search, status filters, Add Stock/Supplier forms, and required field validation. - **Passed (8 test cases)**
+7. **Kitchen Order Management (`tests/test_foods.py`):** Verified kitchen statistics, order board sections (`New Orders`, `Preparing`, `Served Today`), order actions, and Menu Catalog navigation. — **8 documented test cases**
+8. **Kitchen Menu Management (`tests/test_foods.py`):** Verified menu search, category filters, Add/Edit Menu Item forms, mandatory field validation, and availability controls. - **Passed (10 test cases)**
+9. **Compliance Management:** Verified compliance dashboard statistics, event table, search/filters, date presets, pagination, Daily Archives, Legal Holds, Retention, and Access sections. - **12 test cases (10 previously reported passed)**
+
+### Testing Summary
+
+* **Total documented test executions:** 78
+* **Passed:** 66
+* **Failed:** 2
+* **Skipped:** 2
+* **Full Test Cases Sheet:** [Google Sheets Test Cases](https://docs.google.com/spreadsheets/d/1khn8WHT8srJmUMXb10H6xwcd-s7ZtlEaKJVmvsTqEZI/edit?usp=sharing)
+
+---
+
+## 7. Future Development and Known Issues
+
+### Limitations
+
+1. **Manual Identity & Account Verification:**
+   * New employee accounts remain inactive until an Owner or Manager manually approves them and assigns a role.
+   * Receptionists must manually view guest ID or passport photos to verify them.
+   * The system cannot automatically read text from ID photos or connect to government identity databases.
+2. **Connectivity & Mobile Limitations:**
+   * Offline mode is not currently supported for Housekeeping (`/cleaner`) or Kitchen (`/kitchen`) web interfaces.
+   * In physical areas with poor Wi-Fi connectivity (e.g., basements, elevators, concrete guest floor corridors), housekeepers cannot view their queue or update room cleaning statuses.
+   * Staff only receive alerts when the browser tab is open; notifications do not pop up if the browser is closed.
+3. **Scalability:**
+   * The database is designed for one hotel only. It cannot manage multiple hotel branches from the same account without database changes.
+4. **Lack of Integrations with Third-Party Systems:**
+   * Bookings from travel websites must be typed in manually, which creates a small risk of double bookings.
+   * Cashiers must manually record payments (cash, card, and bank transfer); there is no automatic payment gateway.
+5. **Storage & Attachment Management Constraints:**
+   * Generating large PDF invoices happens directly inside the application, which can temporarily slow down the server during large group checkouts.
+
+### Future Developments & Enhancements
+
+* **Online Guest Booking & Payments:** Allow guests to book online and accept secure payments via PayHere and Stripe.
+* **OTA Channel Synchronization:** Automatically sync room availability with external booking sites (like Booking.com) to avoid overbooking.
+* **Automated Payroll & OT:** Automatically calculate monthly staff salaries and overtime (OT) directly from daily attendance records.
+
+---
+
+## 8. Team Details & Project Links
+
+| Name | Registration No | Email | Role |
+|---|---|---|---|
+| L. D. S. D. J. Edirisinghe | 2022/CSC/041 | iamdanirujayangana@gmail.com | Team Leader |
+| H. M. D. D. K. Heenatiyangala | 2022/CSC/022 | dinushakasun1234@gmail.com | Backend Developer |
+| A. P. P. N. Gunathilake | 2022/CSC/011 | pasindugunathilake144@gmail.com | Frontend Developer |
+| D. M. U. S. K. Dissanayake | 2022/CSC/096 | du6290191@gmail.com | UX/UI Designer |
+| M. D. T. C. Sandamal | 2022/CSC/088 | taridutaridu637@gmail.com | QA |
+
+* **GitHub Repository:** [https://github.com/dkasun2001/hotel-management-system](https://github.com/dkasun2001/hotel-management-system)
+* **Deployed URL:** [https://grandplaza.vercel.app/login](https://grandplaza.vercel.app/login)
