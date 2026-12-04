@@ -44,4 +44,6 @@ next-env.d.ts
 /app/generated/prisma
 
 Sample Documentation
-
+prompts guide.md
+Detailed Implementation Prompt_ 90-Day Compliance Log Retention with Owner-Only Access.md
+implementation plan.md
