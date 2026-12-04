@@ -4,6 +4,8 @@ import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Calendar, User, ShieldAlert, Sparkles, DollarSign, ArrowLeft, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
+import { newBookingSchema, quickGuestSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 interface Guest {
   guest_id: string;
@@ -67,6 +69,8 @@ function NewBookingContent() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [bookingErrors, setBookingErrors] = useState<Record<string, string | undefined>>({});
+  const [quickGuestErrors, setQuickGuestErrors] = useState<Record<string, string | undefined>>({});
 
   useEffect(() => {
     fetchAvailableRooms();
@@ -173,18 +177,22 @@ function NewBookingContent() {
     e.preventDefault();
     setError("");
 
-    if (!guestName.trim() || !guestPhone.trim()) {
-      toast.error("Please fill out name and phone.");
+    const validation = validateData(quickGuestSchema, { name: guestName, phone: guestPhone });
+    if (!validation.success) {
+      setQuickGuestErrors(validation.errors);
+      toast.error(validation.message);
       return;
     }
+
+    setQuickGuestErrors({});
 
     try {
       const res = await fetch("/api/guests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: guestName.trim(),
-          phone: guestPhone.trim(),
+          name: validation.data.name,
+          phone: validation.data.phone,
           id_verified: false,
         }),
       });
@@ -195,6 +203,7 @@ function NewBookingContent() {
         setGuestSearch("");
         setGuestName("");
         setGuestPhone("");
+        setQuickGuestErrors({});
         setShowQuickGuest(false);
         toast.success(`Guest "${newGuest.name}" registered successfully!`);
       } else {
@@ -209,11 +218,24 @@ function NewBookingContent() {
   };
 
   const handleCheckIn = async () => {
-    if (!selectedGuest || !selectedRoomId || !checkIn || !checkOut) {
-      toast.error("Please fill out all check-in fields.");
+    const validation = validateData(newBookingSchema, {
+      guest_id: selectedGuest?.guest_id || "",
+      room_id: selectedRoomId,
+      check_in: checkIn,
+      check_out: checkOut,
+      advance_deposit: advanceDeposit ? parseFloat(advanceDeposit) : 0,
+      payment_method: paymentMethod,
+      reference_number: referenceNumber,
+    });
+
+    if (!validation.success) {
+      setBookingErrors(validation.errors);
+      toast.error(validation.message);
+      setError(validation.message);
       return;
     }
 
+    setBookingErrors({});
     setError("");
     setSubmitting(true);
 
@@ -222,19 +244,20 @@ function NewBookingContent() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          guest_id: selectedGuest.guest_id,
-          room_id: selectedRoomId,
-          check_in: checkIn,
-          check_out: checkOut,
-          advance_deposit: advanceDeposit ? parseFloat(advanceDeposit) : 0,
-          payment_method: paymentMethod,
-          reference_number: referenceNumber.trim() || null,
+          guest_id: validation.data.guest_id,
+          room_id: validation.data.room_id,
+          check_in: validation.data.check_in,
+          check_out: validation.data.check_out,
+          advance_deposit: validation.data.advance_deposit,
+          payment_method: validation.data.payment_method,
+          reference_number: validation.data.reference_number || null,
         }),
       });
 
       if (res.ok) {
         setSuccess("Check-in registered successfully!");
         toast.success("Check-in registered successfully!");
+        setBookingErrors({});
         setTimeout(() => {
           router.push("/receptionist");
         }, 1500);
@@ -286,8 +309,9 @@ function NewBookingContent() {
           <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-6 rounded-xl shadow-sm">
             <h3 className="font-semibold text-base text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
               <User className="h-5 w-5 text-blue-600" />
-              1. Select Guest Profile
+              1. Select Guest Profile *
             </h3>
+            <FormFieldError error={bookingErrors.guest_id} className="mb-3" />
 
             {selectedGuest ? (
               <div className="flex items-center justify-between p-4 rounded-xl bg-blue-50/50 dark:bg-blue-950/10 border border-blue-100 dark:border-blue-950">
@@ -311,25 +335,39 @@ function NewBookingContent() {
                 </div>
               </div>
             ) : showQuickGuest ? (
-              <form onSubmit={handleQuickRegisterGuest} className="space-y-4 border border-slate-100 dark:border-slate-800 p-4 rounded-xl">
+              <form onSubmit={handleQuickRegisterGuest} noValidate className="space-y-4 border border-slate-100 dark:border-slate-800 p-4 rounded-xl">
                 <span className="block text-xs font-bold text-slate-400 uppercase tracking-wider">Quick Register Guest</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Guest Name"
-                    value={guestName}
-                    onChange={(e) => setGuestName(e.target.value)}
-                    className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none"
-                    required
-                  />
-                  <input
-                    type="text"
-                    placeholder="Phone"
-                    value={guestPhone}
-                    onChange={(e) => setGuestPhone(e.target.value)}
-                    className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none"
-                    required
-                  />
+                  <div>
+                    <input
+                      type="text"
+                      placeholder="Guest Name *"
+                      value={guestName}
+                      onChange={(e) => {
+                        setGuestName(e.target.value);
+                        if (quickGuestErrors.name) setQuickGuestErrors(prev => ({ ...prev, name: undefined }));
+                      }}
+                      className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none ${
+                        quickGuestErrors.name ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                      }`}
+                    />
+                    <FormFieldError error={quickGuestErrors.name} />
+                  </div>
+                  <div>
+                    <input
+                      type="text"
+                      placeholder="Phone *"
+                      value={guestPhone}
+                      onChange={(e) => {
+                        setGuestPhone(e.target.value);
+                        if (quickGuestErrors.phone) setQuickGuestErrors(prev => ({ ...prev, phone: undefined }));
+                      }}
+                      className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none ${
+                        quickGuestErrors.phone ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                      }`}
+                    />
+                    <FormFieldError error={quickGuestErrors.phone} />
+                  </div>
                 </div>
                 <div className="flex gap-2 justify-end">
                   <button
@@ -449,38 +487,56 @@ function NewBookingContent() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Check-In Date</label>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Check-In Date *</label>
                 <input
                   type="date"
                   value={checkIn}
-                  onChange={(e) => setCheckIn(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-transparent outline-none text-sm"
+                  onChange={(e) => {
+                    setCheckIn(e.target.value);
+                    if (bookingErrors.check_in) setBookingErrors(prev => ({ ...prev, check_in: undefined }));
+                  }}
+                  className={`w-full px-3 py-2 border rounded-lg bg-transparent outline-none text-sm ${
+                    bookingErrors.check_in ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                  }`}
                   min={new Date().toISOString().split("T")[0]}
                 />
+                <FormFieldError error={bookingErrors.check_in} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Check-Out Date</label>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Check-Out Date *</label>
                 <input
                   type="date"
                   value={checkOut}
-                  onChange={(e) => setCheckOut(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-transparent outline-none text-sm"
+                  onChange={(e) => {
+                    setCheckOut(e.target.value);
+                    if (bookingErrors.check_out) setBookingErrors(prev => ({ ...prev, check_out: undefined }));
+                  }}
+                  className={`w-full px-3 py-2 border rounded-lg bg-transparent outline-none text-sm ${
+                    bookingErrors.check_out ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                  }`}
                   min={checkIn || new Date().toISOString().split("T")[0]}
                 />
+                <FormFieldError error={bookingErrors.check_out} />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Choose Available Room</label>
+              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Choose Available Room *</label>
+              <FormFieldError error={bookingErrors.room_id} className="mb-2" />
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {rooms.map((room) => {
                   const isSelected = selectedRoomId === room.room_id;
                   return (
                     <div
                       key={room.room_id}
-                      onClick={() => setSelectedRoomId(room.room_id)}
+                      onClick={() => {
+                        setSelectedRoomId(room.room_id);
+                        if (bookingErrors.room_id) setBookingErrors(prev => ({ ...prev, room_id: undefined }));
+                      }}
                       className={`border rounded-lg p-3 cursor-pointer text-left transition-colors ${isSelected
                           ? "border-blue-600 bg-blue-50/20 dark:bg-blue-950/20"
+                          : bookingErrors.room_id
+                          ? "border-rose-300 dark:border-rose-900 hover:bg-slate-50 dark:hover:bg-slate-900"
                           : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900"
                         }`}
                     >

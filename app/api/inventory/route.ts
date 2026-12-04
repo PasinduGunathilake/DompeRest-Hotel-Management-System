@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/auth";
 
 // GET /api/inventory - Fetch all stock items with supplier details
 export async function GET() {
-  const { session, error } = await requireRole(["Owner", "Manager"]);
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
   if (error) return error;
 
   try {
@@ -28,7 +28,7 @@ export async function GET() {
 
 // POST /api/inventory - Handle restocking, consumption, or creation of stock items
 export async function POST(request: Request) {
-  const { session, error } = await requireRole(["Owner", "Manager"]);
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
   if (error) return error;
 
   try {

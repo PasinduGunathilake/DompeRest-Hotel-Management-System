@@ -18,6 +18,8 @@ import {
   DollarSign
 } from "lucide-react";
 import Link from "next/link";
+import { menuItemSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 interface MenuItem {
   item_id: string;
@@ -47,6 +49,7 @@ export default function MenuManager() {
     available: true
   });
   const [formSubmitting, setFormSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
   // Categories definition
   const categories = [
@@ -88,6 +91,7 @@ export default function MenuManager() {
       price: "",
       available: true
     });
+    setFieldErrors({});
     setError("");
     setSuccess("");
     setIsModalOpen(true);
@@ -101,6 +105,7 @@ export default function MenuManager() {
       price: item.price !== undefined && item.price !== null ? item.price.toString() : "",
       available: item.available
     });
+    setFieldErrors({});
     setError("");
     setSuccess("");
     setIsModalOpen(true);
@@ -108,28 +113,26 @@ export default function MenuManager() {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.price) {
-      setError("Please fill in all required fields.");
-      return;
-    }
-
-    const priceNum = parseFloat(formData.price);
-    if (isNaN(priceNum) || priceNum < 0) {
-      setError("Please enter a valid positive price.");
-      return;
-    }
-
-    setFormSubmitting(true);
     setError("");
     setSuccess("");
+
+    const validation = validateData(menuItemSchema, formData);
+    if (!validation.success) {
+      setFieldErrors(validation.errors);
+      setError(validation.message);
+      return;
+    }
+
+    setFieldErrors({});
+    setFormSubmitting(true);
 
     try {
       const isEditing = !!editingItem;
       const url = "/api/kitchen/menu";
       const method = isEditing ? "PUT" : "POST";
       const payload = isEditing 
-        ? { item_id: editingItem.item_id, ...formData, price: priceNum }
-        : { ...formData, price: priceNum };
+        ? { item_id: editingItem.item_id, ...validation.data }
+        : validation.data;
 
       const res = await fetch(url, {
         method,
@@ -392,7 +395,7 @@ export default function MenuManager() {
             </div>
 
             {/* Modal Body Form */}
-            <form onSubmit={handleFormSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleFormSubmit} noValidate className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                   Item Name <span className="text-rose-500">*</span>
@@ -401,10 +404,15 @@ export default function MenuManager() {
                   type="text"
                   placeholder="e.g. Club Sandwich"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
-                  required
+                  onChange={(e) => {
+                    setFormData({ ...formData, name: e.target.value });
+                    if (fieldErrors.name) setFieldErrors(prev => ({ ...prev, name: undefined }));
+                  }}
+                  className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                    fieldErrors.name ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                  }`}
                 />
+                <FormFieldError error={fieldErrors.name} />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -414,13 +422,19 @@ export default function MenuManager() {
                   </label>
                   <select
                     value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-white dark:bg-slate-950 focus:ring-2 focus:ring-blue-500 outline-none"
+                    onChange={(e) => {
+                      setFormData({ ...formData, category: e.target.value });
+                      if (fieldErrors.category) setFieldErrors(prev => ({ ...prev, category: undefined }));
+                    }}
+                    className={`w-full px-3 py-2 border rounded-lg text-sm bg-white dark:bg-slate-950 focus:ring-2 focus:ring-blue-500 outline-none ${
+                      fieldErrors.category ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                    }`}
                   >
                     {categories.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
+                  <FormFieldError error={fieldErrors.category} />
                 </div>
 
                 <div>
@@ -435,11 +449,16 @@ export default function MenuManager() {
                       min="0"
                       placeholder="9.99"
                       value={formData.price}
-                      onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                      className="w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500"
-                      required
+                      onChange={(e) => {
+                        setFormData({ ...formData, price: e.target.value });
+                        if (fieldErrors.price) setFieldErrors(prev => ({ ...prev, price: undefined }));
+                      }}
+                      className={`w-full pl-9 pr-3 py-2 border rounded-lg text-sm bg-transparent outline-none focus:ring-2 focus:ring-blue-500 ${
+                        fieldErrors.price ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                      }`}
                     />
                   </div>
+                  <FormFieldError error={fieldErrors.price} />
                 </div>
               </div>
 

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Edit, Save, X, PlusCircle, Check } from "lucide-react";
+import { roomSchema, validateData } from "@/lib/validations";
+import { FormFieldError } from "@/components/ui/form-error";
 
 interface Room {
   room_id: string;
@@ -24,6 +26,7 @@ export default function RoomManagerPage() {
   const [floor, setFloor] = useState("1");
   const [amenityInput, setAmenityInput] = useState("");
   const [amenitiesList, setAmenitiesList] = useState<string[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
   // Editing state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -32,6 +35,7 @@ export default function RoomManagerPage() {
   const [editFloor, setEditFloor] = useState("");
   const [editAmenities, setEditAmenities] = useState<string[]>([]);
   const [editAmenityInput, setEditAmenityInput] = useState("");
+  const [editErrors, setEditErrors] = useState<Record<string, string | undefined>>({});
 
   useEffect(() => {
     fetchRooms();
@@ -70,20 +74,30 @@ export default function RoomManagerPage() {
     setError("");
     setSuccess("");
 
-    if (!roomNumber.trim() || !floor.trim()) {
-      setError("Please fill out all required fields.");
+    const validation = validateData(roomSchema, {
+      room_number: roomNumber,
+      room_type: roomType,
+      floor,
+      amenities: amenitiesList,
+    });
+
+    if (!validation.success) {
+      setFieldErrors(validation.errors);
+      setError(validation.message);
       return;
     }
+
+    setFieldErrors({});
 
     try {
       const res = await fetch("/api/rooms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          room_number: roomNumber.trim(),
-          room_type: roomType,
-          floor: parseInt(floor),
-          amenities: amenitiesList,
+          room_number: validation.data.room_number,
+          room_type: validation.data.room_type,
+          floor: validation.data.floor,
+          amenities: validation.data.amenities,
         }),
       });
 
@@ -91,6 +105,7 @@ export default function RoomManagerPage() {
         setSuccess("Room created successfully!");
         setRoomNumber("");
         setAmenitiesList([]);
+        setFieldErrors({});
         fetchRooms();
       } else {
         const data = await res.json();
@@ -107,10 +122,12 @@ export default function RoomManagerPage() {
     setEditType(room.room_type);
     setEditFloor(room.floor.toString());
     setEditAmenities(room.amenities);
+    setEditErrors({});
   };
 
   const cancelEdit = () => {
     setEditingId(null);
+    setEditErrors({});
   };
 
   const handleAddEditAmenity = () => {
@@ -128,21 +145,37 @@ export default function RoomManagerPage() {
     setError("");
     setSuccess("");
 
+    const validation = validateData(roomSchema, {
+      room_number: editNumber,
+      room_type: editType,
+      floor: editFloor,
+      amenities: editAmenities,
+    });
+
+    if (!validation.success) {
+      setEditErrors(validation.errors);
+      setError(validation.message);
+      return;
+    }
+
+    setEditErrors({});
+
     try {
       const res = await fetch(`/api/rooms/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          room_number: editNumber.trim(),
-          room_type: editType,
-          floor: parseInt(editFloor),
-          amenities: editAmenities,
+          room_number: validation.data.room_number,
+          room_type: validation.data.room_type,
+          floor: validation.data.floor,
+          amenities: validation.data.amenities,
         }),
       });
 
       if (res.ok) {
         setSuccess("Room updated successfully!");
         setEditingId(null);
+        setEditErrors({});
         fetchRooms();
       } else {
         const data = await res.json();
@@ -204,17 +237,24 @@ export default function RoomManagerPage() {
             Add New Room
           </h3>
 
-          <form onSubmit={handleCreateRoom} className="space-y-4">
+          <form onSubmit={handleCreateRoom} noValidate className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Room Number *</label>
               <input
                 type="text"
                 placeholder="e.g. 104"
                 value={roomNumber}
-                onChange={(e) => setRoomNumber(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
-                required
+                onChange={(e) => {
+                  setRoomNumber(e.target.value);
+                  if (fieldErrors.room_number) setFieldErrors(prev => ({ ...prev, room_number: undefined }));
+                }}
+                className={`w-full px-3 py-2 border rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm ${
+                  fieldErrors.room_number
+                    ? "border-rose-500 ring-1 ring-rose-500/25"
+                    : "border-slate-200 dark:border-slate-800"
+                }`}
               />
+              <FormFieldError error={fieldErrors.room_number} />
             </div>
 
             <div>
@@ -234,13 +274,20 @@ export default function RoomManagerPage() {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Floor *</label>
               <input
                 type="number"
-                min="1"
-                max="10"
+                min="0"
+                max="200"
                 value={floor}
-                onChange={(e) => setFloor(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
-                required
+                onChange={(e) => {
+                  setFloor(e.target.value);
+                  if (fieldErrors.floor) setFieldErrors(prev => ({ ...prev, floor: undefined }));
+                }}
+                className={`w-full px-3 py-2 border rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm ${
+                  fieldErrors.floor
+                    ? "border-rose-500 ring-1 ring-rose-500/25"
+                    : "border-slate-200 dark:border-slate-800"
+                }`}
               />
+              <FormFieldError error={fieldErrors.floor} />
             </div>
 
             <div>
@@ -318,12 +365,20 @@ export default function RoomManagerPage() {
                       <tr key={room.room_id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/20">
                         <td className="p-4 font-semibold text-slate-950 dark:text-slate-100">
                           {isEditing ? (
-                            <input
-                              type="text"
-                              value={editNumber}
-                              onChange={(e) => setEditNumber(e.target.value)}
-                              className="w-20 px-2 py-1 border border-slate-200 dark:border-slate-800 rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm font-semibold"
-                            />
+                            <div>
+                              <input
+                                type="text"
+                                value={editNumber}
+                                onChange={(e) => {
+                                  setEditNumber(e.target.value);
+                                  if (editErrors.room_number) setEditErrors(prev => ({ ...prev, room_number: undefined }));
+                                }}
+                                className={`w-24 px-2 py-1 border rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm font-semibold ${
+                                  editErrors.room_number ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                                }`}
+                              />
+                              <FormFieldError error={editErrors.room_number} />
+                            </div>
                           ) : (
                             room.room_number
                           )}
@@ -345,12 +400,22 @@ export default function RoomManagerPage() {
                         </td>
                         <td className="p-4">
                           {isEditing ? (
-                            <input
-                              type="number"
-                              value={editFloor}
-                              onChange={(e) => setEditFloor(e.target.value)}
-                              className="w-16 px-2 py-1 border border-slate-200 dark:border-slate-800 rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm"
-                            />
+                            <div>
+                              <input
+                                type="number"
+                                min="0"
+                                max="200"
+                                value={editFloor}
+                                onChange={(e) => {
+                                  setEditFloor(e.target.value);
+                                  if (editErrors.floor) setEditErrors(prev => ({ ...prev, floor: undefined }));
+                                }}
+                                className={`w-16 px-2 py-1 border rounded bg-transparent focus:ring-2 focus:ring-blue-500 outline-none text-sm ${
+                                  editErrors.floor ? "border-rose-500 ring-1 ring-rose-500/25" : "border-slate-200 dark:border-slate-800"
+                                }`}
+                              />
+                              <FormFieldError error={editErrors.floor} />
+                            </div>
                           ) : (
                             room.floor
                           )}

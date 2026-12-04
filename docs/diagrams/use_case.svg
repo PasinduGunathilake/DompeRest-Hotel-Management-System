@@ -1,0 +1,637 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="4259px" preserveAspectRatio="none" style="width:1967px;height:4259px;" version="1.1" viewBox="0 0 1967 4259" width="1967px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="463" x="745.5" y="12.457">DompeRest Hotel Management System (HMS) - Comprehensive Use Case Diagram</text><!--MD5=[8231b93f14e579f129af83589285e23f]
+cluster DompeRest Hotel Management System (HMS)--><rect fill="#F8FAFC" height="3787" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1443" x="518" y="83.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="317" x="1081" y="99.947">DompeRest Hotel Management System (HMS)</text><!--MD5=[906379b3a21e2eaa07937849702c3f45]
+cluster 1. Authentication, Attendance & Messaging--><rect fill="#F8FAFC" height="418" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1027" x="566" y="127.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="301" x="929" y="143.947">1. Authentication, Attendance &amp; Messaging</text><!--MD5=[5d107ecf442074777172b8b25413a614]
+cluster 2. Front Desk & Guest Reservations--><rect fill="#F8FAFC" height="331" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1376.5" x="560.5" y="569.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="251" x="1123.25" y="585.947">2. Front Desk &amp; Guest Reservations</text><!--MD5=[9d47bf7a5fac45695b25fed3a541c01b]
+cluster 3. Folio Billing & Payment Settlement--><rect fill="#F8FAFC" height="345" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1071" x="546" y="2541.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="256" x="953.5" y="2557.947">3. Folio Billing &amp; Payment Settlement</text><!--MD5=[bf5f6dfa03f06e6f646dad64d2c0f18b]
+cluster 4. Kitchen & Restaurant Operations--><rect fill="#F8FAFC" height="351" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="1029" x="557.5" y="2166.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="247" x="948.5" y="2182.947">4. Kitchen &amp; Restaurant Operations</text><!--MD5=[0ead5a67e8969672a2f4730b80faca5d]
+cluster 5. Housekeeping & Facility Management--><rect fill="#F8FAFC" height="362" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="670.5" x="556" y="1214.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="280" x="751.25" y="1230.947">5. Housekeeping &amp; Facility Management</text><!--MD5=[b70c0a83c555668d8f305e066a96a5e9]
+cluster 6. Inventory & Supply Chain--><rect fill="#F8FAFC" height="266" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="669" x="556.5" y="924.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="192" x="795" y="940.947">6. Inventory &amp; Supply Chain</text><!--MD5=[5d625bcee8f7eb744ff1c11caacac876]
+cluster 7. Hotel Administration, Rates & Analytics--><rect fill="#F8FAFC" height="542" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="685.5" x="542" y="1600.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="286" x="741.75" y="1616.947">7. Hotel Administration, Rates &amp; Analytics</text><!--MD5=[c4ab78b18d3c7811c20336b07227e18c]
+cluster 8. 90-Day Regulatory Compliance & Security--><rect fill="#F8FAFC" height="628" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="679.5" x="543.5" y="3218.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="303" x="731.75" y="3234.947">8. 90-Day Regulatory Compliance &amp; Security</text><!--MD5=[bf27b8b6c86944ea7ff148c8b5a8d106]
+cluster 9. System Administration & Infrastructure--><rect fill="#F8FAFC" height="284" rx="4" ry="4" style="stroke:#94A3B8;stroke-width:1.5;" width="302" x="542" y="2910.4138"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="286" x="550" y="2926.947">9. System Administration &amp; Infrastructure</text><ellipse cx="1099.2959" cy="188.2729" fill="#FFFFFF" rx="77.2959" ry="17.8592" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="116" x="1041.2959" y="191.1831">Login via Credentials</text><ellipse cx="1471.7553" cy="188.2648" fill="#FFFFFF" rx="104.7553" ry="23.3511" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="177" x="1383.2553" y="191.175">Record Automated Shift Clock-In</text><ellipse cx="692.3505" cy="188.3839" fill="#FFFFFF" rx="110.3505" ry="24.4701" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="189" x="597.8505" y="191.294">Reset Password via Secure Token</text><ellipse cx="692.2681" cy="266.4674" fill="#FFFFFF" rx="80.7681" ry="18.5536" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="124" x="630.2681" y="269.3775">Manual Shift Clock-Out</text><ellipse cx="692.4475" cy="344.6033" fill="#FFFFFF" rx="108.9475" ry="24.1895" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="186" x="599.4475" y="347.5134">Exchange Internal Staff Messages</text><ellipse cx="692.2553" cy="427.2648" fill="#FFFFFF" rx="104.7553" ry="23.3511" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="177" x="603.7553" y="430.175">View Internal Notices &amp; Bulletins</text><ellipse cx="692.4566" cy="507.6051" fill="#FFFFFF" rx="96.4566" ry="21.6913" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="159" x="612.9566" y="510.5152">Receive System Notifications</text><ellipse cx="1099.4475" cy="787.6033" fill="#FFFFFF" rx="108.9475" ry="24.1895" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="186" x="1006.4475" y="790.5134">Monitor Room Matrix &amp; Status Grid</text><ellipse cx="1472.0349" cy="706.4207" fill="#FFFFFF" rx="73.0349" ry="17.007" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="106" x="1419.0349" y="709.3309">Create Reservation</text><ellipse cx="1820.0517" cy="742.5241" fill="#FFFFFF" rx="101.0517" ry="22.6103" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="169" x="1735.5517" y="745.4342">Resolve Dynamic Room Rates</text><ellipse cx="1820.2057" cy="666.5549" fill="#FFFFFF" rx="81.2057" ry="18.6411" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="125" x="1757.7057" y="669.465">Lookup Guest Registry</text><ellipse cx="1099.4052" cy="629.1948" fill="#FFFFFF" rx="91.9052" ry="20.781" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="149" x="1024.9052" y="632.1049">Register New Guest Profile</text><ellipse cx="692.4378" cy="628.3013" fill="#FFFFFF" rx="102.4378" ry="22.8876" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="172" x="606.4378" y="631.2115">Upload Identification Document</text><ellipse cx="1099.3003" cy="706.4738" fill="#FFFFFF" rx="88.3003" ry="20.0601" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="141" x="1028.8003" y="709.384">Process Advance Deposit</text><ellipse cx="692.4502" cy="868.2038" fill="#FFFFFF" rx="64.4502" ry="15.29" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="85" x="649.9502" y="871.114">Check-In Guest</text><ellipse cx="1099.5349" cy="863.4207" fill="#FFFFFF" rx="73.0349" ry="17.007" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="106" x="1046.5349" y="866.3309">Verify Guest Identity</text><ellipse cx="692.4873" cy="712.5112" fill="#FFFFFF" rx="115.9873" ry="25.5975" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="201" x="591.9873" y="715.4214">Manage Active Stay &amp; Room Transfer</text><ellipse cx="692.6295" cy="795.3396" fill="#FFFFFF" rx="100.1295" ry="22.4259" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="167" x="609.1295" y="798.2498">Flag Urgent Cleaning Request</text><ellipse cx="1099.4023" cy="2762.2942" fill="#FFFFFF" rx="117.4023" ry="25.8805" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="204" x="997.4023" y="2765.2044">Process Checkout &amp; Folio Settlement</text><ellipse cx="1471.793" cy="2684.5724" fill="#FFFFFF" rx="128.793" ry="28.1586" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="228" x="1357.793" y="2687.4825">Calculate Itemized Stay &amp; Dining Charges</text><ellipse cx="1472.2088" cy="2599.6555" fill="#FFFFFF" rx="99.2088" ry="22.2418" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="165" x="1389.7088" y="2602.5657">Generate Formal PDF Receipt</text><ellipse cx="1472.1982" cy="2850.6534" fill="#FFFFFF" rx="89.1982" ry="20.2396" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="143" x="1400.6982" y="2853.5636">Flag Room Status as Dirty</text><ellipse cx="1472.1498" cy="2771.5437" fill="#FFFFFF" rx="106.1498" ry="23.63" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="180" x="1382.1498" y="2774.4539">Auto-Assign Housekeeping Task</text><ellipse cx="692.7198" cy="2670.3577" fill="#FFFFFF" rx="105.2198" ry="23.444" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="178" x="603.7198" y="2673.2679">Process Excess Deposit Refund</text><ellipse cx="692.7023" cy="2757.4542" fill="#FFFFFF" rx="130.7023" ry="28.5405" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="232" x="576.7023" y="2760.3644">Apply Promotional / Discretionary Discount</text><ellipse cx="692.3188" cy="2845.4775" fill="#FFFFFF" rx="110.8188" ry="24.5638" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="190" x="597.3188" y="2848.3877">Record Miscellaneous Surcharges</text><ellipse cx="1099.2911" cy="2466.172" fill="#FFFFFF" rx="104.2911" ry="23.2582" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="176" x="1011.2911" y="2469.0821">Place Room Service Food Order</text><ellipse cx="1471.7897" cy="2466.4717" fill="#FFFFFF" rx="98.2897" ry="22.0579" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="163" x="1390.2897" y="2469.3819">Validate Menu Item Availability</text><ellipse cx="692.6846" cy="2477.4507" fill="#FFFFFF" rx="105.6846" ry="23.5369" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="179" x="603.1846" y="2480.3608">Add Dietary &amp; Allergy Instructions</text><ellipse cx="692.7198" cy="2395.3577" fill="#FFFFFF" rx="105.2198" ry="23.444" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="178" x="603.7198" y="2398.2679">Track Orders on Kitchen Kanban</text><ellipse cx="692.2911" cy="2313.172" fill="#FFFFFF" rx="104.2911" ry="23.2582" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="176" x="604.2911" y="2316.0821">Update Food Preparation Status</text><ellipse cx="692.3194" cy="2228.5776" fill="#FFFFFF" rx="118.8194" ry="26.1639" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="207" x="588.8194" y="2231.4878">Toggle Menu Item Sold-Out / Available</text><ellipse cx="1099.3629" cy="2313.2863" fill="#FFFFFF" rx="127.3629" ry="27.8726" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="225" x="986.8629" y="2316.1965">Deduct Recipe Ingredients from Inventory</text><ellipse cx="692.4023" cy="1365.2942" fill="#FFFFFF" rx="117.4023" ry="25.8805" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="204" x="590.4023" y="1368.2044">View Assigned Cleaning Task Queue</text><ellipse cx="692.3188" cy="1451.4775" fill="#FFFFFF" rx="110.8188" ry="24.5638" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="190" x="597.3188" y="1454.3877">Start Room Cleaning (In Progress)</text><ellipse cx="692.7121" cy="1277.4562" fill="#FFFFFF" rx="120.7121" ry="26.5424" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="211" x="587.2121" y="1280.3663">Finish Room Cleaning (Mark Cleaned)</text><ellipse cx="1099.3188" cy="1277.4775" fill="#FFFFFF" rx="110.8188" ry="24.5638" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="190" x="1004.3188" y="1280.3877">Notify Receptionist Room is Ready</text><ellipse cx="692.3826" cy="1535.2903" fill="#FFFFFF" rx="109.8826" ry="24.3765" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="188" x="598.3826" y="1538.2004">Manually Reassign Cleaning Task</text><ellipse cx="692.2653" cy="1147.2668" fill="#FFFFFF" rx="119.7653" ry="26.3531" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="209" x="587.7653" y="1150.177">Monitor Stock Quantities &amp; Thresholds</text><ellipse cx="692.3313" cy="979.38" fill="#FFFFFF" rx="80.3313" ry="18.4663" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="123" x="630.8313" y="982.2902">Restock Inventory Item</text><ellipse cx="692.3744" cy="1059.3886" fill="#FFFFFF" rx="117.8744" ry="25.9749" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="205" x="589.8744" y="1062.2988">Manage Suppliers &amp; Vendor Contacts</text><ellipse cx="1099.3826" cy="985.2903" fill="#FFFFFF" rx="109.8826" ry="24.3765" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="188" x="1005.3826" y="988.2004">Trigger Automated Low-Stock Alert</text><ellipse cx="692.3468" cy="1743.4831" fill="#FFFFFF" rx="118.3468" ry="26.0694" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="206" x="589.3468" y="1746.3933">Manage Physical Rooms &amp; Amenities</text><ellipse cx="692.3394" cy="1927.3816" fill="#FFFFFF" rx="127.8394" ry="27.9679" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="226" x="579.3394" y="1930.2918">Configure Base &amp; Seasonal Room Rates</text><ellipse cx="692.5904" cy="2013.4318" fill="#FFFFFF" rx="100.5904" ry="22.5181" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="168" x="608.5904" y="2016.342">Publish Internal Bulletin Notice</text><ellipse cx="692.529" cy="1834.2196" fill="#FFFFFF" rx="134.529" ry="29.3058" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="240" x="572.529" y="1837.1297">Manage Staff Accounts &amp; Role Assignments</text><ellipse cx="692.4831" cy="2098.3104" fill="#FFFFFF" rx="124.9831" ry="27.3966" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="220" x="582.4831" y="2101.2205">View Operational Dashboard &amp; Analytics</text><ellipse cx="692.3638" cy="1659.4865" fill="#FFFFFF" rx="103.3638" ry="23.0728" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="174" x="605.3638" y="1662.3967">Export Attendance Logs to Excel</text><ellipse cx="1099.2561" cy="1834.165" fill="#FFFFFF" rx="111.7561" ry="24.7512" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="192" x="1003.2561" y="1837.0751">Log General Operational Audit Trail</text><ellipse cx="692.4149" cy="3279.1967" fill="#FFFFFF" rx="109.4149" ry="24.283" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="187" x="598.9149" y="3282.1069">Access 90-Day Compliance Portal</text><ellipse cx="692.4873" cy="3715.5112" fill="#FFFFFF" rx="115.9873" ry="25.5975" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="201" x="591.9873" y="3718.4214">Search &amp; Filter Forensic Audit Events</text><ellipse cx="692.5326" cy="3803.6203" fill="#FFFFFF" rx="124.0326" ry="27.2065" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="218" x="583.5326" y="3806.5304">Export Compliance Logs (CSV / JSONL)</text><ellipse cx="1099.5473" cy="3601.3232" fill="#FFFFFF" rx="107.5473" ry="23.9095" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="183" x="1008.0473" y="3604.2334">Log Mandatory Access Audit Entry</text><ellipse cx="692.4149" cy="3363.1967" fill="#FFFFFF" rx="109.4149" ry="24.283" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="187" x="598.9149" y="3366.1069">Establish Legal Preservation Hold</text><ellipse cx="692.5811" cy="3447.23" fill="#FFFFFF" rx="107.0811" ry="23.8162" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="182" x="601.5811" y="3450.1401">Release Legal Preservation Hold</text><ellipse cx="692.5928" cy="3535.4323" fill="#FFFFFF" rx="133.0928" ry="29.0186" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="237" x="574.0928" y="3538.3425">Verify Daily Cryptographic SHA-256 Hashes</text><ellipse cx="692.4587" cy="3627.4055" fill="#FFFFFF" rx="125.4587" ry="27.4917" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="221" x="581.9587" y="3630.3156">Evaluate Automated Retention Deletions</text><ellipse cx="692.5576" cy="2973.5253" fill="#FFFFFF" rx="123.5576" ry="27.1115" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="217" x="584.0576" y="2976.4354">Manage System Administrator Accounts</text><ellipse cx="692.7251" cy="3060.2588" fill="#FFFFFF" rx="112.2251" ry="24.845" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="193" x="596.2251" y="3063.1689">Execute System Emergency Unlock</text><ellipse cx="692.7023" cy="3149.4542" fill="#FFFFFF" rx="130.7023" ry="28.5405" style="stroke:#2563EB;stroke-width:1.5;"/><text fill="#0F172A" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="232" x="576.7023" y="3152.3644">Oversee Multi-Department Access Posture</text><!--MD5=[75bcab72e22e3bde62d8cef4f1a817de]
+entity Staff--><ellipse cx="54" cy="1380.0075" fill="#F1F5F9" rx="8" ry="8" style="stroke:#4F46E5;stroke-width:1.5;"/><path d="M54,1388.0075 L54,1415.0075 M41,1396.0075 L67,1396.0075 M54,1415.0075 L41,1430.0075 M54,1415.0075 L67,1430.0075 " fill="none" style="stroke:#4F46E5;stroke-width:1.5;"/><text fill="#1E1B4B" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="85" x="6" y="1446.0026">Staff Member</text><text fill="#1E1B4B" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="96" x="6" y="1462.3542">(Authenticated)</text><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="59" x="24.5" y="1367.8708">«Abstract»</text><!--MD5=[f37fce11f5a574fb9ee6b16d659d5448]
+entity SystemAdmin--><ellipse cx="396.5" cy="2578.9138" fill="#FEF2F2" rx="8" ry="8" style="stroke:#4F46E5;stroke-width:1.5;"/><path d="M396.5,2586.9138 L396.5,2613.9138 M383.5,2594.9138 L409.5,2594.9138 M396.5,2613.9138 L383.5,2628.9138 M396.5,2613.9138 L409.5,2628.9138 " fill="none" style="stroke:#4F46E5;stroke-width:1.5;"/><text fill="#1E1B4B" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="135" x="329" y="2644.9089">System Administrator</text><!--MD5=[443a25782ed9d9100e54cbf2ea68ee04]
+entity Owner--><ellipse cx="396.5" cy="3355.9138" fill="#FEF3C7" rx="8" ry="8" style="stroke:#4F46E5;stroke-width:1.5;"/><path d="M396.5,3363.9138 L396.5,3390.9138 M383.5,3371.9138 L409.5,3371.9138 M396.5,3390.9138 L383.5,3405.9138 M396.5,3390.9138 L409.5,3405.9138 " fill="none" style="stroke:#4F46E5;stroke-width:1.5;"/><text fill="#1E1B4B" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="79" x="357" y="3421.9089">Hotel Owner</text><!--MD5=[327d8b0cc9017ef0d2f4054fa6547e20]
+entity Manager--><ellipse cx="396.5" cy="1567.9138" fill="#F0FDF4" rx="8" ry="8" style="stroke:#4F46E5;stroke-width:1.5;"/><path d="M396.5,1575.9138 L396.5,1602.9138 M383.5,1583.9138 L409.5,1583.9138 M396.5,1602.9138 L383.5,1617.9138 M396.5,1602.9138 L409.5,1617.9138 " fill="none" style="stroke:#4F46E5;stroke-width:1.5;"/><text fill="#1E1B4B" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="129" x="332" y="1633.9089">Operations Manager</text><!--MD5=[87a04b683345c3cce94ac9a6e159ab2f]
+entity Receptionist--><ellipse cx="396.5" cy="2691.9138" fill="#EFF6FF" rx="8" ry="8" style="stroke:#4F46E5;stroke-width:1.5;"/><path d="M396.5,2699.9138 L396.5,2726.9138 M383.5,2707.9138 L409.5,2707.9138 M396.5,2726.9138 L383.5,2741.9138 M396.5,2726.9138 L409.5,2741.9138 " fill="none" style="stroke:#4F46E5;stroke-width:1.5;"/><text fill="#1E1B4B" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="149" x="322" y="2757.9089">Front Desk Receptionist</text><!--MD5=[69988aa51b5126ca21bf7722b02dfa25]
+entity Cooker--><ellipse cx="396.5" cy="2247.9138" fill="#FFF7ED" rx="8" ry="8" style="stroke:#4F46E5;stroke-width:1.5;"/><path d="M396.5,2255.9138 L396.5,2282.9138 M383.5,2263.9138 L409.5,2263.9138 M396.5,2282.9138 L383.5,2297.9138 M396.5,2282.9138 L409.5,2297.9138 " fill="none" style="stroke:#4F46E5;stroke-width:1.5;"/><text fill="#1E1B4B" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="84" x="354.5" y="2313.9089">Kitchen Cook</text><!--MD5=[e0634c90a4f161d6b979586f20d10bf8]
+entity Cleaner--><ellipse cx="396.5" cy="1380.9138" fill="#F5F3FF" rx="8" ry="8" style="stroke:#4F46E5;stroke-width:1.5;"/><path d="M396.5,1388.9138 L396.5,1415.9138 M383.5,1396.9138 L409.5,1396.9138 M396.5,1415.9138 L383.5,1430.9138 M396.5,1415.9138 L409.5,1430.9138 " fill="none" style="stroke:#4F46E5;stroke-width:1.5;"/><text fill="#1E1B4B" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="145" x="324" y="1446.9089">Housekeeper / Cleaner</text><!--MD5=[9eecb807d8a7c1ba44cb916f191401d3]
+entity Guest--><ellipse cx="54" cy="2699.5075" fill="#F8FAFC" rx="8" ry="8" style="stroke:#4F46E5;stroke-width:1.5;"/><path d="M54,2707.5075 L54,2734.5075 M41,2715.5075 L67,2715.5075 M54,2734.5075 L41,2749.5075 M54,2734.5075 L67,2749.5075 " fill="none" style="stroke:#4F46E5;stroke-width:1.5;"/><text fill="#1E1B4B" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="73" x="17.5" y="2765.5026">Hotel Guest</text><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="59" x="24.5" y="2687.3708">«External»</text><!--MD5=[40621d95c4f493be846bcb23390d4414]
+reverse link Staff to SystemAdmin--><path d="M61.33,1485.4738 C70.58,1579.0538 91.31,1743.1638 132,1878.4138 C182.09,2044.9138 233.03,2071.8438 292,2235.4138 C303.48,2267.2638 361.01,2480.0638 384.99,2569.2238 " fill="none" id="Staff-backto-SystemAdmin" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="none" points="54.35,1486.0738,59.42,1465.4938,68.29,1484.7438,54.35,1486.0738" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[a0962e398209b6e75f56221b768ad19f]
+reverse link Staff to Owner--><path d="M56.21,1485.8438 C60.6,1728.9338 78.4,2489.8738 132,2729.4138 C186.81,2974.3438 322.2,3246.5738 374.45,3346.1938 " fill="none" id="Staff-backto-Owner" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="none" points="49.21,1485.7238,55.85,1465.6038,63.2,1485.4838,49.21,1485.7238" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[4049148546dfedf9396ef586008a29f9]
+reverse link Staff to Manager--><path d="M120.23,1446.2338 C181.09,1479.6638 271.35,1529.2338 331.74,1562.4038 " fill="none" id="Staff-backto-Manager" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="none" points="116.51,1452.1838,102.35,1436.4138,123.25,1439.9138,116.51,1452.1838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[9e6c5ba7add033c86ad52711e20b3355]
+reverse link Staff to Receptionist--><path d="M58.83,1485.6238 C68.33,1661.9838 94.89,2097.9238 132,2239.4138 C184.49,2439.5538 194.2,2501.6938 322,2664.4138 C326.89,2670.6338 332.6,2676.5638 338.63,2682.0838 " fill="none" id="Staff-backto-Receptionist" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="none" points="51.83,1485.7838,57.76,1465.4338,65.81,1485.0338,51.83,1485.7838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[f7592677f3216e035af176f94c395c8c]
+reverse link Staff to Cooker--><path d="M94.8,1483.4338 C154.34,1593.4538 262.72,1797.0638 292,1874.4138 C340.97,2003.7938 374.59,2165.1138 388.43,2238.1938 " fill="none" id="Staff-backto-Cooker" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="none" points="88.54,1486.5638,85.16,1465.6538,100.85,1479.8938,88.54,1486.5638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[8b5c308c75f00524bb02a6caa0b2f21a]
+reverse link Staff to Cleaner--><path d="M122.55,1410.4138 C180.77,1410.4138 264.58,1410.4138 323.94,1410.4138 " fill="none" id="Staff-backto-Cleaner" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="none" points="122.35,1417.4138,102.35,1410.4138,122.35,1403.4138,122.35,1417.4138" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[87639581337f91d825a7848cdb344b62]
+link Guest to Receptionist--><path d="M90.8,2721.4138 C145.35,2721.4138 250.47,2721.4138 321.81,2721.4138 " fill="none" id="Guest-Receptionist" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="158" x="133" y="2717.8708">requests stays, dining &amp; bills</text><!--MD5=[52237892b839b3016fbcdf48bdcfabd5]
+link Staff to UC_Login--><path d="M54.97,1355.3738 C55.61,1182.8238 63.28,654.7638 132,500.4138 C231.89,276.0738 284.66,195.0138 510,97.4138 C686.23,21.0938 758.2,51.7338 942,107.4138 C988.74,121.5738 1038.05,149.5738 1068.55,168.6438 " fill="none" id="Staff-to-UC_Login" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="1072.91,171.3938,1067.4252,163.2135,1068.6788,168.7297,1063.1627,169.9834,1072.91,171.3938" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[7a88976744f7f5c2f8313d32b7f071fa]
+link Staff to UC_ClockOut--><path d="M56.1,1355.2138 C59.87,1200.8038 75.36,767.3638 132,638.4138 C222.4,432.6238 301.9,387.3738 510,302.4138 C542.75,289.0438 580.9,280.5138 613.75,275.1438 " fill="none" id="Staff-to-UC_ClockOut" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="618.98,274.3038,609.4636,271.7662,614.042,275.0887,610.7196,279.667,618.98,274.3038" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[352d90b9f9c8d8c924ce71ac980d011e]
+link Staff to UC_Messages--><path d="M58.67,1355.2238 C67.82,1225.5238 93.71,904.7338 132,804.4138 C221.32,570.4138 283.08,492.4538 510,386.4138 C536.73,373.9237 567.46,365.0038 595.94,358.6938 " fill="none" id="Staff-to-UC_Messages" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="600.86,357.6238,591.2176,355.6175,595.9731,358.6812,592.9095,363.4366,600.86,357.6238" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[a247ab7befb6a2ef2593ac3724595b83]
+link Staff to UC_ViewNotices--><path d="M58.87,1355.3838 C65.94,1275.1438 84.84,1122.4238 132,1001.4138 C237.45,730.8238 262.68,620.6338 510,468.4138 C534.22,453.5138 563.24,444.0138 590.9,437.9538 " fill="none" id="Staff-to-UC_ViewNotices" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="596.04,436.8638,586.409,434.8036,591.1473,437.8938,588.0571,442.632,596.04,436.8638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[9ce7922d15b782ddf98571df42ade4f9]
+link Staff to UC_Notifications--><path d="M71.87,1355.2538 C118.59,1210.8438 262.83,817.1737 510,589.4138 C542.73,559.2538 588.43,538.6938 625.79,525.7038 " fill="none" id="Staff-to-UC_Notifications" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="630.77,524.0038,620.9603,523.126,626.0381,525.6192,623.545,530.697,630.77,524.0038" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[93d875fd932bcfb85e00b2b3ac52adff]
+link UC_Login to UC_AutoClockIn--><path d="M1177.27,188.4138 C1230.56,188.4138 1302.34,188.4138 1361.6,188.4138 " fill="none" id="UC_Login-to-UC_AutoClockIn" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1366.93,188.4138,1357.93,184.4138,1361.93,188.4138,1357.93,192.4138,1366.93,188.4138" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="1258" y="184.8708">«include»</text><!--MD5=[2023b943e14442a11f72ed344a838c2d]
+link UC_ResetPassword to UC_Login--><path d="M803.1,188.4138 C870.43,188.4138 955.26,188.4138 1016.72,188.4138 " fill="none" id="UC_ResetPassword-to-UC_Login" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1021.85,188.4138,1012.85,184.4138,1016.85,188.4138,1012.85,192.4138,1021.85,188.4138" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="50" x="889" y="184.8708">«extend»</text><!--MD5=[c05036b1b000f953590f02af00f2a192]
+link Receptionist to UC_RoomGrid--><path d="M402.89,2760.7638 C415.99,2857.3038 449.93,3113.6938 471,3328.4138 C476.64,3385.8538 467.68,3807.1638 510,3846.4138 C580.38,3911.7038 873.78,3913.9638 942,3846.4138 C1001.58,3787.4338 922.36,895.9738 972,828.4138 C980.22,817.2338 991.55,809.0338 1004.09,803.0538 " fill="none" id="Receptionist-to-UC_RoomGrid" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="1008.75,800.9438,998.9013,801.0009,1004.1928,803.0009,1002.1928,808.2924,1008.75,800.9438" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[4f5f1c8179bb9ba9bbba4fea0d660dd9]
+link Receptionist to UC_CreateBooking--><path d="M403.3,2760.7238 C417.3,2857.1838 453.12,3113.4038 471,3328.4138 C474.27,3367.7838 479.69,4013.0738 510,4038.4138 C765.89,4252.3638 1057.43,4128.4538 1235.5,3846.4138 C1334.18,3690.1338 1331.08,2370.8638 1343,2186.4138 C1381.44,1591.7738 1454.76,864.9538 1468.68,728.9138 " fill="none" id="Receptionist-to-UC_CreateBooking" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="1469.23,723.5938,1464.3494,732.1483,1468.7297,728.5687,1472.3093,732.9489,1469.23,723.5938" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[e9158f99fbd49b4ef0ae2a099ba99854]
+link Receptionist to UC_CheckIn--><path d="M458.32,2682.3038 C463.34,2676.8738 467.73,2670.9038 471,2664.4138 C504.7,2597.5238 499.26,1391.3038 501,1316.4138 C501.24,1306.0838 504.17,952.9538 510,944.4138 C537.03,904.8338 588.95,885.8138 630.35,876.7038 " fill="none" id="Receptionist-to-UC_CheckIn" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="635.35,875.6438,625.7133,873.6106,630.4602,876.6875,627.3833,881.4344,635.35,875.6438" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[c17c98ccdd3d52f133ead74568abe94c]
+link Receptionist to UC_TransferRoom--><path d="M458.33,2682.3138 C463.35,2676.8838 467.74,2670.9038 471,2664.4138 C507.71,2591.3838 499.33,1275.1338 501,1193.4138 C501.5,1169.0838 494.71,774.3538 510,755.4138 C525.74,735.9338 548.53,724.2938 572.68,717.5438 " fill="none" id="Receptionist-to-UC_TransferRoom" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="577.53,716.2538,567.8049,714.6971,572.6974,717.5367,569.8577,722.4292,577.53,716.2538" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[9ba04896509bca135a797438e892d140]
+link Receptionist to UC_FlagUrgent--><path d="M458.33,2682.3138 C463.34,2676.8738 467.73,2670.9038 471,2664.4138 C506.34,2594.1738 499.31,1328.0238 501,1249.4138 C501.12,1243.6638 506.35,839.8638 510,835.4138 C528.98,812.3238 557.99,800.7038 587.28,795.2738 " fill="none" id="Receptionist-to-UC_FlagUrgent" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="592.37,794.3938,582.8245,791.9681,587.4415,795.2366,584.1731,799.8536,592.37,794.3938" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[f6b36cc212e726b8051aaddb689b0cea]
+link Manager to UC_RoomGrid--><path d="M426.06,1558.3338 C442.55,1533.3838 461.8,1499.5838 471,1466.4138 C490.58,1395.7738 457.4,198.4838 510,147.4138 C578.88,80.5438 872.43,81.2638 942,147.4138 C990.05,193.1038 932.23,690.3538 972,743.4138 C981.08,755.5338 993.73,764.3338 1007.55,770.7238 " fill="none" id="Manager-to-UC_RoomGrid" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="1012.27,772.7938,1005.6386,765.512,1007.6922,770.7829,1002.4212,772.8365,1012.27,772.7938" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[484efbbfe0c7606e61bb206761ad53da]
+link UC_CreateBooking to UC_ResolveRates--><path d="M1526.06,717.9838 C1557.08,724.2538 1597.08,731.5038 1633,735.4138 C1659.05,738.2538 1687.26,739.9938 1713.65,741.0538 " fill="none" id="UC_CreateBooking-to-UC_ResolveRates" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1718.9,741.2538,1710.0547,736.9225,1713.9034,741.0682,1709.7577,744.9169,1718.9,741.2538" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="1634" y="731.8708">«include»</text><!--MD5=[0cc3e8e7b0fd3d74fc0f48357421999a]
+link UC_CreateBooking to UC_LookupGuest--><path d="M1537.67,698.9438 C1595.7,692.2338 1680.93,682.3738 1742.36,675.2738 " fill="none" id="UC_CreateBooking-to-UC_LookupGuest" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1747.48,674.6838,1738.0811,671.7407,1742.5129,675.2563,1738.9973,679.6881,1747.48,674.6838" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="1634" y="678.8708">«include»</text><!--MD5=[0986ea2bfe1f8b5cf13d89835f6b824c]
+link UC_RegisterGuest to UC_CreateBooking--><path d="M1168.02,643.4538 C1237.7,657.9338 1345.3,680.2938 1411.76,694.1038 " fill="none" id="UC_RegisterGuest-to-UC_CreateBooking" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1416.87,695.1638,1408.8676,689.4225,1411.9738,694.1502,1407.246,697.2564,1416.87,695.1638" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="50" x="1260" y="659.8708">«extend»</text><!--MD5=[8f875e3aacd6ebb09ee93064590dc7af]
+link UC_UploadID to UC_RegisterGuest--><path d="M795.18,628.6638 C858.65,628.8238 939.86,629.0238 1002.28,629.1737 " fill="none" id="UC_UploadID-to-UC_RegisterGuest" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1007.5,629.1938,998.5115,625.1681,1002.5,629.1795,998.4886,633.168,1007.5,629.1938" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="50" x="889" y="625.8708">«extend»</text><!--MD5=[7a6176750284c92a6d7d5e0e9be7d736]
+link UC_AdvanceDeposit to UC_CreateBooking--><path d="M1188.3,706.4138 C1250.62,706.4138 1333.5,706.4138 1393.39,706.4138 " fill="none" id="UC_AdvanceDeposit-to-UC_CreateBooking" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1398.75,706.4138,1389.75,702.4138,1393.75,706.4138,1389.75,710.4138,1398.75,706.4138" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="50" x="1260" y="702.8708">«extend»</text><!--MD5=[43b2134628b0b26f10cc21e3491d8dda]
+link UC_CheckIn to UC_VerifyID--><path d="M757.23,867.6338 C828.58,866.7438 944.22,865.3238 1020.82,864.3738 " fill="none" id="UC_CheckIn-to-UC_VerifyID" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1026.26,864.3038,1017.2149,860.4069,1021.2603,864.3609,1017.3063,868.4063,1026.26,864.3038" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="862.8708">«include»</text><!--MD5=[54b0dcbd70908d37f65a6d768e706eb6]
+link UC_FlagUrgent to UC_RoomGrid--><path d="M792.32,793.4638 C850.74,792.3138 924.92,790.8438 985.64,789.6438 " fill="none" id="UC_FlagUrgent-to-UC_RoomGrid" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="990.73,789.5438,981.6518,785.7245,985.731,789.6437,981.8118,793.7229,990.73,789.5438" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="50" x="889" y="787.8708">«extend»</text><!--MD5=[8fc77049ee5691b1a27d919bb955b01f]
+link Receptionist to UC_Checkout--><path d="M403.29,2760.7238 C417.28,2857.1838 453.06,3113.4138 471,3328.4138 C474.01,3364.5538 474.78,3955.3738 501,3980.4138 C571.87,4048.1038 871.32,4048.2938 942,3980.4138 C971.76,3951.8338 965.83,3279.2038 972,3238.4138 C997.93,3066.9538 1062.16,2868.4438 1087.74,2793.3338 " fill="none" id="Receptionist-to-UC_Checkout" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="1089.37,2788.5638,1082.6768,2795.7888,1087.7546,2793.2956,1090.2478,2798.3734,1089.37,2788.5638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[04d3e9aa6681fa76c5d86afcd550ff10]
+link UC_Checkout to UC_CalcCharges--><path d="M1185.5,2744.5238 C1241.49,2732.7338 1314.97,2717.2638 1373.36,2704.9738 " fill="none" id="UC_Checkout-to-UC_CalcCharges" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1378.61,2703.8638,1368.9745,2701.8249,1373.7195,2704.9046,1370.6398,2709.6496,1378.61,2703.8638" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="1258" y="2715.8708">«include»</text><!--MD5=[0d3a34c6e57ef15a5fd8fe3887384c6c]
+link UC_Checkout to UC_GeneratePDF--><path d="M1142.36,2738.1238 C1189.87,2711.2438 1270.23,2667.8338 1343,2638.4138 C1362.06,2630.7138 1383.24,2623.6738 1402.79,2617.7538 " fill="none" id="UC_Checkout-to-UC_GeneratePDF" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1407.73,2616.2838,1397.9629,2615.0172,1402.9377,2617.71,1400.2449,2622.6848,1407.73,2616.2838" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="1258" y="2649.8708">«include»</text><!--MD5=[f8b4671d4c56f822e81244641f2996c2]
+link UC_Checkout to UC_SetDirty--><path d="M1180.44,2781.4038 C1247.48,2797.3238 1342.07,2819.7938 1404.9,2834.7138 " fill="none" id="UC_Checkout-to-UC_SetDirty" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1410.12,2835.9538,1402.2881,2829.9821,1405.2554,2834.7982,1400.4392,2837.7655,1410.12,2835.9538" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="1258" y="2797.8708">«include»</text><!--MD5=[85dc0c4dca6d9dd211a35b60a3c529ec]
+link UC_Checkout to UC_AutoAssignCleaner--><path d="M1216.46,2765.2338 C1262.65,2766.3538 1315.56,2767.6438 1361.13,2768.7438 " fill="none" id="UC_Checkout-to-UC_AutoAssignCleaner" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1366.37,2768.8738,1357.4638,2764.6691,1361.3713,2768.7595,1357.2809,2772.667,1366.37,2768.8738" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="1258" y="2762.8708">«include»</text><!--MD5=[5fa3c21e8196de042c9634620dd8f979]
+link UC_ProcessRefund to UC_Checkout--><path d="M766.84,2687.0738 C835.63,2702.7038 938.54,2726.0738 1011.45,2742.6438 " fill="none" id="UC_ProcessRefund-to-UC_Checkout" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1016.65,2743.8238,1008.7484,2737.9446,1011.7721,2742.7255,1006.9912,2745.7492,1016.65,2743.8238" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="50" x="889" y="2712.8708">«extend»</text><!--MD5=[ef363b0cbac262dae49e1b31c7a872fc]
+link UC_ApplyDiscount to UC_Checkout--><path d="M823.04,2759.0138 C872.27,2759.6238 928.15,2760.3138 976.66,2760.9138 " fill="none" id="UC_ApplyDiscount-to-UC_Checkout" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="981.93,2760.9738,972.9763,2756.8712,976.9303,2760.9166,972.8849,2764.8706,981.93,2760.9738" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="50" x="889" y="2756.8708">«extend»</text><!--MD5=[9f711e15e9c88a842bf3a0dd009a0d39]
+link UC_AddOtherCharges to UC_Checkout--><path d="M774.48,2828.8238 C841.89,2815.0038 937.79,2795.3538 1007.77,2781.0138 " fill="none" id="UC_AddOtherCharges-to-UC_Checkout" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1012.76,2779.9838,1003.136,2777.8911,1007.8638,2780.9973,1004.7576,2785.725,1012.76,2779.9838" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="50" x="889" y="2793.8708">«extend»</text><!--MD5=[1af0e743f846f3f868c151d98c21b64e]
+link Receptionist to UC_PlaceOrder--><path d="M403,2760.7538 C416.34,2857.2738 450.8,3113.6138 471,3328.4138 C477.06,3392.8338 462.74,3865.2238 510,3909.4138 C580.12,3974.9838 873.37,3976.5338 942,3909.4138 C995.55,3857.0438 937.78,2628.0538 972,2561.4138 C988.2,2529.8738 1020.23,2505.9838 1048,2490.0538 " fill="none" id="Receptionist-to-UC_PlaceOrder" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="1052.42,2487.5638,1042.6135,2488.4761,1048.0587,2490.0089,1046.5258,2495.4541,1052.42,2487.5638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[023b6cf257097ebe241d3305bd2df6a4]
+link Cooker to UC_KitchenKanban--><path d="M438.53,2311.0738 C458.94,2326.3138 484.62,2343.3438 510,2354.4138 C537.85,2366.5638 569.74,2375.3138 598.94,2381.5338 " fill="none" id="Cooker-to-UC_KitchenKanban" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="603.98,2382.5838,595.9971,2376.8155,599.0873,2381.5537,594.349,2384.6439,603.98,2382.5838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[7ef847d3bdbeee61cea0a1b556ee021c]
+link Cooker to UC_UpdateFoodStatus--><path d="M438.69,2282.4638 C479.11,2287.4038 542.22,2295.1338 595.28,2301.6338 " fill="none" id="Cooker-to-UC_UpdateFoodStatus" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="600.38,2302.2538,591.9259,2297.2013,595.4162,2301.6529,590.9646,2305.1433,600.38,2302.2538" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[ee1326ad7bc7aa8e225828a11f8940ac]
+link Cooker to UC_ToggleMenu--><path d="M438.69,2270.5538 C478.34,2263.9438 539.84,2253.6938 592.26,2244.9538 " fill="none" id="Cooker-to-UC_ToggleMenu" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="597.3,2244.1138,587.7683,2241.6343,592.3669,2244.9288,589.0724,2249.5273,597.3,2244.1138" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[18abeedc6c411aba96fcbcafd7622db6]
+link UC_PlaceOrder to UC_ValidateMenu--><path d="M1204.2,2466.4138 C1255.42,2466.4138 1317.04,2466.4138 1368.15,2466.4138 " fill="none" id="UC_PlaceOrder-to-UC_ValidateMenu" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1373.38,2466.4138,1364.38,2462.4138,1368.38,2466.4138,1364.38,2470.4138,1373.38,2466.4138" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="1258" y="2462.8708">«include»</text><!--MD5=[34babae43232358f1217978adb3e4767]
+link UC_DietaryNotes to UC_PlaceOrder--><path d="M797.27,2474.5938 C856.54,2472.9838 930.75,2470.9738 990.68,2469.3438 " fill="none" id="UC_DietaryNotes-to-UC_PlaceOrder" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="995.7,2469.2038,986.5894,2465.4624,990.702,2469.3465,986.8179,2473.4592,995.7,2469.2038" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="50" x="889" y="2467.8708">«extend»</text><!--MD5=[a5fda4e56e127d5b226f5f8d7f17c0b7]
+link UC_UpdateFoodStatus to UC_DeductInventory--><path d="M797.01,2313.4138 C848.55,2313.4138 911.43,2313.4138 966.41,2313.4138 " fill="none" id="UC_UpdateFoodStatus-to-UC_DeductInventory" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="971.7,2313.4138,962.7,2309.4138,966.7,2313.4138,962.7,2317.4138,971.7,2313.4138" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="2309.8708">«include»</text><!--MD5=[40accc09a2c49c87b305acbaeec17ec9]
+link Cleaner to UC_CleanerTasks--><path d="M469.04,1399.4638 C505.4,1393.9038 550.2,1387.0438 590.05,1380.9438 " fill="none" id="Cleaner-to-UC_CleanerTasks" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="595.39,1380.1238,585.8881,1377.5326,590.4476,1380.8808,587.0994,1385.4404,595.39,1380.1238" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[ebddf704dce1718105991da64f7711ca]
+link Cleaner to UC_StartCleaning--><path d="M469.22,1424.2238 C479.86,1426.0838 490.7,1427.8738 501,1429.4138 C528.59,1433.5338 558.52,1437.3138 586.31,1440.5338 " fill="none" id="Cleaner-to-UC_StartCleaning" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="591.48,1441.1338,582.9973,1436.1294,586.5129,1440.5612,582.0811,1444.0768,591.48,1441.1338" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[919856be66f56231981e893da6794f58]
+link Cleaner to UC_FinishCleaning--><path d="M438.08,1371.2638 C458.28,1353.7038 483.92,1334.1238 510,1321.4138 C534.56,1309.4438 562.61,1300.5838 589.2,1294.0938 " fill="none" id="Cleaner-to-UC_FinishCleaning" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="594.14,1292.9038,584.453,1291.1253,589.2794,1294.076,586.3287,1298.9023,594.14,1292.9038" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[25a95bea273aa26379b4dc334a06842b]
+link Manager to UC_ReassignTask--><path d="M461.29,1583.9638 C503.99,1574.9638 560.64,1563.0138 607.06,1553.2238 " fill="none" id="Manager-to-UC_ReassignTask" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="612.09,1552.1638,602.459,1550.1036,607.1973,1553.1938,604.1071,1557.932,612.09,1552.1638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[89ba77b18ab446e501ee92392151e135]
+link UC_FinishCleaning to UC_NotifyReady--><path d="M813.1,1277.4138 C866.88,1277.4138 930.1,1277.4138 983.36,1277.4138 " fill="none" id="UC_FinishCleaning-to-UC_NotifyReady" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="988.48,1277.4138,979.48,1273.4138,983.48,1277.4138,979.48,1281.4138,988.48,1277.4138" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="1273.8708">«include»</text><!--MD5=[02e1c64261ee53916caf19d243567de0]
+link Manager to UC_ViewStock--><path d="M423.83,1558.3038 C439.69,1533.0638 459.06,1498.9838 471,1466.4138 C495.93,1398.4038 491.1,1378.0238 502,1306.4138 C504.42,1290.5038 500.68,1247.5438 510,1234.4138 C532.74,1202.3738 570.53,1181.6938 605.75,1168.5738 " fill="none" id="Manager-to-UC_ViewStock" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="610.48,1166.8538,600.6542,1166.1799,605.7827,1168.567,603.3955,1173.6955,610.48,1166.8538" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[c5b3cd0b3db055b23ae8046ef4e3c87b]
+link Manager to UC_Restock--><path d="M425.4,1558.1438 C441.64,1533.1138 460.87,1499.3138 471,1466.4138 C500.61,1370.2738 442.87,1090.3338 510,1015.4138 C534.62,987.9338 573.68,977.8738 609.27,975.1238 " fill="none" id="Manager-to-UC_Restock" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="614.49,974.7638,605.2471,971.3625,609.5008,975.0916,605.7717,979.3453,614.49,974.7638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[cd9aead49b2e3f5f38a3999a3e97da98]
+link Manager to UC_ManageSuppliers--><path d="M424.45,1558.1738 C440.44,1533.0238 459.73,1499.0838 471,1466.4138 C500.47,1380.9638 492.87,1355.3438 502,1265.4138 C503.82,1247.4838 498.51,1117.3038 510,1103.4138 C525.63,1084.5238 547.86,1072.9538 571.43,1066.0238 " fill="none" id="Manager-to-UC_ManageSuppliers" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="576.48,1064.6238,566.7373,1063.1814,571.6628,1065.9634,568.8808,1070.8889,576.48,1064.6238" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[e616ba2542761c320a3a1a1683980b69]
+link Receptionist to UC_ViewStock--><path d="M458.29,2682.2938 C463.31,2676.8638 467.71,2670.8938 471,2664.4138 C488.97,2628.9738 488.37,1267.7538 510,1234.4138 C531.21,1201.7338 568.37,1181.0138 603.56,1168.0438 " fill="none" id="Receptionist-to-UC_ViewStock" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="608.29,1166.3438,598.4668,1165.6339,603.5865,1168.0399,601.1805,1173.1596,608.29,1166.3438" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[c4325afa80c07cf4828f660f7e82ef12]
+link UC_Restock to UC_LowStockAlert--><path d="M773.03,980.5938 C833.31,981.4838 917,982.7238 984.41,983.7238 " fill="none" id="UC_Restock-to-UC_LowStockAlert" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="989.65,983.8038,980.7082,979.6752,984.6505,983.7321,980.5936,987.6744,989.65,983.8038" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="978.8708">«include»</text><!--MD5=[ce3071bed224d041329fafda8c3bfb61]
+link Manager to UC_ManageRooms--><path d="M431.39,1636.5638 C452.06,1658.1138 480.18,1683.6138 510,1699.4138 C534.14,1712.2038 562.05,1721.3438 588.64,1727.8438 " fill="none" id="Manager-to-UC_ManageRooms" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="593.58,1729.0238,585.7687,1723.0252,588.7194,1727.8515,583.893,1730.8022,593.58,1729.0238" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[05c0dc9b660e59081b94941c24f8e7e8]
+link Manager to UC_ManageRates--><path d="M401.8,1636.8838 C410.65,1698.4738 436.7,1817.0038 510,1881.4138 C527.44,1896.7438 549.28,1907.0938 571.7,1914.0638 " fill="none" id="Manager-to-UC_ManageRates" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="576.49,1915.4938,569.0102,1909.0866,571.6989,1914.0636,566.7219,1916.7523,576.49,1915.4938" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[6490e50bd605bc9ce988c662be72bc34]
+link Manager to UC_PublishNotice--><path d="M397.13,1636.6238 C398.65,1713.0538 413.46,1882.3438 510,1972.4138 C531.12,1992.1238 559.64,2003.0638 587.81,2008.9638 " fill="none" id="Manager-to-UC_PublishNotice" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="593.06,2010.0038,585.0256,2004.3074,588.1582,2009.0177,583.4479,2012.1503,593.06,2010.0038" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[cc727ad51bf7a166f8003fb85ce491f1]
+link Manager to UC_ManageStaff--><path d="M410.52,1636.5238 C426.92,1679.6938 459.24,1748.1338 510,1786.4138 C528.46,1800.3438 550.63,1810.2338 573.04,1817.2638 " fill="none" id="Manager-to-UC_ManageStaff" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="577.82,1818.7138,570.3753,1812.2657,573.0368,1817.2574,568.0451,1819.9188,577.82,1818.7138" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[47dc3769855028807fb44d91b205cd37]
+link Manager to UC_ViewReports--><path d="M401.99,1636.7238 C414.15,1736.1938 450.79,1994.1338 510,2053.4138 C526.32,2069.7538 547.58,2080.4838 569.77,2087.4638 " fill="none" id="Manager-to-UC_ViewReports" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="574.82,2088.9838,567.3525,2082.5622,570.0317,2087.5444,565.0495,2090.2236,574.82,2088.9838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[05f7a666730467ad842782a0023a424a]
+link Manager to UC_ExportAttendance--><path d="M461.29,1610.8638 C505.45,1620.1838 564.55,1632.6438 611.8,1642.6138 " fill="none" id="Manager-to-UC_ExportAttendance" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="616.92,1643.6838,608.9337,1637.9201,612.0266,1642.6566,607.2902,1645.7495,616.92,1643.6838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[2cb0af02c5ed5341dbb8715fcd417461]
+link Owner to UC_ManageRates--><path d="M403.28,3346.4038 C417.33,3250.0638 453.38,2993.0638 471,2777.4138 C478.28,2688.2738 452.05,2041.5438 510,1973.4138 C524.59,1956.2638 544.57,1945.0338 565.95,1937.7638 " fill="none" id="Owner-to-UC_ManageRates" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="570.83,1936.1838,561.035,1935.1554,566.0739,1937.7263,563.503,1942.7652,570.83,1936.1838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[00ac943b3775cfa49e00f184f95c375a]
+link Owner to UC_ManageStaff--><path d="M403.36,3346.4038 C417.59,3250.0838 454.02,2993.1138 471,2777.4138 C499.44,2416.0638 474.3,2323.8938 501,1962.4138 C502.33,1944.3538 498.14,1895.1038 510,1881.4138 C523.91,1865.3638 542.53,1854.4338 562.55,1847.0738 " fill="none" id="Owner-to-UC_ManageStaff" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="567.39,1845.3638,557.5736,1844.5654,562.6714,1847.0174,560.2194,1852.1152,567.39,1845.3638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[6d309762ec6c87db7ee62d05540a6172]
+link Owner to UC_ViewReports--><path d="M402.97,3346.3738 C416.31,3249.9738 450.89,2992.8438 471,2777.4138 C477.12,2711.8938 473.24,2241.0038 510,2186.4138 C531.44,2154.5738 567.79,2133.8738 602.36,2120.6038 " fill="none" id="Owner-to-UC_ViewReports" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="607.44,2118.6938,597.6095,2118.0921,602.7554,2120.4415,600.406,2125.5874,607.44,2118.6938" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[d32169a42462ea6b83f4e18ec2312bb3]
+link Owner to UC_PublishNotice--><path d="M403.18,3346.3938 C416.98,3250.0338 452.54,2992.9938 471,2777.4138 C474.44,2737.2838 483.71,2083.9338 510,2053.4138 C529.21,2031.1138 557.78,2019.6338 586.6,2014.0838 " fill="none" id="Owner-to-UC_PublishNotice" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="591.6,2013.1838,582.0344,2010.8387,586.6788,2014.0681,583.4494,2018.7126,591.6,2013.1838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[a411da0aa91b6853350412102ad53192]
+link UC_ManageRooms to UC_AuditLog--><path d="M775.95,1761.9438 C845.62,1777.5938 944.98,1799.9238 1014.97,1815.6438 " fill="none" id="UC_ManageRooms-to-UC_AuditLog" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1019.95,1816.7638,1012.0521,1810.8796,1015.0728,1815.6624,1010.29,1818.6832,1019.95,1816.7638" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="1785.8708">«include»</text><!--MD5=[b1daf9de9d54cbdda873192d3e5d23fb]
+link UC_ManageRates to UC_AuditLog--><path d="M781.38,1907.2338 C850.87,1891.2738 947.22,1869.1538 1015.44,1853.4938 " fill="none" id="UC_ManageRates-to-UC_AuditLog" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1020.71,1852.2738,1011.0394,1850.4082,1015.839,1853.4022,1012.845,1858.2018,1020.71,1852.2738" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="1869.8708">«include»</text><!--MD5=[385c5e5d95908e086b7a9f8c83c35b90]
+link UC_ManageStaff to UC_AuditLog--><path d="M827.23,1834.4138 C877.25,1834.4138 933.62,1834.4138 981.97,1834.4138 " fill="none" id="UC_ManageStaff-to-UC_AuditLog" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="987.22,1834.4138,978.22,1830.4138,982.22,1834.4138,978.22,1838.4138,987.22,1834.4138" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="1830.8708">«include»</text><!--MD5=[d91c4b4a9831c39426205864ad5f6006]
+link Owner to UC_CompliancePortal--><path d="M436.2,3359.6838 C457.28,3346.6338 484.25,3331.4738 510,3321.4138 C538.34,3310.3538 570.35,3301.7438 599.52,3295.2838 " fill="none" id="Owner-to-UC_CompliancePortal" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="604.55,3294.1838,594.9021,3292.2045,599.6661,3295.2548,596.6157,3300.0188,604.55,3294.1838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[ea25060a9b853b6e756ba8c9d4842667]
+link Owner to UC_SearchCompliance--><path d="M401.41,3424.4238 C409.78,3486.5338 435.23,3607.5138 510,3672.4138 C529.03,3688.9338 553.26,3699.3838 577.77,3705.9238 " fill="none" id="Owner-to-UC_SearchCompliance" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="582.67,3707.1838,574.9468,3701.0721,577.8269,3705.9408,572.9582,3708.821,582.67,3707.1838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[197d0a3938551a24c4d7d8342cd72fda]
+link Owner to UC_ExportCompliance--><path d="M397.37,3424.5338 C399.34,3500.4038 414.93,3667.9738 510,3758.4138 C527.02,3774.6038 548.92,3785.2338 571.57,3792.1638 " fill="none" id="Owner-to-UC_ExportCompliance" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="576.42,3793.5838,568.9,3787.2238,571.62,3792.1838,566.66,3794.9038,576.42,3793.5838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[a39c4b10408bcbcd3391c5578c92feee]
+link Owner to UC_CreateHold--><path d="M436.24,3385.9738 C455.95,3386.0238 480.27,3385.7238 502,3384.4138 C531.52,3382.6438 563.51,3379.5538 592.65,3376.2738 " fill="none" id="Owner-to-UC_CreateHold" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="597.68,3375.7038,588.2896,3372.734,592.7113,3376.2622,589.1831,3380.6839,597.68,3375.7038" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[c7094994dc55beb76cd4f42f3cb10d97]
+link Owner to UC_ReleaseHold--><path d="M436.24,3393.5838 C479.98,3402.8138 552.42,3418.0838 608.98,3430.0138 " fill="none" id="Owner-to-UC_ReleaseHold" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="614.06,3431.0838,606.0771,3425.3155,609.1673,3430.0537,604.429,3433.1439,614.06,3431.0838" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[9123c2467109898f720e79263754d110]
+link Owner to UC_VerifyArchive--><path d="M431.17,3424.5338 C451.87,3446.2938 480.09,3472.1838 510,3488.4138 C532.13,3500.4238 557.45,3509.4738 582.02,3516.2438 " fill="none" id="Owner-to-UC_VerifyArchive" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="586.92,3517.5638,579.2694,3511.3615,582.0919,3516.2639,577.1896,3519.0865,586.92,3517.5638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[3076440f0e91ab34d55d754a42fa0d9d]
+link Owner to UC_EvalRetention--><path d="M409.48,3424.4538 C425.26,3469.1938 457.33,3541.4638 510,3581.4138 C529.34,3596.0938 552.85,3606.1138 576.44,3612.9538 " fill="none" id="Owner-to-UC_EvalRetention" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="581.47,3614.3738,573.8756,3608.1027,576.6538,3613.0304,571.7262,3615.8086,581.47,3614.3738" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[407a02957896691dadee08cd92fc2a48]
+link UC_ExportCompliance to UC_LogComplianceAccess--><path d="M779.02,3784.0338 C803.13,3777.2638 829.03,3768.7238 852,3758.4138 C933.1,3722.0138 1018.66,3661.8938 1064.58,3627.5738 " fill="none" id="UC_ExportCompliance-to-UC_LogComplianceAccess" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1068.63,3624.5438,1059.03,3626.7438,1064.63,3627.5438,1063.83,3633.1438,1068.63,3624.5438" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="3710.8708">«include»</text><!--MD5=[5a6de3836101fbf9e8943c7e81a986ba]
+link UC_SearchCompliance to UC_LogComplianceAccess--><path d="M766.95,3695.7438 C793.75,3688.5038 824.27,3680.1738 852,3672.4138 C911.61,3655.7438 979.14,3636.2538 1028.43,3621.9138 " fill="none" id="UC_SearchCompliance-to-UC_LogComplianceAccess" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1033.44,3620.4538,1023.68,3619.1338,1028.64,3621.8538,1025.92,3626.8138,1033.44,3620.4538" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="3643.8708">«include»</text><!--MD5=[ea40fc5ec038c3de1c162534e3c51714]
+link UC_CreateHold to UC_LogComplianceAccess--><path d="M777.69,3378.9438 C802.4,3385.2738 828.96,3393.8938 852,3405.4138 C941.96,3450.3738 1029.91,3531.9238 1072.29,3574.2638 " fill="none" id="UC_CreateHold-to-UC_LogComplianceAccess" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1076,3577.9838,1072.483,3568.7842,1072.4716,3574.4411,1066.8148,3574.4297,1076,3577.9838" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="3422.8708">«include»</text><!--MD5=[53fd99742d435b7abea6b9f108882ffe]
+link UC_ReleaseHold to UC_LogComplianceAccess--><path d="M769.3,3464.1338 C795.77,3470.7238 825.49,3478.9938 852,3488.4138 C923.55,3513.8438 1002.79,3552.0938 1051.63,3576.9038 " fill="none" id="UC_ReleaseHold-to-UC_LogComplianceAccess" style="stroke:#475569;stroke-width:1.2;stroke-dasharray:7.0,7.0;"/><polygon fill="#475569" points="1056.26,3579.2638,1050.0574,3571.6134,1051.8051,3576.9935,1046.425,3578.7412,1056.26,3579.2638" style="stroke:#475569;stroke-width:1.2;"/><text fill="#000000" font-family="&quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" lengthAdjust="spacing" textLength="54" x="887" y="3497.8708">«include»</text><!--MD5=[2b29031d9cf7793635fa3358f742dc52]
+link SystemAdmin to UC_ManageAdmins--><path d="M457.68,2647.6138 C462.75,2652.7738 467.33,2658.3838 471,2664.4138 C523.09,2749.9838 449.47,2806.5938 510,2886.4138 C533.55,2917.4638 571.02,2937.9738 605.82,2951.2338 " fill="none" id="SystemAdmin-to-UC_ManageAdmins" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="610.93,2953.1338,603.9075,2946.2283,606.2484,2951.3781,601.0985,2953.719,610.93,2953.1338" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[38c10188e7a4d9be025adfb78f04149e]
+link SystemAdmin to UC_EmergencyUnlock--><path d="M458.42,2647.7338 C463.27,2652.8438 467.6,2658.4138 471,2664.4138 C509.86,2733.1038 457.72,2958.2938 510,3017.4138 C527.2,3036.8638 551.42,3048.3438 576.58,3054.9438 " fill="none" id="SystemAdmin-to-UC_EmergencyUnlock" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="581.62,3056.2038,573.8421,3050.1619,576.7659,3055.0045,571.9233,3057.9284,581.62,3056.2038" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[6b08418aa9624bb4bcbeef7c6a969caa]
+link SystemAdmin to UC_OverseeAccess--><path d="M458.57,2647.6538 C463.4,2652.7738 467.68,2658.3738 471,2664.4138 C518.08,2750.0438 446.37,3028.2538 510,3102.4138 C524.48,3119.2938 544.17,3130.5138 565.24,3137.8938 " fill="none" id="SystemAdmin-to-UC_OverseeAccess" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="570.04,3139.4938,562.7728,3132.8464,565.298,3137.9083,560.2361,3140.4336,570.04,3139.4938" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[6ee9f0a3a5e071b97167383263c77c00]
+link SystemAdmin to UC_CompliancePortal--><path d="M458.68,2647.5938 C463.48,2652.7338 467.73,2658.3438 471,2664.4138 C527.03,2768.3738 442.04,3097.8338 510,3194.4138 C533.28,3227.5038 572.86,3248.0738 609.13,3260.6638 " fill="none" id="SystemAdmin-to-UC_CompliancePortal" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="613.99,3262.3138,606.765,3255.6205,609.2581,3260.6983,604.1803,3263.1915,613.99,3262.3138" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[fa8f846ecbb42f8e72c6f0d06c9a94c9]
+link SystemAdmin to UC_ManageStaff--><path d="M410.48,2569.3138 C427.45,2516.4538 456.68,2418.9538 471,2333.4138 C479.32,2283.7038 473.34,1916.0138 510,1881.4138 C525.78,1866.5238 545.64,1856.1938 566.4,1849.0738 " fill="none" id="SystemAdmin-to-UC_ManageStaff" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="571.41,1847.4238,561.6095,1846.4486,566.6623,1848.9921,564.1188,1854.0448,571.41,1847.4238" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[101e17116793a9162ee268878aa66340]
+link SystemAdmin to UC_ViewReports--><path d="M407.99,2569.2538 C422.27,2515.9238 448.62,2417.4638 471,2333.4138 C488.39,2268.0938 467.01,2238.5738 510,2186.4138 C535.15,2155.9038 573.43,2135.1838 608.37,2121.5538 " fill="none" id="SystemAdmin-to-UC_ViewReports" style="stroke:#475569;stroke-width:1.2;"/><polygon fill="#475569" points="613.05,2119.7638,603.215,2119.241,608.3796,2121.5491,606.0715,2126.7136,613.05,2119.7638" style="stroke:#475569;stroke-width:1.2;"/><!--MD5=[23101cda9a932ab8a657436b8bc053dd]
+@startuml
+title DompeRest Hotel Management System (HMS) - Comprehensive Use Case Diagram
+left to right direction
+
+' ==============================================================================
+' STYLING & APPEARANCE CONFIGURATION
+' ==============================================================================
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam monochrome false
+skinparam handwritten false
+
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 12
+
+skinparam actor {
+    BackgroundColor #EEF2FF
+    BorderColor #4F46E5
+    FontColor #1E1B4B
+    FontSize 13
+    FontStyle bold
+}
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #2563EB
+    FontColor #0F172A
+    FontSize 12
+    ArrowColor #475569
+    ArrowThickness 1.2
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #94A3B8
+    FontColor #0F172A
+    FontStyle bold
+    FontSize 14
+}
+
+' ==============================================================================
+' ACTORS DEFINITIONS & ROLE HIERARCHY
+' ==============================================================================
+actor "Staff Member\n(Authenticated)" as Staff << Abstract >> #F1F5F9
+actor "System Administrator" as SystemAdmin #FEF2F2
+actor "Hotel Owner" as Owner #FEF3C7
+actor "Operations Manager" as Manager #F0FDF4
+actor "Front Desk Receptionist" as Receptionist #EFF6FF
+actor "Kitchen Cook" as Cooker #FFF7ED
+actor "Housekeeper / Cleaner" as Cleaner #F5F3FF
+actor "Hotel Guest" as Guest << External >> #F8FAFC
+
+' Role Inheritance & Specialization
+Staff <|- - SystemAdmin
+Staff <|- - Owner
+Staff <|- - Manager
+Staff <|- - Receptionist
+Staff <|- - Cooker
+Staff <|- - Cleaner
+
+' External Interaction
+Guest - - Receptionist : "requests stays, dining & bills"
+
+' ==============================================================================
+' SYSTEM BOUNDARY
+' ==============================================================================
+rectangle "DompeRest Hotel Management System (HMS)" {
+
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ' PACKAGE 1: AUTHENTICATION, ATTENDANCE & INTERNAL MESSAGING
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    package "1. Authentication, Attendance & Messaging" {
+        usecase "Login via Credentials" as UC_Login
+        usecase "Record Automated Shift Clock-In" as UC_AutoClockIn
+        usecase "Reset Password via Secure Token" as UC_ResetPassword
+        usecase "Manual Shift Clock-Out" as UC_ClockOut
+        usecase "Exchange Internal Staff Messages" as UC_Messages
+        usecase "View Internal Notices & Bulletins" as UC_ViewNotices
+        usecase "Receive System Notifications" as UC_Notifications
+
+        Staff - -> UC_Login
+        Staff - -> UC_ClockOut
+        Staff - -> UC_Messages
+        Staff - -> UC_ViewNotices
+        Staff - -> UC_Notifications
+
+        UC_Login ..> UC_AutoClockIn : <<include>>
+        UC_ResetPassword ..> UC_Login : <<extend>>
+    }
+
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ' PACKAGE 2: FRONT DESK & GUEST STAY OPERATIONS
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    package "2. Front Desk & Guest Reservations" {
+        usecase "Monitor Room Matrix & Status Grid" as UC_RoomGrid
+        usecase "Create Reservation" as UC_CreateBooking
+        usecase "Resolve Dynamic Room Rates" as UC_ResolveRates
+        usecase "Lookup Guest Registry" as UC_LookupGuest
+        usecase "Register New Guest Profile" as UC_RegisterGuest
+        usecase "Upload Identification Document" as UC_UploadID
+        usecase "Process Advance Deposit" as UC_AdvanceDeposit
+        usecase "Check-In Guest" as UC_CheckIn
+        usecase "Verify Guest Identity" as UC_VerifyID
+        usecase "Manage Active Stay & Room Transfer" as UC_TransferRoom
+        usecase "Flag Urgent Cleaning Request" as UC_FlagUrgent
+
+        Receptionist - -> UC_RoomGrid
+        Receptionist - -> UC_CreateBooking
+        Receptionist - -> UC_CheckIn
+        Receptionist - -> UC_TransferRoom
+        Receptionist - -> UC_FlagUrgent
+
+        Manager - -> UC_RoomGrid
+
+        UC_CreateBooking ..> UC_ResolveRates : <<include>>
+        UC_CreateBooking ..> UC_LookupGuest : <<include>>
+        UC_RegisterGuest ..> UC_CreateBooking : <<extend>>
+        UC_UploadID ..> UC_RegisterGuest : <<extend>>
+        UC_AdvanceDeposit ..> UC_CreateBooking : <<extend>>
+
+        UC_CheckIn ..> UC_VerifyID : <<include>>
+        UC_FlagUrgent ..> UC_RoomGrid : <<extend>>
+    }
+
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ' PACKAGE 3: BILLING, INVOICING & PAYMENTS
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    package "3. Folio Billing & Payment Settlement" {
+        usecase "Process Checkout & Folio Settlement" as UC_Checkout
+        usecase "Calculate Itemized Stay & Dining Charges" as UC_CalcCharges
+        usecase "Generate Formal PDF Receipt" as UC_GeneratePDF
+        usecase "Flag Room Status as Dirty" as UC_SetDirty
+        usecase "Auto-Assign Housekeeping Task" as UC_AutoAssignCleaner
+        usecase "Process Excess Deposit Refund" as UC_ProcessRefund
+        usecase "Apply Promotional / Discretionary Discount" as UC_ApplyDiscount
+        usecase "Record Miscellaneous Surcharges" as UC_AddOtherCharges
+
+        Receptionist - -> UC_Checkout
+
+        UC_Checkout ..> UC_CalcCharges : <<include>>
+        UC_Checkout ..> UC_GeneratePDF : <<include>>
+        UC_Checkout ..> UC_SetDirty : <<include>>
+        UC_Checkout ..> UC_AutoAssignCleaner : <<include>>
+
+        UC_ProcessRefund ..> UC_Checkout : <<extend>>
+        UC_ApplyDiscount ..> UC_Checkout : <<extend>>
+        UC_AddOtherCharges ..> UC_Checkout : <<extend>>
+    }
+
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ' PACKAGE 4: KITCHEN OPERATIONS & DINING
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    package "4. Kitchen & Restaurant Operations" {
+        usecase "Place Room Service Food Order" as UC_PlaceOrder
+        usecase "Validate Menu Item Availability" as UC_ValidateMenu
+        usecase "Add Dietary & Allergy Instructions" as UC_DietaryNotes
+        usecase "Track Orders on Kitchen Kanban" as UC_KitchenKanban
+        usecase "Update Food Preparation Status" as UC_UpdateFoodStatus
+        usecase "Toggle Menu Item Sold-Out / Available" as UC_ToggleMenu
+        usecase "Deduct Recipe Ingredients from Inventory" as UC_DeductInventory
+
+        Receptionist - -> UC_PlaceOrder
+        Cooker - -> UC_KitchenKanban
+        Cooker - -> UC_UpdateFoodStatus
+        Cooker - -> UC_ToggleMenu
+
+        UC_PlaceOrder ..> UC_ValidateMenu : <<include>>
+        UC_DietaryNotes ..> UC_PlaceOrder : <<extend>>
+        UC_UpdateFoodStatus ..> UC_DeductInventory : <<include>>
+    }
+
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ' PACKAGE 5: HOUSEKEEPING & FACILITY MANAGEMENT
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    package "5. Housekeeping & Facility Management" {
+        usecase "View Assigned Cleaning Task Queue" as UC_CleanerTasks
+        usecase "Start Room Cleaning (In Progress)" as UC_StartCleaning
+        usecase "Finish Room Cleaning (Mark Cleaned)" as UC_FinishCleaning
+        usecase "Notify Receptionist Room is Ready" as UC_NotifyReady
+        usecase "Manually Reassign Cleaning Task" as UC_ReassignTask
+
+        Cleaner - -> UC_CleanerTasks
+        Cleaner - -> UC_StartCleaning
+        Cleaner - -> UC_FinishCleaning
+        Manager - -> UC_ReassignTask
+
+        UC_FinishCleaning ..> UC_NotifyReady : <<include>>
+    }
+
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ' PACKAGE 6: INVENTORY & PROCUREMENT
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    package "6. Inventory & Supply Chain" {
+        usecase "Monitor Stock Quantities & Thresholds" as UC_ViewStock
+        usecase "Restock Inventory Item" as UC_Restock
+        usecase "Manage Suppliers & Vendor Contacts" as UC_ManageSuppliers
+        usecase "Trigger Automated Low-Stock Alert" as UC_LowStockAlert
+
+        Manager - -> UC_ViewStock
+        Manager - -> UC_Restock
+        Manager - -> UC_ManageSuppliers
+        Receptionist - -> UC_ViewStock
+
+        UC_Restock ..> UC_LowStockAlert : <<include>>
+    }
+
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ' PACKAGE 7: MANAGEMENT, RATES & REPORTING
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    package "7. Hotel Administration, Rates & Analytics" {
+        usecase "Manage Physical Rooms & Amenities" as UC_ManageRooms
+        usecase "Configure Base & Seasonal Room Rates" as UC_ManageRates
+        usecase "Publish Internal Bulletin Notice" as UC_PublishNotice
+        usecase "Manage Staff Accounts & Role Assignments" as UC_ManageStaff
+        usecase "View Operational Dashboard & Analytics" as UC_ViewReports
+        usecase "Export Attendance Logs to Excel" as UC_ExportAttendance
+        usecase "Log General Operational Audit Trail" as UC_AuditLog
+
+        Manager - -> UC_ManageRooms
+        Manager - -> UC_ManageRates
+        Manager - -> UC_PublishNotice
+        Manager - -> UC_ManageStaff
+        Manager - -> UC_ViewReports
+        Manager - -> UC_ExportAttendance
+
+        Owner - -> UC_ManageRates
+        Owner - -> UC_ManageStaff
+        Owner - -> UC_ViewReports
+        Owner - -> UC_PublishNotice
+
+        UC_ManageRooms ..> UC_AuditLog : <<include>>
+        UC_ManageRates ..> UC_AuditLog : <<include>>
+        UC_ManageStaff ..> UC_AuditLog : <<include>>
+    }
+
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ' PACKAGE 8: 90-DAY REGULATORY COMPLIANCE & LEGAL HOLDS (OWNER ONLY)
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    package "8. 90-Day Regulatory Compliance & Security" {
+        usecase "Access 90-Day Compliance Portal" as UC_CompliancePortal
+        usecase "Search & Filter Forensic Audit Events" as UC_SearchCompliance
+        usecase "Export Compliance Logs (CSV / JSONL)" as UC_ExportCompliance
+        usecase "Log Mandatory Access Audit Entry" as UC_LogComplianceAccess
+        usecase "Establish Legal Preservation Hold" as UC_CreateHold
+        usecase "Release Legal Preservation Hold" as UC_ReleaseHold
+        usecase "Verify Daily Cryptographic SHA-256 Hashes" as UC_VerifyArchive
+        usecase "Evaluate Automated Retention Deletions" as UC_EvalRetention
+
+        Owner - -> UC_CompliancePortal
+        Owner - -> UC_SearchCompliance
+        Owner - -> UC_ExportCompliance
+        Owner - -> UC_CreateHold
+        Owner - -> UC_ReleaseHold
+        Owner - -> UC_VerifyArchive
+        Owner - -> UC_EvalRetention
+
+        UC_ExportCompliance ..> UC_LogComplianceAccess : <<include>>
+        UC_SearchCompliance ..> UC_LogComplianceAccess : <<include>>
+        UC_CreateHold ..> UC_LogComplianceAccess : <<include>>
+        UC_ReleaseHold ..> UC_LogComplianceAccess : <<include>>
+    }
+
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ' PACKAGE 9: SYSTEM ADMINISTRATION & GOVERNANCE
+    ' - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    package "9. System Administration & Infrastructure" {
+        usecase "Manage System Administrator Accounts" as UC_ManageAdmins
+        usecase "Execute System Emergency Unlock" as UC_EmergencyUnlock
+        usecase "Oversee Multi-Department Access Posture" as UC_OverseeAccess
+
+        SystemAdmin - -> UC_ManageAdmins
+        SystemAdmin - -> UC_EmergencyUnlock
+        SystemAdmin - -> UC_OverseeAccess
+        SystemAdmin - -> UC_CompliancePortal
+        SystemAdmin - -> UC_ManageStaff
+        SystemAdmin - -> UC_ViewReports
+    }
+
+}
+
+@enduml
+
+@startuml
+title DompeRest Hotel Management System (HMS) - Comprehensive Use Case Diagram
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam monochrome false
+skinparam handwritten false
+
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 12
+
+skinparam actor {
+    BackgroundColor #EEF2FF
+    BorderColor #4F46E5
+    FontColor #1E1B4B
+    FontSize 13
+    FontStyle bold
+}
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #2563EB
+    FontColor #0F172A
+    FontSize 12
+    ArrowColor #475569
+    ArrowThickness 1.2
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #94A3B8
+    FontColor #0F172A
+    FontStyle bold
+    FontSize 14
+}
+
+actor "Staff Member\n(Authenticated)" as Staff << Abstract >> #F1F5F9
+actor "System Administrator" as SystemAdmin #FEF2F2
+actor "Hotel Owner" as Owner #FEF3C7
+actor "Operations Manager" as Manager #F0FDF4
+actor "Front Desk Receptionist" as Receptionist #EFF6FF
+actor "Kitchen Cook" as Cooker #FFF7ED
+actor "Housekeeper / Cleaner" as Cleaner #F5F3FF
+actor "Hotel Guest" as Guest << External >> #F8FAFC
+
+Staff <|- - SystemAdmin
+Staff <|- - Owner
+Staff <|- - Manager
+Staff <|- - Receptionist
+Staff <|- - Cooker
+Staff <|- - Cleaner
+
+Guest - - Receptionist : "requests stays, dining & bills"
+
+rectangle "DompeRest Hotel Management System (HMS)" {
+
+    package "1. Authentication, Attendance & Messaging" {
+        usecase "Login via Credentials" as UC_Login
+        usecase "Record Automated Shift Clock-In" as UC_AutoClockIn
+        usecase "Reset Password via Secure Token" as UC_ResetPassword
+        usecase "Manual Shift Clock-Out" as UC_ClockOut
+        usecase "Exchange Internal Staff Messages" as UC_Messages
+        usecase "View Internal Notices & Bulletins" as UC_ViewNotices
+        usecase "Receive System Notifications" as UC_Notifications
+
+        Staff - -> UC_Login
+        Staff - -> UC_ClockOut
+        Staff - -> UC_Messages
+        Staff - -> UC_ViewNotices
+        Staff - -> UC_Notifications
+
+        UC_Login ..> UC_AutoClockIn : <<include>>
+        UC_ResetPassword ..> UC_Login : <<extend>>
+    }
+
+    package "2. Front Desk & Guest Reservations" {
+        usecase "Monitor Room Matrix & Status Grid" as UC_RoomGrid
+        usecase "Create Reservation" as UC_CreateBooking
+        usecase "Resolve Dynamic Room Rates" as UC_ResolveRates
+        usecase "Lookup Guest Registry" as UC_LookupGuest
+        usecase "Register New Guest Profile" as UC_RegisterGuest
+        usecase "Upload Identification Document" as UC_UploadID
+        usecase "Process Advance Deposit" as UC_AdvanceDeposit
+        usecase "Check-In Guest" as UC_CheckIn
+        usecase "Verify Guest Identity" as UC_VerifyID
+        usecase "Manage Active Stay & Room Transfer" as UC_TransferRoom
+        usecase "Flag Urgent Cleaning Request" as UC_FlagUrgent
+
+        Receptionist - -> UC_RoomGrid
+        Receptionist - -> UC_CreateBooking
+        Receptionist - -> UC_CheckIn
+        Receptionist - -> UC_TransferRoom
+        Receptionist - -> UC_FlagUrgent
+
+        Manager - -> UC_RoomGrid
+
+        UC_CreateBooking ..> UC_ResolveRates : <<include>>
+        UC_CreateBooking ..> UC_LookupGuest : <<include>>
+        UC_RegisterGuest ..> UC_CreateBooking : <<extend>>
+        UC_UploadID ..> UC_RegisterGuest : <<extend>>
+        UC_AdvanceDeposit ..> UC_CreateBooking : <<extend>>
+
+        UC_CheckIn ..> UC_VerifyID : <<include>>
+        UC_FlagUrgent ..> UC_RoomGrid : <<extend>>
+    }
+
+    package "3. Folio Billing & Payment Settlement" {
+        usecase "Process Checkout & Folio Settlement" as UC_Checkout
+        usecase "Calculate Itemized Stay & Dining Charges" as UC_CalcCharges
+        usecase "Generate Formal PDF Receipt" as UC_GeneratePDF
+        usecase "Flag Room Status as Dirty" as UC_SetDirty
+        usecase "Auto-Assign Housekeeping Task" as UC_AutoAssignCleaner
+        usecase "Process Excess Deposit Refund" as UC_ProcessRefund
+        usecase "Apply Promotional / Discretionary Discount" as UC_ApplyDiscount
+        usecase "Record Miscellaneous Surcharges" as UC_AddOtherCharges
+
+        Receptionist - -> UC_Checkout
+
+        UC_Checkout ..> UC_CalcCharges : <<include>>
+        UC_Checkout ..> UC_GeneratePDF : <<include>>
+        UC_Checkout ..> UC_SetDirty : <<include>>
+        UC_Checkout ..> UC_AutoAssignCleaner : <<include>>
+
+        UC_ProcessRefund ..> UC_Checkout : <<extend>>
+        UC_ApplyDiscount ..> UC_Checkout : <<extend>>
+        UC_AddOtherCharges ..> UC_Checkout : <<extend>>
+    }
+
+    package "4. Kitchen & Restaurant Operations" {
+        usecase "Place Room Service Food Order" as UC_PlaceOrder
+        usecase "Validate Menu Item Availability" as UC_ValidateMenu
+        usecase "Add Dietary & Allergy Instructions" as UC_DietaryNotes
+        usecase "Track Orders on Kitchen Kanban" as UC_KitchenKanban
+        usecase "Update Food Preparation Status" as UC_UpdateFoodStatus
+        usecase "Toggle Menu Item Sold-Out / Available" as UC_ToggleMenu
+        usecase "Deduct Recipe Ingredients from Inventory" as UC_DeductInventory
+
+        Receptionist - -> UC_PlaceOrder
+        Cooker - -> UC_KitchenKanban
+        Cooker - -> UC_UpdateFoodStatus
+        Cooker - -> UC_ToggleMenu
+
+        UC_PlaceOrder ..> UC_ValidateMenu : <<include>>
+        UC_DietaryNotes ..> UC_PlaceOrder : <<extend>>
+        UC_UpdateFoodStatus ..> UC_DeductInventory : <<include>>
+    }
+
+    package "5. Housekeeping & Facility Management" {
+        usecase "View Assigned Cleaning Task Queue" as UC_CleanerTasks
+        usecase "Start Room Cleaning (In Progress)" as UC_StartCleaning
+        usecase "Finish Room Cleaning (Mark Cleaned)" as UC_FinishCleaning
+        usecase "Notify Receptionist Room is Ready" as UC_NotifyReady
+        usecase "Manually Reassign Cleaning Task" as UC_ReassignTask
+
+        Cleaner - -> UC_CleanerTasks
+        Cleaner - -> UC_StartCleaning
+        Cleaner - -> UC_FinishCleaning
+        Manager - -> UC_ReassignTask
+
+        UC_FinishCleaning ..> UC_NotifyReady : <<include>>
+    }
+
+    package "6. Inventory & Supply Chain" {
+        usecase "Monitor Stock Quantities & Thresholds" as UC_ViewStock
+        usecase "Restock Inventory Item" as UC_Restock
+        usecase "Manage Suppliers & Vendor Contacts" as UC_ManageSuppliers
+        usecase "Trigger Automated Low-Stock Alert" as UC_LowStockAlert
+
+        Manager - -> UC_ViewStock
+        Manager - -> UC_Restock
+        Manager - -> UC_ManageSuppliers
+        Receptionist - -> UC_ViewStock
+
+        UC_Restock ..> UC_LowStockAlert : <<include>>
+    }
+
+    package "7. Hotel Administration, Rates & Analytics" {
+        usecase "Manage Physical Rooms & Amenities" as UC_ManageRooms
+        usecase "Configure Base & Seasonal Room Rates" as UC_ManageRates
+        usecase "Publish Internal Bulletin Notice" as UC_PublishNotice
+        usecase "Manage Staff Accounts & Role Assignments" as UC_ManageStaff
+        usecase "View Operational Dashboard & Analytics" as UC_ViewReports
+        usecase "Export Attendance Logs to Excel" as UC_ExportAttendance
+        usecase "Log General Operational Audit Trail" as UC_AuditLog
+
+        Manager - -> UC_ManageRooms
+        Manager - -> UC_ManageRates
+        Manager - -> UC_PublishNotice
+        Manager - -> UC_ManageStaff
+        Manager - -> UC_ViewReports
+        Manager - -> UC_ExportAttendance
+
+        Owner - -> UC_ManageRates
+        Owner - -> UC_ManageStaff
+        Owner - -> UC_ViewReports
+        Owner - -> UC_PublishNotice
+
+        UC_ManageRooms ..> UC_AuditLog : <<include>>
+        UC_ManageRates ..> UC_AuditLog : <<include>>
+        UC_ManageStaff ..> UC_AuditLog : <<include>>
+    }
+
+    package "8. 90-Day Regulatory Compliance & Security" {
+        usecase "Access 90-Day Compliance Portal" as UC_CompliancePortal
+        usecase "Search & Filter Forensic Audit Events" as UC_SearchCompliance
+        usecase "Export Compliance Logs (CSV / JSONL)" as UC_ExportCompliance
+        usecase "Log Mandatory Access Audit Entry" as UC_LogComplianceAccess
+        usecase "Establish Legal Preservation Hold" as UC_CreateHold
+        usecase "Release Legal Preservation Hold" as UC_ReleaseHold
+        usecase "Verify Daily Cryptographic SHA-256 Hashes" as UC_VerifyArchive
+        usecase "Evaluate Automated Retention Deletions" as UC_EvalRetention
+
+        Owner - -> UC_CompliancePortal
+        Owner - -> UC_SearchCompliance
+        Owner - -> UC_ExportCompliance
+        Owner - -> UC_CreateHold
+        Owner - -> UC_ReleaseHold
+        Owner - -> UC_VerifyArchive
+        Owner - -> UC_EvalRetention
+
+        UC_ExportCompliance ..> UC_LogComplianceAccess : <<include>>
+        UC_SearchCompliance ..> UC_LogComplianceAccess : <<include>>
+        UC_CreateHold ..> UC_LogComplianceAccess : <<include>>
+        UC_ReleaseHold ..> UC_LogComplianceAccess : <<include>>
+    }
+
+    package "9. System Administration & Infrastructure" {
+        usecase "Manage System Administrator Accounts" as UC_ManageAdmins
+        usecase "Execute System Emergency Unlock" as UC_EmergencyUnlock
+        usecase "Oversee Multi-Department Access Posture" as UC_OverseeAccess
+
+        SystemAdmin - -> UC_ManageAdmins
+        SystemAdmin - -> UC_EmergencyUnlock
+        SystemAdmin - -> UC_OverseeAccess
+        SystemAdmin - -> UC_CompliancePortal
+        SystemAdmin - -> UC_ManageStaff
+        SystemAdmin - -> UC_ViewReports
+    }
+
+}
+
+@enduml
+
+PlantUML version 1.2021.00(Sun Jan 10 15:55:05 IST 2021)
+(MIT source distribution)
+Java Runtime: Java(TM) SE Runtime Environment
+JVM: Java HotSpot(TM) 64-Bit Server VM
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

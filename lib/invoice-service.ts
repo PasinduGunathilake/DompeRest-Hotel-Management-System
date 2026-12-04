@@ -22,7 +22,7 @@ export function generateInvoicePDF(data: InvoiceData): string {
   const doc = new jsPDF();
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
-  doc.text("GRAND HOTEL INVOICE", 14, 20);
+  doc.text("DompeRest INVOICE", 14, 20);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
